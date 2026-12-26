@@ -55,6 +55,37 @@
     /* Bez krzyzaka po lewej jest plansza, wiec pelny ekran przechodzi pod pauze. */
     body:not(.z-krzyzakiem) #przycisk-ekran { left: auto; right: calc(10px + env(safe-area-inset-right)); top: calc(66px + env(safe-area-inset-top)); }
   }
+  /* Monitor i biurko (kod/silnik/stanowisko.js), wlaczane w opcjach. Leza pod gra i nie zmieniaja jej rozmiaru. */
+  #rama { z-index: 0; }
+  .stanowisko { display: none; position: absolute; box-sizing: border-box; z-index: -1; }
+  body.z-monitorem .stanowisko { display: block; }
+  body.z-monitorem #pole { overflow: visible; }
+  .obudowa { background: #c4b592; border: calc(var(--piksel) * 2) solid; border-color: #e8dcc0 #8a7c5c #8a7c5c #e8dcc0; }
+  .obudowa::before {
+    content: ""; position: absolute; box-sizing: border-box; background: #14161f;
+    inset: calc(var(--piksel) * 8) calc(var(--piksel) * 8) calc(var(--piksel) * 22);
+    border: calc(var(--piksel) * 2) solid; border-color: #544a34 #e8dcc0 #e8dcc0 #544a34;
+  }
+  .stopa { z-index: -2; }
+  .biurko {
+    z-index: -3; left: -300vw; right: -300vw; height: 200vh;
+    background: linear-gradient(#a06a3c calc(var(--piksel) * 2), #5c3a20 0 calc(var(--piksel) * 16), #40260f 0 calc(var(--piksel) * 17), #5c3a20 0);
+  }
+  .blat { z-index: -3; }
+  /* Komputer: cale biurko pod sciana. Gra przesuwa sie troche w gore, ale tylko o wolne miejsce. */
+  body.z-monitorem:not(.dotyk) { background: #120e26; }
+  body.z-monitorem:not(.dotyk) #rama { top: calc(var(--piksel) * -1 * min(7, var(--wolne, 0))); }
+  body:not(.dotyk) :is(.desktop, .blat), body.dotyk :is(.biurko, .kubek) { display: none !important; }
+  body.bez-wiezy .wieza, body.bez-kubka .kubek { display: none !important; }
+  .wieza { left: calc(var(--piksel) * -138); top: calc(100% - var(--piksel) * 151); }
+  /* Na telefonie wieza jest o jedna dziesiata mniejsza, zeby miedzy nia a monitorem zostala przerwa. */
+  body.dotyk .wieza { width: calc(var(--piksel) * 102.6) !important; height: calc(var(--piksel) * 176.4) !important; left: calc(var(--piksel) * -118); top: auto; bottom: calc(var(--piksel) * -1 * min(43, var(--wolne, 0) + 3)); }
+  @media (orientation: portrait) { body.dotyk :is(.wieza, .stopa) { display: none !important; } }
+  @media (orientation: landscape) { body.dotyk :is(.desktop, .blat) { display: none !important; } }
+  /* Przyciski leza na wierzchu i przepuszczaja to, co pod nimi. */
+  #krzyzak, #przyciski { position: relative; z-index: 3; }
+  body.z-monitorem #przyciski button { background: rgba(32, 38, 63, 0.6); }
+
   /* Niewidoczne pole, ktore otwiera klawiature telefonu. 16px, bo przy mniejszym iPhone przybliza strone. */
   #pisak { position: fixed; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; font-size: 16px; }
 
@@ -95,6 +126,7 @@
 <script src="kod/silnik/dzwiek.js"></script>
 <script src="kod/silnik/petla.js"></script>
 <script src="kod/silnik/dotyk.js"></script>
+<script src="kod/silnik/stanowisko.js"></script>
 <script src="kod/sceny/lista.js"></script>
 <script src="kod/sceny/film.js"></script>
 <script src="kod/sceny/ekranStartowy.js"></script>
