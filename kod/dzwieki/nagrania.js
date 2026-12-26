@@ -5,10 +5,10 @@
   const { efekt, utwor } = Robbo.synteza;
 
   // Punktem wyjscia sa czestotliwosci z oryginalu: 891 Hz sruba, 501 klucz, 191 blok, 91 drzwi i bomba.
-  // Strzal z blastera z dwoma cichymi echami. start: kiedy, wysoko: od jakiej czestotliwosci spada.
-  const piu = (start, wysoko, glos = 1) => [[0, 1], [0.1, 0.3], [0.2, 0.12]].flatMap(([echo, ile]) => [
-    [start + echo, 0.3, { fala: 'trojkat', f0: wysoko, f1: wysoko / 14, glos: 0.34 * glos * ile, wygas: 1.5, laser: true }],
-    [start + echo, 0.16, { fala: 'puls', f0: wysoko * 1.01, f1: wysoko / 9, glos: 0.07 * glos * ile, wygas: 1.5, laser: true }],
+  // Pojedynczy strzal z blastera. wysoko: od jakiej czestotliwosci spada.
+  const piu = (wysoko, dlugosc = 0.3) => () => efekt([
+    [0, dlugosc, { fala: 'trojkat', f0: wysoko, f1: wysoko / 14, glos: 0.36, wygas: 1.5, laser: true }],
+    [0, dlugosc * 0.55, { fala: 'puls', f0: wysoko * 1.01, f1: wysoko / 9, glos: 0.07, wygas: 1.5, laser: true }],
   ]);
   Robbo.EFEKTY = {
     sruba: () => efekt([[0, 0.06, { f0: 891 }], [0.06, 0.14, { f0: 1336 }]]),
@@ -38,12 +38,12 @@
     zatwierdz: () => efekt([[0, 0.05, { f0: 391, glos: 0.4 }], [0.05, 0.08, { f0: 587, glos: 0.4 }]]),
     litera: () => efekt([[0, 0.03, { f0: 700, glos: 0.25 }]]),
 
-    // Tytul: kazde slowo wpada ze strzalem z blastera, ROBBO z cala seria
-    slowoThe: () => efekt(piu(0, 2300)),
-    slowoNew: () => efekt(piu(0, 2900)),
-    slowoWorld: () => efekt([...piu(0, 2100), ...piu(0.13, 2500, 0.8)]),
-    slowoOf: () => efekt(piu(0, 3100)),
-    slowoRobbo: () => efekt([...piu(0, 1900), ...piu(0.13, 2300), ...piu(0.26, 2800), ...piu(0.52, 1600, 1.1)]),
+    // Tytul: jedno slowo to dokladnie jeden strzal, a podtytul ma jeden przelot
+    slowoThe: piu(2300),
+    slowoNew: piu(2900),
+    slowoWorld: piu(2000),
+    slowoOf: piu(3200),
+    slowoRobbo: piu(1500, 0.55),
     podtytul: () => efekt([ // przelot: narasta i odplywa w dol
       [0, 0.75, { fala: 'trojkat', f0: 520, f1: 110, glos: 0.22, miekko: true }],
       [0, 0.75, { fala: 'puls', f0: 262, f1: 56, glos: 0.05, miekko: true }],
