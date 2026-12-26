@@ -21,9 +21,9 @@ Zbierz wszystkie śrubki, uważaj na bomby i zdąż do statku, zanim skończy si
 | M | muzyka / music |
 | F | pełny ekran / full screen |
 
-Na telefonie i tablecie: przesuń palcem po planszy (jedno pole) albo przytrzymaj (marsz). Na ekranie jest też krzyżak oraz przyciski bomby i pauzy.
+Na telefonie i tablecie: przesuń palcem po planszy (jedno pole) albo przytrzymaj (marsz). Na ekranie jest też krzyżak oraz przyciski bomby, pauzy i pełnego ekranu. Na iPhonie pełny ekran działa po dodaniu gry do ekranu początkowego (Udostępnij, potem Do ekranu początkowego).
 
-*On phones and tablets: swipe on the board to move one tile, hold to keep walking. There is also an on-screen pad with bomb and pause buttons.*
+*On phones and tablets: swipe on the board to move one tile, hold to keep walking. There is also an on-screen pad with bomb, pause and full screen buttons. On an iPhone, add the game to the Home Screen to play it full screen.*
 
 ## Dla ciekawych kodu
 
