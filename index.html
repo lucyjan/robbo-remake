@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The New World of Robbo: 30th Anniversary Remake (2027)</title>
+<meta name="description" content="Remake gry logicznej z 1997 roku. Zbierz śrubki, uważaj na bomby i zdąż do statku. Działa w przeglądarce.">
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; }
+  body { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 100dvh; }
+  #pole { display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; }
+  #rama { position: relative; }
+  canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+
+  /* Sterowanie na ekranach dotykowych: w pionie pod plansza, w poziomie po bokach. */
+  .sterowanie { display: none; }
+  body.dotyk {
+    box-sizing: border-box; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  body.dotyk * { touch-action: none; -webkit-tap-highlight-color: transparent; }
+  body.z-krzyzakiem #krzyzak { display: block; width: min(44vw, 38vh, 190px); height: auto; aspect-ratio: 1; margin: 10px; }
+  body.dotyk #przyciski { display: flex; gap: 10px; margin: 10px; }
+  #przyciski button { width: min(17vw, 21vh, 72px); aspect-ratio: 1; padding: min(2.5vw, 11px); border: 2px solid #8a8fa3; border-radius: 0; background: #20263f; }
+  #przyciski button:active { background: #1f5fb8; }
+  @media (orientation: portrait) {
+    body.dotyk { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto; align-items: center; }
+    body.dotyk #pole { grid-area: 1 / 1 / 2 / 3; align-self: stretch; }
+    body.dotyk #krzyzak { grid-area: 2 / 1; }
+    body.dotyk #przyciski { grid-area: 2 / 2; }
+  }
+  @media (orientation: landscape) {
+    body.dotyk { grid-template: minmax(0, 1fr) / auto minmax(0, 1fr) auto; align-items: end; }
+    body.dotyk #pole { grid-area: 1 / 2; align-self: stretch; }
+    body.dotyk #krzyzak { grid-area: 1 / 1; width: min(24vw, 45vh, 190px); margin: 8px; }
+    body.dotyk #przyciski { grid-area: 1 / 3; flex-direction: column-reverse; margin: 8px; }
+  }
+  /* Niewidoczne pole, ktore otwiera klawiature telefonu. 16px, bo przy mniejszym iPhone przybliza strone. */
+  #pisak { position: fixed; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; font-size: 16px; }
+
+  /* Linie i przyciemnione rogi starego monitora, wlaczane w opcjach. */
+  #rama.crt::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 calc(var(--piksel) * 0.6), rgba(0, 0, 0, 0.28) calc(var(--piksel) * 0.6) var(--piksel)),
+      radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.38));
+  }
+  #blad { position: fixed; inset: auto 0 0; margin: 0; padding: 16px; background: #6a0d1c; color: #fff; font: 15px/1.5 Consolas, monospace; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="pole"><div id="rama"><canvas id="ekran"></canvas></div></div>
+<canvas id="krzyzak" class="sterowanie" width="60" height="60"></canvas>
+<div id="przyciski" class="sterowanie">
+  <button id="przycisk-pauza" aria-label="Pauza"></button>
+  <button id="przycisk-bomba" aria-label="Bomba"></button>
+</div>
+<input id="pisak" type="text" maxlength="18" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" tabindex="-1" aria-label="Imię do rekordów">
+<p id="blad" hidden></p>
+
+<script src="dane/plansze.js"></script>
+<script src="kod/zasady/gra.js"></script>
+<script src="kod/zasady/plansze.js"></script>
+<script src="kod/zasady/rozgrywka.js"></script>
+<script src="kod/grafika/paleta.js"></script>
+<script src="kod/grafika/kafle.js"></script>
+<script src="kod/grafika/czcionka.js"></script>
+<script src="kod/grafika/oryginal.js"></script>
+<script src="kod/dzwieki/synteza.js"></script>
+<script src="kod/dzwieki/nagrania.js"></script>
+<script src="kod/silnik/pamiec.js"></script>
+<script src="kod/silnik/ekran.js"></script>
+<script src="kod/silnik/animacja.js"></script>
+<script src="kod/silnik/dzwiek.js"></script>
+<script src="kod/silnik/petla.js"></script>
+<script src="kod/silnik/dotyk.js"></script>
+<script src="kod/sceny/lista.js"></script>
+<script src="kod/sceny/film.js"></script>
+<script src="kod/sceny/ekranStartowy.js"></script>
+<script src="kod/sceny/logo.js"></script>
+<script src="kod/sceny/intro.js"></script>
+<script src="kod/sceny/autor.js"></script>
+<script src="kod/sceny/tytul.js"></script>
+<script src="kod/sceny/menu.js"></script>
+<script src="kod/sceny/rekordy.js"></script>
+<script src="kod/sceny/plansza.js"></script>
+<script src="kod/sceny/pomoc.js"></script>
+<script src="kod/sceny/kody.js"></script>
+<script src="kod/sceny/warsztat.js"></script>
+<script src="narzedzia/odswiezanie.js"></script>
+<script src="kod/start.js"></script>
+</body>
+</html>

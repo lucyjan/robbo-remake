@@ -1,0 +1,41 @@
+# The New World of Robbo: 30th Anniversary Remake
+
+![Ekran tytułowy](zrzuty/tytul.png)
+
+Remake gry logicznej z 1997 roku, napisanej pierwotnie w Turbo Pascalu. Działa w przeglądarce, bez instalowania.
+Zbierz wszystkie śrubki, uważaj na bomby i zdąż do statku, zanim skończy się czas.
+
+*A browser remake of a 1997 Turbo Pascal puzzle game. Collect all the screws, mind the bombs and board the ship before time runs out.*
+
+![Poziom 3](zrzuty/poziom3.png)
+
+## Sterowanie / Controls
+
+| Klawisz / Key | |
+|---|---|
+| Strzałki lub WASD / Arrows or WASD | ruch / move |
+| Enter, potem strzałka / Enter, then an arrow | podłożenie bomby / place a bomb |
+| Esc lub P / Esc or P | pauza / pause |
+| M | muzyka / music |
+| F | pełny ekran / full screen |
+
+Na telefonie i tablecie: przesuń palcem po planszy (jedno pole) albo przytrzymaj (marsz). Na ekranie jest też krzyżak oraz przyciski bomby i pauzy.
+
+*On phones and tablets: swipe on the board to move one tile, hold to keep walking. There is also an on-screen pad with bomb and pause buttons.*
+
+## Dla ciekawych kodu
+
+Czysty HTML i JavaScript, bez bibliotek i bez budowania. Grafika, muzyka i dźwięki powstają w kodzie.
+
+- `index.html`: gra, można ją otworzyć dwuklikiem
+- `dane/`: plansze
+- `kod/`: zasady, grafika, dźwięki, silnik i sceny
+- `fragmenty.html`: każdy ekran i poziom osobno
+- `testy/`: testy zasad gry
+- `narzedzia/`, `serwer.ps1`: pomoce do pracy nad grą
+
+## O nazwie
+
+To darmowa gra fanowska. Inspiracją było Robbo Janusza Pelca, wydane na Atari przez L.K. Avalon. Projekt nie jest z nimi związany.
+
+*A free fan game inspired by Robbo by Janusz Pelc, published by L.K. Avalon for Atari. Not affiliated with them.*
