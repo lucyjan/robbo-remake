@@ -1,0 +1,44 @@
+// Start gry. Adres wybiera fragment, np. ?scena=menu albo ?poziom=4&trudnosc=latwy (lista: fragmenty.html).
+(async function () {
+  'use strict';
+  const { petla, ekran, ustawienia } = Robbo;
+  const adres = new URLSearchParams(location.search);
+
+  const SCENY = {
+    start: () => new Robbo.EkranStartowy(),
+    intro: () => new Robbo.Intro(adres.get('logo')),
+    autor: () => new Robbo.Autor(),
+    tytul: () => new Robbo.Tytul(),
+    menu: () => new Robbo.Menu(),
+    opcje: () => new Robbo.Opcje(),
+    pomoc: () => new Robbo.Pomoc(() => petla.idz(SCENY.menu)),
+    rekordy: () => new Robbo.Rekordy(),
+    wpis: () => new Robbo.Rekordy({ punkty: 6500, poziom: 5 }),
+    zwyciestwo: () => new Robbo.Zwyciestwo(43210, { punkty: 43210, poziom: 8 }),
+    wybuch: () => new Robbo.Wybuch(),
+    odlot: () => new Robbo.Odlot(),
+    galeria: () => new Robbo.Galeria(),
+  };
+
+  try {
+    Robbo.plansze = await Robbo.wczytajPlansze(adres.get('plansze'));
+    ekran.crt(ustawienia.crt);
+    if (adres.has('rozped')) Robbo.klawiatura.rozpedMs = Number(adres.get('rozped')); // proby sterowania, np. ?rozped=220 (0: bez rozpedu)
+    const nr = Number(adres.get('poziom')) - 1;
+    if (Robbo.plansze.poziomy[nr]) {
+      // Pojedynczy poziom do prob: zycia nie ubywaja, a po ukonczeniu zaczyna sie od nowa.
+      petla.ruszaj(() => new Robbo.Plansza(new Robbo.Rozgrywka({
+        plansze: Robbo.plansze, stan: { nr }, proba: true,
+        trudnosc: adres.get('trudnosc') || ustawienia.trudnosc,
+        zCzasem: adres.has('bezczasu') ? false : ustawienia.zCzasem,
+      })));
+    } else {
+      petla.ruszaj(SCENY[adres.get('scena')] || SCENY.start);
+    }
+  } catch (blad) {
+    const p = document.getElementById('blad');
+    p.textContent = blad.message;
+    p.hidden = false;
+    throw blad;
+  }
+})();
