@@ -1,0 +1,93 @@
+// Lista efektow i utworow. Kazde nagranie to funkcja, bo liczymy je dopiero, gdy jest potrzebne.
+(function () {
+  'use strict';
+  const Robbo = (window.Robbo = window.Robbo || {});
+  const { efekt, utwor } = Robbo.synteza;
+
+  // Punktem wyjscia sa czestotliwosci z oryginalu: 891 Hz sruba, 501 klucz, 191 blok, 91 drzwi i bomba.
+  // Strzal z blastera z dwoma cichymi echami. start: kiedy, wysoko: od jakiej czestotliwosci spada.
+  const piu = (start, wysoko, glos = 1) => [[0, 1], [0.1, 0.3], [0.2, 0.12]].flatMap(([echo, ile]) => [
+    [start + echo, 0.3, { fala: 'trojkat', f0: wysoko, f1: wysoko / 14, glos: 0.34 * glos * ile, wygas: 1.5, laser: true }],
+    [start + echo, 0.16, { fala: 'puls', f0: wysoko * 1.01, f1: wysoko / 9, glos: 0.07 * glos * ile, wygas: 1.5, laser: true }],
+  ]);
+  Robbo.EFEKTY = {
+    sruba: () => efekt([[0, 0.06, { f0: 891 }], [0.06, 0.14, { f0: 1336 }]]),
+    klucz: () => efekt([[0, 0.07, { f0: 501 }], [0.07, 0.07, { f0: 668 }], [0.14, 0.16, { f0: 1002 }]]),
+    bomba: () => efekt([[0, 0.05, { f0: 91 }], [0.06, 0.1, { f0: 182, f1: 364 }]]),
+    punkty: () => efekt([[0, 0.05, { f0: 591 }], [0.05, 0.05, { f0: 788 }], [0.1, 0.05, { f0: 1182 }], [0.15, 0.18, { f0: 1576 }]]),
+    zycie: () => efekt([[0, 0.1, { f0: 523 }], [0.1, 0.1, { f0: 784 }], [0.2, 0.1, { f0: 659 }], [0.3, 0.3, { f0: 1047 }]]),
+    // Kroki sa ciche i na zmiane troche inne, bo slychac je bez przerwy.
+    krokLewy: () => efekt([[0, 0.045, { fala: 'trojkat', f0: 210, f1: 120, glos: 0.42 }], [0, 0.015, { fala: 'szum', f0: 5000, glos: 0.1 }]]),
+    krokPrawy: () => efekt([[0, 0.045, { fala: 'trojkat', f0: 170, f1: 100, glos: 0.42 }], [0, 0.015, { fala: 'szum', f0: 4000, glos: 0.1 }]]),
+    pchniecie: () => efekt([[0, 0.09, { fala: 'trojkat', f0: 191, f1: 95, glos: 0.9 }], [0, 0.06, { fala: 'szum', f0: 2500, glos: 0.2 }]]),
+    drzwi: () => efekt([[0, 0.13, { f0: 91, f1: 180 }], [0.13, 0.18, { f0: 270, f1: 540, glos: 0.35 }]]),
+    teleport: () => efekt([[0, 0.16, { fala: 'puls', f0: 1200, f1: 200 }], [0.16, 0.18, { fala: 'puls', f0: 200, f1: 1400 }]]),
+    przejscie: () => efekt([[0, 0.1, { fala: 'trojkat', f0: 220, glos: 0.8 }], [0.1, 0.1, { fala: 'trojkat', f0: 330, glos: 0.8 }], [0.2, 0.2, { fala: 'trojkat', f0: 440, glos: 0.8 }]]),
+    wybuch: () => efekt([[0, 0.8, { fala: 'szum', f0: 5000, f1: 300, glos: 0.9, wygas: 1.6 }], [0, 0.4, { fala: 'trojkat', f0: 120, f1: 28, glos: 0.9 }]]),
+    smierc: () => efekt([[0, 0.7, { fala: 'puls', f0: 600, f1: 60 }]]),
+    odlot: () => efekt([
+      [0, 0.7, { fala: 'szum', f0: 500, f1: 1200, glos: 0.35, wygas: 0.3 }], [0, 0.6, { fala: 'trojkat', f0: 55, f1: 75, glos: 0.5, wygas: 0.3 }],
+      [0.5, 2.2, { fala: 'trojkat', f0: 90, f1: 1100, glos: 0.5, wygas: 0.7 }], [0.5, 2.2, { fala: 'szum', f0: 1000, f1: 7000, glos: 0.2, wygas: 0.8 }],
+    ]),
+    koniec: () => efekt([[0, 0.1, { f0: 523 }], [0.1, 0.1, { f0: 659 }], [0.2, 0.1, { f0: 784 }], [0.3, 0.4, { f0: 1047 }]]),
+    statekGotowy: () => efekt([[0, 0.09, { f0: 659 }], [0.1, 0.09, { f0: 659 }], [0.2, 0.25, { f0: 988 }]]),
+    malo: () => efekt([[0, 0.06, { f0: 1000, glos: 0.35 }]]),
+    licz: () => efekt([[0, 0.025, { f0: 391, glos: 0.35 }]]),
+    liczPremie: () => efekt([[0, 0.03, { f0: 210, glos: 0.4 }]]),
+    wybor: () => efekt([[0, 0.04, { f0: 182, glos: 0.4 }]]),
+    zatwierdz: () => efekt([[0, 0.05, { f0: 391, glos: 0.4 }], [0.05, 0.08, { f0: 587, glos: 0.4 }]]),
+    litera: () => efekt([[0, 0.03, { f0: 700, glos: 0.25 }]]),
+
+    // Tytul: kazde slowo wpada ze strzalem z blastera, ROBBO z cala seria
+    slowoThe: () => efekt(piu(0, 2300)),
+    slowoNew: () => efekt(piu(0, 2900)),
+    slowoWorld: () => efekt([...piu(0, 2100), ...piu(0.13, 2500, 0.8)]),
+    slowoOf: () => efekt(piu(0, 3100)),
+    slowoRobbo: () => efekt([...piu(0, 1900), ...piu(0.13, 2300), ...piu(0.26, 2800), ...piu(0.52, 1600, 1.1)]),
+    podtytul: () => efekt([ // przelot: narasta i odplywa w dol
+      [0, 0.75, { fala: 'trojkat', f0: 520, f1: 110, glos: 0.22, miekko: true }],
+      [0, 0.75, { fala: 'puls', f0: 262, f1: 56, glos: 0.05, miekko: true }],
+      [0, 0.75, { fala: 'wiatr', f0: 1800, f1: 250, glos: 0.1, miekko: true }],
+    ]),
+    // Czolowka: logo studia i autor
+    rysik: () => efekt([[0, 0.27, { fala: 'trojkat', f0: 260, f1: 900, glos: 0.4 }], [0, 0.2, { fala: 'szum', f0: 6000, glos: 0.06 }]]),
+    wiazka: () => efekt([[0, 1.15, { fala: 'puls', f0: 110, f1: 880, glos: 0.2, wygas: 0.3 }], [0, 1.15, { fala: 'szum', f0: 1500, f1: 9000, glos: 0.2, wygas: 0.5 }]]),
+    blysk: () => efekt([[0, 0.7, { fala: 'szum', f0: 10000, f1: 700, glos: 0.6, wygas: 1.5 }], ...[1047, 1319, 1568, 2093].map((f0, i) => [0.35 + i * 0.12, 0.5, { fala: 'trojkat', f0, glos: 0.25, wygas: 2 }])]),
+    obrot: () => efekt([[0, 1.7, { fala: 'trojkat', f0: 70, f1: 290, glos: 0.55, wygas: 0.4 }], [0, 1.7, { fala: 'szum', f0: 500, f1: 3500, glos: 0.13, wygas: 0.4 }]]),
+    akord: () => efekt([147, 294, 370, 440, 587].map((f0, i) => [i * 0.03, 1.9, { fala: i ? 'puls' : 'trojkat', f0, glos: i ? 0.14 : 0.5, wygas: 1.6 }])),
+    klocek: () => efekt([[0, 0.06, { fala: 'trojkat', f0: 240, f1: 120, glos: 0.6 }], [0, 0.02, { fala: 'szum', f0: 3000, glos: 0.2 }]]),
+    monitor: () => efekt([[0, 0.03, { fala: 'szum', f0: 4000, glos: 0.6 }], [0.04, 0.5, { fala: 'trojkat', f0: 90, f1: 1900, glos: 0.3 }]]),
+    stuk: () => efekt([[0, 0.02, { fala: 'szum', f0: 7000, glos: 0.3, wygas: 2 }], [0, 0.025, { fala: 'trojkat', f0: 320, f1: 160, glos: 0.3 }]]),
+  };
+
+  Robbo.UTWORY = {
+    tytul: () => utwor({
+      tempo: 100, perkusja: 0,
+      akordy: [[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 48, 52], [50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52]],
+      melodia: [
+        [74, 4], [77, 4], [81, 6], [79, 2],
+        [77, 6], [74, 2], [70, 4], [74, 4],
+        [76, 4], [79, 4], [84, 6], [82, 2],
+        [81, 8], [76, 4], [72, 4],
+        [74, 2], [76, 2], [77, 4], [81, 4], [86, 4],
+        [84, 2], [82, 2], [81, 4], [77, 4], [74, 4],
+        [79, 4], [82, 4], [81, 2], [79, 2], [77, 4],
+        [76, 4], [73, 4], [76, 4], [69, 4],
+      ],
+    }),
+    gra: () => utwor({
+      tempo: 128,
+      akordy: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60], [52, 56, 59], [52, 56, 59]],
+      melodia: [
+        [69, 3], [72, 3], [76, 4], [74, 2], [72, 2], [71, 2],
+        [69, 6], [72, 2], [77, 4], [76, 2], [74, 2],
+        [76, 4], [79, 4], [76, 3], [74, 3], [72, 2],
+        [74, 6], [71, 4], [67, 2], [69, 2], [71, 2],
+        [72, 3], [69, 3], [76, 4], [81, 4], [79, 2],
+        [77, 3], [76, 3], [72, 4], [69, 4], [72, 2],
+        [71, 4], [76, 4], [80, 4], [83, 4],
+        [80, 3], [76, 3], [74, 2], [71, 4], [0, 4],
+      ],
+    }),
+  };
+})();
