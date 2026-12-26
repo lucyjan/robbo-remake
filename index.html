@@ -55,7 +55,7 @@
     /* Bez krzyzaka po lewej jest plansza, wiec pelny ekran przechodzi pod pauze. */
     body:not(.z-krzyzakiem) #przycisk-ekran { left: auto; right: calc(10px + env(safe-area-inset-right)); top: calc(66px + env(safe-area-inset-top)); }
   }
-  /* Monitor i biurko (kod/silnik/stanowisko.js), wlaczane w opcjach. Leza pod gra i nie zmieniaja jej rozmiaru. */
+  /* Monitor i biurko (kod/silnik/stanowisko.js), wlaczane w opcjach. Leza pod gra. */
   #rama { z-index: 0; }
   .stanowisko { display: none; position: absolute; box-sizing: border-box; z-index: -1; }
   body.z-monitorem .stanowisko { display: block; }
@@ -72,11 +72,10 @@
     background: linear-gradient(#a06a3c calc(var(--piksel) * 2), #5c3a20 0 calc(var(--piksel) * 16), #40260f 0 calc(var(--piksel) * 17), #5c3a20 0);
   }
   .blat { z-index: -3; }
-  /* Komputer: cale biurko pod sciana. Gra przesuwa sie troche w gore, ale tylko o wolne miejsce. */
+  /* Komputer: cale biurko pod sciana. */
   body.z-monitorem:not(.dotyk) { background: #120e26; }
-  body.z-monitorem:not(.dotyk) #rama { top: calc(var(--piksel) * -1 * min(7, var(--wolne, 0))); }
   body:not(.dotyk) :is(.desktop, .blat), body.dotyk :is(.biurko, .kubek) { display: none !important; }
-  body.bez-wiezy .wieza, body.bez-kubka .kubek { display: none !important; }
+  body.bez-wiezy .wieza { display: none !important; }
   .wieza { left: calc(var(--piksel) * -138); top: calc(100% - var(--piksel) * 151); }
   /* Na telefonie wieza jest o jedna dziesiata mniejsza, zeby miedzy nia a monitorem zostala przerwa. */
   body.dotyk .wieza { width: calc(var(--piksel) * 102.6) !important; height: calc(var(--piksel) * 176.4) !important; left: calc(var(--piksel) * -118); top: auto; bottom: calc(var(--piksel) * -1 * min(43, var(--wolne, 0) + 3)); }
