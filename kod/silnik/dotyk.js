@@ -17,6 +17,7 @@
       document.body.classList.toggle('dotyk', dotyk.jest);
       document.body.classList.toggle('z-krzyzakiem', dotyk.jest && ustawienia.krzyzak);
       ekran.dopasuj();
+      rysujKrzyzak();
     },
     // Otwiera klawiature telefonu. Musi byc wolane prosto ze stukniecia.
     pisz(tekst) {
@@ -116,14 +117,17 @@
     const ctx = krzyzak.getContext('2d');
     ctx.clearRect(0, 0, 60, 60);
     const p = (x, y, w, h, kolor) => { ctx.fillStyle = kolor; ctx.fillRect(x, y, w, h); };
-    p(20, 0, 20, 60, PALETA.d); p(0, 20, 60, 20, PALETA.d);
-    p(21, 1, 18, 58, '#20263f'); p(1, 21, 58, 18, '#20263f');
+    p(20, 0, 20, 60, PALETA.G); p(0, 20, 60, 20, PALETA.G);
+    ctx.clearRect(21, 1, 18, 58); ctx.clearRect(1, 21, 58, 18);
+    const tlo = ustawienia.monitor ? 'rgba(32, 38, 63, 0.6)' : '#20263f'; // przy monitorze widac przez krzyzak wieze
+    p(21, 1, 18, 58, tlo); p(1, 21, 20, 18, tlo); p(39, 21, 20, 18, tlo);
     for (const [k, [dx, dy]] of Object.entries(KIERUNKI)) {
       const wcisniety = naKrzyzaku.k === k, cx = 30 + dx * 20, cy = 30 + dy * 20;
       if (wcisniety) p(cx - 9, cy - 9, 18, 18, PALETA.b);
       for (let i = 0; i < 6; i++) { // trojkat z coraz krotszych kresek
         const s = 12 - i * 2, o = i - 3;
-        p(cx + (dx ? dx * o - 0.5 : -s / 2), cy + (dy ? dy * o - 0.5 : -s / 2), dx ? 1 : s, dy ? 1 : s, wcisniety ? PALETA.w : PALETA.y);
+        const bok = (srodek, d) => (d ? (d > 0 ? srodek + o - 1 : srodek - o) : srodek - s / 2); // zawsze cale piksele
+        p(bok(cx, dx), bok(cy, dy), dx ? 1 : s, dy ? 1 : s, wcisniety ? PALETA.w : PALETA.y);
       }
     }
   }
@@ -198,5 +202,4 @@
 
   Robbo.dotyk = dotyk;
   dotyk.odswiez();
-  rysujKrzyzak();
 })();

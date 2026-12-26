@@ -15,7 +15,7 @@
     try { localStorage.setItem(PREFIKS + klucz, JSON.stringify(wartosc)); } catch { /* gramy bez zapisu */ }
   }
 
-  const DOMYSLNE = { trudnosc: 'sredni', zCzasem: true, muzyka: 7, efekty: 7, crt: true, krzyzak: true };
+  const DOMYSLNE = { trudnosc: 'sredni', zCzasem: true, muzyka: 7, efekty: 7, crt: true, krzyzak: true, monitor: false };
   // Lista wynikow, z ktora gra startowala w 1997 roku.
   const REKORDY = [
     ['G.I.L.', 10000], ['ANZELMO', 9000], ['CIMEK', 8000], ['SEBO', 7000], ['SUPER AGENT G.I.L.', 6000],
