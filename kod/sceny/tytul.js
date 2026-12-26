@@ -48,7 +48,7 @@
       // x, y: miejsce docelowe; zx, zy: skad nadlatuje; zoom: poczatkowa skala.
       this.slowa = [
         { obraz: napis('THE', 3, BARWY.the), x: 62, y: 44, zx: 62, zy: 150, start: 200, zoom: 0 },
-        { obraz: napis('NEW', 2, BARWY.nowy), x: 126, y: 41, zx: 126, zy: -20, start: 600, zoom: 1 },
+        { obraz: napis('NEW', 2, BARWY.nowy), x: 126, y: 44, zx: 126, zy: -20, start: 600, zoom: 1 },
         { obraz: napis('WORLD', 4, BARWY.world), x: 228, y: 44, zx: 420, zy: 44, start: 1000, zoom: 1 },
         { obraz: napis('OF', 3, BARWY.of), x: 168, y: 80, zx: 330, zy: 160, start: 1400, zoom: 0 },
         { obraz: napis('ROBBO', 9, BARWY.robbo, { glebia: 5, kolorGlebi: '#16235c' }), x: 170, y: 134, zx: 170, zy: 134, start: 1800, zoom: 0 },
