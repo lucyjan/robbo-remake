@@ -23,6 +23,7 @@
   try {
     Robbo.plansze = await Robbo.wczytajPlansze(adres.get('plansze'));
     ekran.crt(ustawienia.crt);
+    Robbo.stanowisko.odswiez();
     if (adres.has('rozped')) Robbo.klawiatura.rozpedMs = Number(adres.get('rozped')); // proby sterowania, np. ?rozped=220 (0: bez rozpedu)
     const nr = Number(adres.get('poziom')) - 1;
     if (Robbo.plansze.poziomy[nr]) {
