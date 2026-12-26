@@ -195,7 +195,7 @@
       strona();
       if (this.strona > 0) klawisz('lewo', 8, 222);
       if (this.strona < this.strony.length - 1) klawisz('prawo', 313, 222);
-      ekran.tekstSrodek(`PAGE ${this.strona + 1}/${this.strony.length}   ${Robbo.dotyk.jest ? 'II' : 'ESC'}: BACK`, 226, PALETA.G);
+      ekran.tekstSrodek(`PAGE ${this.strona + 1}/${this.strony.length}   ${Robbo.dotyk.jest ? 'X' : 'ESC'}: BACK`, 226, PALETA.G);
     }
 
     rysujCel() {

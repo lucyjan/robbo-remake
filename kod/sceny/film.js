@@ -30,6 +30,8 @@
 
     klawisz() { petla.idz(this.dalej); }
 
+    get przyciskCofania() { return 'ukryty'; }
+
     rysuj() {
       ekran.prostokat(0, 0, ekran.W, ekran.H, '#000000');
       this.obraz(ekran.ctx, this.t);

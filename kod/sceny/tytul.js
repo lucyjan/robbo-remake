@@ -69,6 +69,8 @@
       }
     }
 
+    get przyciskCofania() { return 'ukryty'; }
+
     klawisz(k) {
       if (k !== 'akcja' && k !== 'cofnij') return;
       if (this.t < UDERZENIE) { this.t = UDERZENIE - 1; return; } // pierwszy Enter konczy animacje

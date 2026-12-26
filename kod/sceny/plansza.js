@@ -174,6 +174,18 @@
       else if (this.nazwaFazy === 'premia') this.wFazie += 1e6; // dolicz reszte od razu
     }
 
+    // Co robi teraz glowny przycisk na ekranie dotykowym (zob. dotyk.js).
+    get przyciskAkcji() {
+      if (this.pauza || ['zapowiedz', 'premia', 'gotowe', 'koniecGry'].includes(this.nazwaFazy)) return 'ok';
+      if (this.celuje) return 'celuje';
+      return this.gra.bomby > 0 ? 'bomba' : 'brak';
+    }
+
+    get przyciskCofania() {
+      if (this.pauza) return 'wroc';
+      return this.nazwaFazy === 'koniecGry' ? 'ukryty' : 'pauza';
+    }
+
     // Stukniecie w plansze podczas gry nic nie robi, zeby przypadkiem nie celowac bomba.
     dotknij(x, y) {
       if (this.pomoc || this.pauza) (this.pomoc || this.pauza).dotknij(x, y);

@@ -51,6 +51,8 @@
       dzwiek.graj('litera');
     }
 
+    get przyciskCofania() { return this.znak ? 'ukryty' : 'wroc'; }
+
     dotknij() {
       if (this.znak) Robbo.dotyk.pisz(this.nowy.imie);
       else this.klawisz('akcja');
@@ -101,6 +103,8 @@
       const { x, y } = this.statek();
       if (Math.random() < dt / 30) efekty.iskry(x - 14, y, [PALETA.y, PALETA.Y, PALETA.r], 1, 30);
     }
+
+    get przyciskCofania() { return 'ukryty'; }
 
     statek() {
       return { x: miedzy(-30, 168, krzywe.wyhamuj(zakres(this.t / 2500))), y: 118 + Math.sin(this.t / 350) * 8 };
