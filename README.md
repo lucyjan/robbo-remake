@@ -1,6 +1,8 @@
 # The New World of Robbo: 30th Anniversary Remake
 
-![Ekran tytułowy](zrzuty/tytul.png)
+## ▶ [Zagraj w przeglądarce / Play in your browser](https://lucyjan.github.io/robbo-remake/)
+
+[![Ekran tytułowy](zrzuty/tytul.png)](https://lucyjan.github.io/robbo-remake/)
 
 Remake gry logicznej z 1997 roku, napisanej pierwotnie w Turbo Pascalu. Działa w przeglądarce, bez instalowania.
 Zbierz wszystkie śrubki, uważaj na bomby i zdąż do statku, zanim skończy się czas.
