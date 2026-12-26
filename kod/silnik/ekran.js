@@ -12,15 +12,28 @@
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
 
+  // Ile miejsca wokol gry trzeba zostawic na ozdoby, w pikselach gry (zob. stanowisko.js).
+  const BEZ_OTOCZENIA = { lewo: 0, prawo: 0, gora: 0, dol: 0 };
+  let otoczenie = () => BEZ_OTOCZENIA;
+
   // Od 2x w gore jeden piksel gry to calkowita liczba pikseli ekranu, zeby wszystkie byly rowne.
   function dopasuj() {
     const { clientWidth, clientHeight } = rama.parentElement, gestosc = devicePixelRatio || 1;
-    const z = Math.min(clientWidth / W, clientHeight / H) * gestosc;
-    const calkowita = z >= 2 && !document.body.classList.contains('dotyk'); // telefon jest maly, wiec tam wazniejsza jest cala szerokosc
+    const o = otoczenie();
+    const z = Math.min(clientWidth / (W + o.lewo + o.prawo), clientHeight / (H + o.gora + o.dol)) * gestosc;
+    let calkowita = z >= 2 && !document.body.classList.contains('dotyk'); // telefon jest maly, wiec tam wazniejsza jest cala szerokosc
+    if (o !== BEZ_OTOCZENIA && z / Math.floor(z) > 1.15) calkowita = false; // z ozdobami gra i tak jest mniejsza, wiec nie tracimy wiecej
     const skala = (calkowita ? Math.floor(z) : z) / gestosc;
     rama.style.width = W * skala + 'px';
     rama.style.height = H * skala + 'px';
     rama.style.setProperty('--piksel', skala + 'px');
+    // Gra stoi na srodku, a odsuwa sie tylko o tyle, ile brakuje ozdobom po danej stronie.
+    const przesun = (okno, gra, przed, za) => {
+      const wolne = (okno / skala - gra) / 2;
+      return Math.round((Math.max(0, przed - wolne) - Math.max(0, za - wolne)) * skala * gestosc) / gestosc + 'px';
+    };
+    rama.style.left = przesun(clientWidth, W, o.lewo, o.prawo);
+    rama.style.top = przesun(clientHeight, H, o.gora, o.dol);
   }
   new ResizeObserver(dopasuj).observe(rama.parentElement);
   addEventListener('resize', dopasuj); // zmiana powiekszenia strony
@@ -99,6 +112,7 @@
 
   Robbo.ekran = {
     W, H, ctx, dopasuj, punkt, kafel, kafelNa, tekst, tekstSrodek, szerokosc, obraz, prostokat, okno,
+    ustawOtoczenie(funkcja) { otoczenie = () => funkcja() || BEZ_OTOCZENIA; },
     crt(wlacz) { rama.classList.toggle('crt', wlacz); },
     klatki: Object.keys(arkusz.klatki),
   };

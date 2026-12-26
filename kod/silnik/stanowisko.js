@@ -1,5 +1,6 @@
 // Ozdoba wlaczana w opcjach: bezowy monitor wokol gry, a dookola komputer, biurko i kubek.
-// Zajmuje tylko puste miejsce wokol gry i nigdy jej nie zmniejsza: co sie nie miesci, wychodzi poza ekran.
+// Na komputerze zawsze widac cale biurko, wiec gra dopasowuje do niego swoj rozmiar.
+// Na telefonie gra ma pelny rozmiar, a ozdoby zajmuja tylko puste miejsce i moga wychodzic poza ekran.
 // Wymiary sa w pikselach gry (zmienna CSS --piksel), a o tym, co gdzie widac, decyduje CSS w index.html.
 (function () {
   'use strict';
@@ -89,7 +90,8 @@
     ikona(['.###.', '#...#', '#####', '#...#', '.###.'], x + 33); p(x + 40, y + 6, 4, 2, PALETA.r); dyski.push([p, x + 40, y + 6]);
     ikona(['...#.', '..#..', '.###.', '..#..', '.#...'], x + 53); p(x + 60, y + 6, 4, 2, ZOLTY);
     ikona(['.###.', '#...#', '.#.#.', '.###.', '..#..'], x + 69); p(x + 76, y + 6, 4, 2, ZIELONY);
-  }  function naklejka(ctx, p, x, y) { // srebrna, z robotem i 486
+  }
+  function naklejka(ctx, p, x, y) { // srebrna, z robotem i 486
     p(x, y, 20, 28, CIEMNY); p(x + 1, y + 1, 18, 26, '#9aa0b4'); p(x + 1, y + 1, 18, 1, '#e8ebf5'); p(x + 1, y + 1, 1, 26, '#e8ebf5');
     kafel(ctx, 'robot-dol0', x + 2, y + 2);
     podpis(p, '486', x + 5, y + 20, PALETA.k);
@@ -125,6 +127,7 @@
     p(10, 126, 80, 60, CIEMNY); p(8, 128, 84, 56, CIEMNY); p(10, 128, 80, 57, BEZ);
     for (let y = 0; y < 5; y++) { p(13, 130 + y * 11, 74, 9, JASNY); p(13, 131 + y * 11, 74, 8, '#cfc19e'); p(13, 138 + y * 11, 74, 1, CIEMNY); }
   }
+
   function kubek() {
     const [ctx, p] = rysunek('kubek', 46, 56, { left: `calc(100% + ${u(36)})`, top: `calc(100% - ${u(10)})` });
     p(2, 52, 40, 4, 'rgba(0, 0, 0, 0.35)');
@@ -157,16 +160,17 @@
   }
 
   // --- Wlaczanie i dopasowanie do okna ---
-  // Ile jest wolnego miejsca wokol gry, w pikselach gry. Korzysta z tego CSS i ukrywanie tego, co wyszloby uciete.
+  const naTelefonie = () => document.body.classList.contains('dotyk');
+  // Komputer: wieza po lewej, kubek po prawej, obudowa u gory, a na dole podstawka i kawalek biurka.
+  const BIURKO = { lewo: 142, prawo: 82, gora: 16, dol: 46 };
+  ekran.ustawOtoczenie(() => (ustawienia.monitor && !naTelefonie() ? BIURKO : null));
+
+  // Telefon: ile jest wolnego miejsca nad i pod gra (korzysta z tego CSS) i czy wieza zmiesci sie z boku.
   function zmierz() {
     const r = rama.getBoundingClientRect(), p = pole.getBoundingClientRect(), piksel = r.width / ekran.W;
     if (!piksel) return;
-    const pion = (p.height - r.height) / 2 / piksel, naPc = !document.body.classList.contains('dotyk');
-    const lewo = r.left / piksel, prawo = (innerWidth - r.right) / piksel;
-    rama.style.setProperty('--wolne', Math.max(0, pion).toFixed(2));
-    const biurkoSieMiesci = !naPc || pion + Math.min(7, pion) >= 44;
-    document.body.classList.toggle('bez-wiezy', !biurkoSieMiesci || lewo < (naPc ? 130 : 112));
-    document.body.classList.toggle('bez-kubka', !biurkoSieMiesci || prawo < 80);
+    rama.style.setProperty('--wolne', Math.max(0, (p.height - r.height) / 2 / piksel).toFixed(2));
+    document.body.classList.toggle('bez-wiezy', naTelefonie() && r.left / piksel < 112);
   }
 
   function animuj() {
