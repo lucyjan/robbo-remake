@@ -128,23 +128,65 @@
     }
   }
 
-  // --- Przyciski bomby i pauzy ---
-  function przycisk(id, k, rysuj) {
+  // --- Przyciski: bomba albo OK, pauza albo powrot, pelny ekran ---
+  function przycisk(id, zdarzenie, akcja) {
     const element = document.getElementById(id), obraz = plotno(16, 16);
-    rysuj(obraz.getContext('2d'));
     element.append(obraz);
-    element.addEventListener('pointerdown', () => {
-      if (petla.scena?.znak) pisak.blur();
-      nacisnij(k);
-    });
+    element.addEventListener(zdarzenie, akcja);
+    return { element, ctx: obraz.getContext('2d') };
   }
-  przycisk('przycisk-bomba', 'akcja', (ctx) => ekran.kafelNa(ctx, 'bomba0'));
-  przycisk('przycisk-pauza', 'cofnij', (ctx) => {
+  const paski = (ctx, prostokaty) => {
     ctx.fillStyle = PALETA.y;
-    ctx.fillRect(4, 3, 3, 10);
-    ctx.fillRect(9, 3, 3, 10);
-  });
+    for (const p of prostokaty) ctx.fillRect(...p);
+  };
 
+  const glowny = przycisk('przycisk-bomba', 'pointerdown', () => {
+    if (petla.scena?.znak) pisak.blur();
+    nacisnij('akcja');
+  });
+  // Ten sam przycisk podklada bombe w grze, a wszedzie indziej zatwierdza jak Enter, wiec pokazuje, co teraz zrobi.
+  // Scena moze podac przyciskAkcji: 'bomba', 'brak' (nie ma bomb) albo 'celuje'. Bez tego jest OK.
+  const napisOk = Robbo.napis('OK', 1, [PALETA.w, PALETA.y, PALETA.Y]);
+  function pokazGlowny(stan) {
+    if (stan === glowny.element.dataset.stan) return;
+    glowny.ctx.clearRect(0, 0, 16, 16);
+    if (stan === 'ok') glowny.ctx.drawImage(napisOk, 0, 2);
+    else ekran.kafelNa(glowny.ctx, 'bomba0');
+    glowny.element.dataset.stan = stan;
+    glowny.element.setAttribute('aria-label', stan === 'ok' ? 'OK' : 'Bomba');
+  }
+
+  // Drugi przycisk dziala jak Esc: w grze to pauza, a w menu i oknach X, czyli powrot.
+  // Scena moze podac przyciskCofania: 'pauza', 'wroc' (domyslnie) albo 'ukryty', gdy nie ma do czego wracac.
+  const drugi = przycisk('przycisk-pauza', 'pointerdown', () => nacisnij('cofnij'));
+  const PAUZA = [[4, 3, 3, 10], [9, 3, 3, 10]];
+  const IKS = Array.from({ length: 9 }, (_, i) => [[3 + i, 3 + i, 2, 2], [11 - i, 3 + i, 2, 2]]).flat();
+  function pokazDrugi(stan) {
+    if (stan === drugi.element.dataset.stan) return;
+    drugi.ctx.clearRect(0, 0, 16, 16);
+    paski(drugi.ctx, stan === 'pauza' ? PAUZA : IKS);
+    drugi.element.dataset.stan = stan;
+    drugi.element.setAttribute('aria-label', stan === 'pauza' ? 'Pauza' : 'Wróć');
+  }
+
+  dotyk.pokazPrzyciski = (scena) => {
+    pokazGlowny(scena.przyciskAkcji || 'ok');
+    pokazDrugi(scena.przyciskCofania || 'wroc');
+  };
+
+  // Pelny ekran wolno wlaczyc dopiero przy 'click'. iPhone nie pozwala na to stronom, wiec tam przycisku nie ma.
+  const pelny = przycisk('przycisk-ekran', 'click', () => petla.przelaczPelnyEkran());
+  function rysujPelny() {
+    const w = Boolean(document.fullscreenElement); // rogi na zewnatrz: wlacz, do srodka: wylacz
+    pelny.ctx.clearRect(0, 0, 16, 16);
+    paski(pelny.ctx, w
+      ? [[1, 5, 6, 2], [5, 1, 2, 6], [9, 5, 6, 2], [9, 1, 2, 6], [1, 9, 6, 2], [5, 9, 2, 6], [9, 9, 6, 2], [9, 9, 2, 6]]
+      : [[1, 1, 6, 2], [1, 1, 2, 6], [9, 1, 6, 2], [13, 1, 2, 6], [1, 13, 6, 2], [1, 9, 2, 6], [9, 13, 6, 2], [13, 9, 2, 6]]);
+  }
+  document.addEventListener('fullscreenchange', rysujPelny);
+  rysujPelny();
+  const jakAplikacja = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
+  pelny.element.hidden = !document.fullscreenEnabled || Boolean(jakAplikacja);
   // --- Pisanie z klawiatury telefonu (imie do rekordow) ---
   pisak.addEventListener('input', () => petla.scena?.tekst?.(pisak.value));
   pisak.addEventListener('keydown', (e) => {

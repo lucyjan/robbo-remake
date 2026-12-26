@@ -145,6 +145,7 @@
     efekty.rysuj();
     ekran.ctx.restore();
     if (zmiana) rysujZaslone();
+    Robbo.dotyk.pokazPrzyciski(scena);
     requestAnimationFrame(klatka);
   }
 
