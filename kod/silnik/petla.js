@@ -1,0 +1,163 @@
+// Klawiatura, petla gry i przelaczanie scen.
+// Scena to obiekt z metodami: krok(dt), rysuj() oraz opcjonalnie start(), klawisz(k), klik() (mysz),
+// dotknij(x, y) (palec), znak(e) i tekst(t) (pisanie).
+(function () {
+  'use strict';
+  const Robbo = (window.Robbo = window.Robbo || {});
+  const { ekran, efekty, dzwiek, KIERUNKI, zakres } = Robbo;
+  const PRZEJSCIE_MS = 260;
+
+  let scena = null;
+  let zmiana = null; // {nowa, ms, podmieniona}
+
+  // --- Klawiatura ---
+  const KLAWISZE = {
+    ArrowLeft: 'lewo', ArrowRight: 'prawo', ArrowUp: 'gora', ArrowDown: 'dol',
+    KeyA: 'lewo', KeyD: 'prawo', KeyW: 'gora', KeyS: 'dol',
+    Enter: 'akcja', NumpadEnter: 'akcja', Space: 'akcja', Escape: 'cofnij', KeyP: 'cofnij', KeyM: 'muzyka', KeyF: 'pelny-ekran',
+  };
+  const wcisniete = new Map(); // klawisz -> kiedy zostal wcisniety
+  let kolejka = []; // szybkie nacisniecia czekaja na koniec biezacego ruchu
+
+  addEventListener('keydown', (e) => {
+    dzwiek.odblokuj();
+    if (e.ctrlKey || e.metaKey || e.altKey || !scena) return;
+    if (scena.znak && !zmiana) { // scena czyta tekst, np. imie do rekordow
+      if (e.key.length === 1 || ['Enter', 'Backspace'].includes(e.key)) { e.preventDefault(); scena.znak(e.key); }
+      return;
+    }
+    const k = KLAWISZE[e.code];
+    if (!k) return;
+    e.preventDefault();
+    if (!e.repeat) wcisnij(k);
+  });
+  addEventListener('keyup', (e) => pusc(KLAWISZE[e.code]));
+  addEventListener('blur', () => wcisniete.clear());
+  addEventListener('pointerdown', (e) => {
+    dzwiek.odblokuj();
+    if (e.pointerType !== 'touch' && !zmiana) scena?.klik?.();
+  });
+  addEventListener('pointerup', () => dzwiek.odblokuj()); // na telefonach dzwiek wolno wlaczyc dopiero tu
+
+  // zapas: o ile ms pozniej niz zwykle przytrzymanie zamienia sie w marsz.
+  function wcisnij(k, zapas = 0) {
+    if (!scena) return;
+    if (scena.znak && !zmiana) { if (k === 'akcja') scena.znak('Enter'); return; }
+    wcisniete.set(k, performance.now() + zapas);
+    if (k === 'muzyka') return przelaczMuzyke();
+    if (k === 'pelny-ekran') return void przelaczPelnyEkran();
+    if (zmiana) return;
+    if ((KIERUNKI[k] || k === 'akcja') && kolejka.length < 4) kolejka.push(k);
+    scena.klawisz?.(k);
+  }
+  function pusc(k) { wcisniete.delete(k); }
+
+  // Gdy karta jest w tle (np. dzwoni telefon), gra czeka.
+  document.addEventListener('visibilitychange', () => {
+    dzwiek.wstrzymaj(document.hidden);
+    if (document.hidden) { wcisniete.clear(); scena?.wTle?.(); }
+  });
+
+  // --- Pelny ekran ---
+  // Zwykle Esc wychodzi z pelnego ekranu i gra go nie widzi. Chrome i Edge pozwalaja przejac ten klawisz
+  // (wyjscie: F albo przytrzymany Esc). Gdzie indziej samo wyjscie traktujemy jak nacisniecie Esc.
+  let escJestNasz = false;
+  let wyjscieKlawiszemF = false;
+  async function przelaczPelnyEkran() {
+    try {
+      if (document.fullscreenElement) {
+        wyjscieKlawiszemF = true;
+        await document.exitFullscreen();
+        return;
+      }
+      await document.documentElement.requestFullscreen();
+    } catch { return; } // przegladarka odmowila, gramy dalej w oknie
+    try {
+      await navigator.keyboard.lock(['Escape']);
+      escJestNasz = true;
+    } catch { escJestNasz = false; }
+  }
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement) return;
+    if (!escJestNasz && !wyjscieKlawiszemF && !zmiana && !scena.znak) scena.klawisz?.('cofnij');
+    if (escJestNasz) navigator.keyboard.unlock();
+    escJestNasz = wyjscieKlawiszemF = false;
+  });
+
+  let poprzedniaGlosnosc = 7;
+  function przelaczMuzyke() {
+    const { ustawienia } = Robbo;
+    if (ustawienia.muzyka) { poprzedniaGlosnosc = ustawienia.muzyka; ustawienia.muzyka = 0; } else ustawienia.muzyka = poprzedniaGlosnosc;
+    dzwiek.ustawGlosnosc();
+  }
+
+  const klawiatura = {
+    wcisnij, pusc,
+    // Jak dlugo trzeba trzymac strzalke, zeby robot szedl dalej. Krotsze nacisniecie to zawsze jedno pole.
+    rozpedMs: 180,
+    // Nastepny klawisz do wykonania: {k, nowy} albo null. nowy: swiezo nacisniety, a nie powtarzany przez trzymanie.
+    nastepny() {
+      if (kolejka.length) return { k: kolejka.shift(), nowy: true };
+      const trzymany = [...wcisniete].reverse().find(([k]) => KIERUNKI[k]);
+      if (!trzymany || performance.now() - trzymany[1] < this.rozpedMs) return null;
+      return { k: trzymany[0], nowy: false };
+    },
+    czeka: () => kolejka.length > 0,
+    czysc() { kolejka = []; },
+  };
+
+  // --- Sceny ---
+  function podmien(nowa) {
+    efekty.czysc();
+    klawiatura.czysc();
+    scena = nowa;
+    scena.start?.();
+  }
+
+  // Zaslona z kwadratow, ktore rosna, a po zmianie sceny maleja.
+  function rysujZaslone() {
+    const p = zmiana.podmieniona ? 1 - zmiana.ms / PRZEJSCIE_MS : zmiana.ms / PRZEJSCIE_MS;
+    for (let y = 0; y < ekran.H; y += 16) for (let x = 0; x < ekran.W; x += 16) {
+      const q = zakres(p * 2 - (x + y) / (ekran.W + ekran.H)) * 16;
+      if (q > 0) ekran.prostokat(x + 8 - q / 2, y + 8 - q / 2, q, q, '#000000');
+    }
+  }
+
+  let poprzednio = 0;
+  function klatka(teraz) {
+    const dt = Math.min(50, teraz - poprzednio);
+    poprzednio = teraz;
+    if (zmiana) {
+      zmiana.ms += dt;
+      if (zmiana.ms >= PRZEJSCIE_MS) {
+        if (zmiana.podmieniona) zmiana = null;
+        else { podmien(zmiana.nowa()); zmiana.podmieniona = true; zmiana.ms = 0; }
+      }
+    }
+    if (!zmiana) scena.krok(dt);
+    efekty.krok(dt);
+
+    ekran.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ekran.prostokat(0, 0, ekran.W, ekran.H, '#06070f');
+    ekran.ctx.save();
+    efekty.przesun();
+    scena.rysuj();
+    efekty.rysuj();
+    ekran.ctx.restore();
+    if (zmiana) rysujZaslone();
+    requestAnimationFrame(klatka);
+  }
+
+  Robbo.petla = {
+    // nowa: funkcja tworzaca scene, wolana dopiero pod zaslona.
+    idz(nowa) { if (!zmiana) zmiana = { nowa, ms: 0, podmieniona: false }; },
+    ruszaj(pierwsza) {
+      podmien(pierwsza());
+      requestAnimationFrame((t) => { poprzednio = t; klatka(t); });
+    },
+    get scena() { return scena; },
+    get zmieniaScene() { return Boolean(zmiana); },
+    przelaczPelnyEkran,
+  };
+  Robbo.klawiatura = klawiatura;
+})();
