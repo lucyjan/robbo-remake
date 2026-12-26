@@ -1,0 +1,44 @@
+// Czolowka studia: logo z 1997 zmienia sie w nowe (A albo B), a pod nim sklada sie slowo PREZENTUJE.
+(function () {
+  'use strict';
+  const Robbo = (window.Robbo = window.Robbo || {});
+  const { ekran, dzwiek, PALETA } = Robbo;
+  const SLOWO = 'PREZENTUJE', SLOWO_START = 7200, SLOWO_CO = 160;
+  const WERSJE = {
+    A: { podpis: PALETA.r, przemiana: 'wiazka' },
+    B: { podpis: PALETA.c, przemiana: 'blysk' },
+  };
+
+  class Intro extends Robbo.Film {
+    // logo: 'A' albo 'B'. Bez podania logo zmienia sie przy kazdym uruchomieniu.
+    constructor(logo) {
+      if (!WERSJE[logo]) logo = Robbo.pamiec.nastepneLogo(Object.keys(WERSJE));
+      const wersja = WERSJE[logo];
+      super({
+        dlugosc: 10000,
+        dalej: () => new Robbo.Autor(),
+        dzwieki: [
+          ...[0, 1, 2, 3, 4, 5].map((i) => [i * 330, 'rysik']),
+          ...[1, 2, 3, 4, 5, 6].map((i) => [2000 + i * 140, 'litera']),
+          [3500, wersja.przemiana], [5000, 'obrot'], [6750, 'akord'],
+          ...[1, 2, 3, 4, 5].map((i) => [SLOWO_START + i * SLOWO_CO, 'wybor']),
+        ],
+      });
+      this.logo = logo;
+      this.podpis = wersja.podpis;
+      this.rysujLogo = Robbo.logoStudia(logo);
+    }
+
+    start() { dzwiek.muzyka(null); }
+
+    obraz(ctx, t) {
+      this.rysujLogo(ctx, t);
+      const widac = Math.floor((t - SLOWO_START) / SLOWO_CO); // litery parami, od brzegow do srodka
+      [...SLOWO].forEach((litera, i) => {
+        if (Math.min(i, SLOWO.length - 1 - i) < widac) ekran.tekst(litera, 69 + i * 20, 184, this.podpis, 2);
+      });
+    }
+  }
+
+  Robbo.Intro = Intro;
+})();
