@@ -26,7 +26,7 @@
       ekran.obraz(this.logo, 170, 50 + Math.round(Math.sin(this.t / 600) * 2));
       ekran.obraz(this.podtytul, 168, 86);
       this.lista.rysuj();
-      ekran.tekstSrodek('(C) G.I.L. STUDIO 1997 - 2027', 226, PALETA.d);
+      if (!this.bezStopki) ekran.tekstSrodek('(C) G.I.L. STUDIO 1997 - 2027', 226, PALETA.d);
     }
   }
 
@@ -67,6 +67,7 @@
         zmien: (d) => { u[klucz] = Math.max(0, Math.min(10, u[klucz] + d)); dzwiek.ustawGlosnosc(); },
       });
       const kolejne = Object.keys(TRUDNOSCI);
+      this.bezStopki = true; // opcje zajmuja caly dol ekranu
       const naDotyk = Robbo.dotyk.jest ? [
         { nazwa: 'TOUCH PAD', wartosc: () => (u.krzyzak ? 'ON' : 'OFF'), zmien: () => { u.krzyzak = !u.krzyzak; Robbo.dotyk.odswiez(); } },
         ...(document.fullscreenEnabled ? [{ nazwa: 'FULL SCREEN', wartosc: () => (document.fullscreenElement ? 'ON' : 'OFF'), zmien: () => petla.przelaczPelnyEkran() }] : []),
@@ -77,9 +78,10 @@
         { nazwa: 'MUSIC', ...suwak('muzyka') },
         { nazwa: 'SOUND', ...suwak('efekty') },
         { nazwa: 'CRT SCREEN', wartosc: () => (u.crt ? 'ON' : 'OFF'), zmien: () => { u.crt = !u.crt; ekran.crt(u.crt); } },
+        { nazwa: 'MONITOR', wartosc: () => (u.monitor ? 'ON' : 'OFF'), zmien: () => { u.monitor = !u.monitor; Robbo.stanowisko.odswiez(); } },
         ...naDotyk,
         { nazwa: 'BACK', wybierz: () => this.wroc() },
-      ], naDotyk.length ? { y: 102, odstep: 16 } : { y: 110, odstep: 18 });
+      ], naDotyk.length ? { y: 98, odstep: 15 } : { y: 104, odstep: 17 });
     }
     wroc() {
       pamiec.zapiszUstawienia();
