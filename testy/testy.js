@@ -1,5 +1,5 @@
 // Testy zasad gry. Otworz testy/index.html w przegladarce.
-(function () {
+(async function () {
   'use strict';
   const { Gra, Rozgrywka, KOLUMNY, WIERSZE, KIERUNKI } = Robbo;
   const wyniki = [];
@@ -153,19 +153,91 @@
     if (!(sekundy < p.czas.trudny - 2)) throw new Error(`potrzeba ${sekundy} s z ${p.czas.trudny} s`);
   });
 
+  // --- Kampanie i wymiana plansz ---
+  const kampania = (poziomy) => ({ nazwa: 'TEST', autor: '', zycia: 3, poziomy });
+  const maly = () => ({ nazwa: '', muzyka: 'gra', motyw: 0, czas: 60, bomby: 0, premia: 10, pomieszczenia: [pokoj('rtk')] });
+  test('Kampania na 30-lecie jest poprawna i ma plansze 09-16', () => {
+    rowne(Robbo.sprawdzPlansze(Robbo.PLANSZE_30), []);
+    rowne([Robbo.PLANSZE_30.pierwszy, Robbo.PLANSZE_30.poziomy.length], [9, 8]);
+    rowne(new Set(Robbo.PLANSZE_30.poziomy.map((p) => p.muzyka)).size, 8, 'różnych utworów');
+    rowne(Robbo.PLANSZE_30.poziomy.flatMap((p) => Robbo.edytor.problemy(p).map((q) => q.kod)), [], 'uwagi edytora');
+  });
+  test('Plansza bez limitu czasu nie ma zegara na żadnym poziomie trudności', () => {
+    for (const trudnosc of ['latwy', 'sredni', 'trudny']) rowne(new Rozgrywka({ plansze: kampania([{ ...maly(), czas: null }]), trudnosc, zCzasem: true }).nowaGra().czas, null, trudnosc);
+    rowne(new Rozgrywka({ plansze: kampania([maly()]), trudnosc: 'latwy', zCzasem: true }).nowaGra().czas, 90000, 'jedna liczba');
+  });
+  test('Obce dane są przycinane, a złe plansze odrzucane', () => {
+    const k = Robbo.oczysc({ nazwa: '<b>żółw</b>'.repeat(9), zycia: 1e9, obce: 1, poziomy: [{ ...maly(), muzyka: 'constructor', premia: -5, bomby: 'x' }] });
+    rowne([k.nazwa.length <= 22, k.zycia, 'obce' in k, k.poziomy[0].muzyka, k.poziomy[0].premia, k.poziomy[0].bomby], [true, 9, false, 'gra', 0, 0]);
+    for (const zle of [null, 5, {}, { poziomy: 7 }, { poziomy: [null] }, { poziomy: [{ pomieszczenia: 'x' }] }, { poziomy: [{ ...maly(), pomieszczenia: [[1, 2]] }] }, { poziomy: [{ ...maly(), czas: 'a' }] }]) {
+      if (!Robbo.sprawdzPlansze(Robbo.oczysc(zle)).length) throw new Error('przeszło: ' + JSON.stringify(zle));
+    }
+  });
+  test('Odcisk zmienia się z układem planszy, a nie z nazwą i muzyką', () => {
+    const { szufladka } = Robbo.kampanie, a = maly(), inna = { ...maly(), pomieszczenia: [pokoj('r tk')] };
+    rowne(szufladka(kampania([a])) === szufladka({ ...kampania([{ ...a, nazwa: 'X', muzyka: 'dom' }]), nazwa: 'Y' }), true);
+    rowne(szufladka(kampania([a])) === szufladka(kampania([inna])), false, 'inny układ');
+    rowne([szufladka(Robbo.PLANSZE), szufladka(Robbo.PLANSZE_30)], ['', '-30']);
+  });
+  // Link pakuje sie w tle, wiec ten test czeka na wynik.
+  async function testLinku() {
+    const nazwa = 'Link i plik odtwarzają kampanię co do pola';
+    try {
+      const { wymiana, oczysc, PLANSZE_30 } = Robbo, k = oczysc(PLANSZE_30), w = await wymiana.zLinku(await wymiana.link(k, 777));
+      rowne(w.kampania, k); rowne(w.wyzwanie, 777); rowne(wymiana.zPliku(wymiana.plik(k)), k, 'plik');
+      for (const zly of ['#k=', '#k=1abc', '#k=0' + btoa('{}'), '#k=9???']) {
+        const przeszlo = await wymiana.zLinku(zly).then(() => true, () => false);
+        rowne(przeszlo, false, zly);
+      }
+      wyniki.push([nazwa]);
+    } catch (b) { wyniki.push([nazwa, b.message]); }
+  }
+  await testLinku();
+
+  // --- Edytor ---
+  const { Projekt, KLOCKI, nowyPoziom, nowaKampania, problemy, SZABLONY, labirynt } = Robbo.edytor;
+  const klocek = (id) => KLOCKI.find((k) => k.id === id), projekt = () => new Projekt({ id: 'x', kampania: nowaKampania(), przejscia: [] });
+  test('Edytor przenosi robota, a teleporty i przejścia stawia parami', () => {
+    const p = projekt(); p.postaw(klocek('robot'), 5, 5); rowne(p.gdzie('r'), [{ pokoj: 0, x: 5, y: 5 }]);
+    p.postaw(klocek('teleport1'), 3, 3); p.postaw(klocek('teleport1'), 8, 3); rowne([p.pole(3, 3), p.pole(8, 3)], ['A', 'B']);
+    p.postaw(klocek('teleport1'), 10, 3); rowne([p.gdzie('A').length, p.gdzie('B').length, p.pole(10, 3)], [1, 1, 'A'], 'trzeci przenosi');
+    p.dodajPokoj(); p.postaw(klocek('teleport1'), 4, 4); rowne(p.gdzie('A').length, 2, 'osobna para w drugim pokoju');
+    for (let i = 0; i < 8; i++) p.postaw(klocek('przejscie'), 2 + i, 7);
+    rowne(p.wiersze[7].slice(2, 10), 'GHIJKLMN'); rowne(p.postaw(klocek('przejscie'), 12, 7), false, 'piąta para');
+  });
+  test('Cofanie i powtarzanie w edytorze wraca dokładnie do tego samego', () => {
+    const p = projekt(), stany = [p.stan()], zapamietaj = () => stany.push(p.stan());
+    p.zmien(() => p.prostokat(klocek('blok'), { x: 3, y: 3 }, { x: 6, y: 5 })); zapamietaj();
+    p.dodajPoziom(); zapamietaj();
+    p.zmien(() => p.wypelnij(klocek('krata'), 5, 5)); zapamietaj();
+    for (const i of [2, 1, 0]) { p.cofnij(); rowne(p.stan(), stany[i], `cofnięte do ${i}`); }
+    for (const i of [1, 2, 3]) { p.powtorz(); rowne(p.stan(), stany[i], `powtórzone do ${i}`); }
+    p.zmien(() => {}); rowne(p.historia.length, 3, 'pusta zmiana się nie liczy');
+  });
+  test('Edytor widzi brak dojścia, brak klucza i brak bomb', () => {
+    const kody = (...w) => problemy({ ...maly(), pomieszczenia: [pokoj(...w)] }).map((q) => q.kod);
+    rowne(kody('r1tk'), ['statek-odciety', 'sruby-odciete']); rowne(kody('r2tk'), ['brak-klucza']); rowne(kody('rztk'), ['brak-bomb']);
+    rowne(kody('rA1B tk'), []); rowne(kody('r1'), ['statek', 'brak-srub']);
+  });
+  test('Szablony i losowe labirynty są od razu grywalne', () => {
+    for (const [nazwa, zrob] of SZABLONY) rowne(problemy(zrob()).filter((q) => q.blad).length, 0, nazwa);
+    for (let i = 0; i < 20; i++) rowne(problemy(nowyPoziom([labirynt()])).length, 0, 'labirynt');
+  });
+
   // Trasy znalazl narzedzia/rozwiazywacz.js. Tu odgrywamy je na prawdziwych zasadach i w limicie czasu.
-  Robbo.TRASY.forEach((trasa, i) => {
+  const wszystkieTrasy = [[Robbo.PLANSZE, Robbo.TRASY], [Robbo.PLANSZE_30, Robbo.TRASY_30]].flatMap(([k, trasy]) => k.poziomy.map((p, i) => [(k.pierwszy || 1) + i, p, trasy[i]]));
+  wszystkieTrasy.forEach(([numer, plansza, trasa]) => {
     if (!trasa) return;
-    test(`Poziom ${i + 1} da się przejść`, () => {
+    test(`Poziom ${numer} da się przejść`, () => {
       const RUCH = { l: 'lewo', p: 'prawo', g: 'gora', d: 'dol' };
-      const g = new Gra(Robbo.PLANSZE.poziomy[i], { trudnosc: 'trudny' });
+      const g = new Gra(plansza, { trudnosc: 'trudny' });
       for (let n = 0; n < trasa.length && g.stan === 'gra'; n++) {
         if (trasa[n] === 'B') g.podlozBombe(RUCH[trasa[++n]]);
         else if (trasa[n] === 'W') while (g.bomba) g.uplyw(10);
         else g.uplyw(g.ruch(RUCH[trasa[n]])[0].typ === 'teleport' ? 320 : 110);
       }
       rowne(g.stan, 'koniec', 'stan gry');
-      wyniki.push([`(poziom ${i + 1}: ${trasa.length} ruchów, zostało ${Math.round(g.czas / 1000)} s z ${g.czasMax / 1000} s)`]);
+      wyniki.push([`(poziom ${numer}: ${trasa.length} ruchów${g.czas === null ? ', bez zegara' : `, zostało ${Math.round(g.czas / 1000)} s z ${g.czasMax / 1000} s`})`]);
     });
   });
 
