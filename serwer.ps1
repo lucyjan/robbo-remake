@@ -11,7 +11,7 @@ $typy = @{
 $serwer = New-Object Net.HttpListener
 $serwer.Prefixes.Add("http://localhost:$Port/")
 $serwer.Start()
-Write-Host "Gra: http://localhost:$Port/   Fragmenty: http://localhost:$Port/fragmenty.html"
+Write-Host "Gra: http://localhost:$Port/   Edytor: http://localhost:$Port/edytor.html"
 
 while ($serwer.IsListening) {
     $polaczenie = $serwer.GetContext()

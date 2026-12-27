@@ -22,7 +22,7 @@ Tryb IMMERSIVE (klawisz I): gra na monitorze z epoki, z komputerem 486 na biurku
 | Klawisz / Key | |
 |---|---|
 | Strzałki lub WASD / Arrows or WASD | ruch / move |
-| Enter, potem strzałka / Enter, then an arrow | podłożenie bomby / place a bomb |
+| Enter lub spacja, potem strzałka / Enter or Space, then an arrow | podłożenie bomby / place a bomb |
 | Backspace lub Z / Backspace or Z | cofnięcie ruchu za kilka punktów, przytrzymane cofa dalej / undo a move for a few points, hold to keep undoing |
 | Esc lub P / Esc or P | pauza / pause |
 | M | muzyka / music |
@@ -30,9 +30,9 @@ Tryb IMMERSIVE (klawisz I): gra na monitorze z epoki, z komputerem 486 na biurku
 | C | linie starego monitora / CRT lines |
 | I | komputer retro wokół gry / immersive mode, a retro PC around the game |
 
-Na telefonie i tablecie: przesuń palcem po planszy (jedno pole) albo przytrzymaj (marsz). Na ekranie jest też krzyżak oraz przyciski bomby, cofania ruchu (<<), pauzy i pełnego ekranu. Na iPhonie pełny ekran działa po dodaniu gry do ekranu początkowego (Udostępnij, potem Do ekranu początkowego).
+Na telefonie i tablecie: przesuń palcem po planszy (jedno pole) albo przytrzymaj (marsz). Na ekranie jest też krzyżak oraz przyciski bomby, cofania ruchu (<<), pauzy, pełnego ekranu, muzyki, linii CRT i trybu IMMERSIVE. Na iPhonie pełny ekran działa po dodaniu gry do ekranu początkowego (Udostępnij, potem Do ekranu początkowego).
 
-*On phones and tablets: swipe on the board to move one tile, hold to keep walking. There is also an on-screen pad with bomb, undo (<<), pause and full screen buttons. On an iPhone, add the game to the Home Screen to play it full screen.*
+*On phones and tablets: swipe on the board to move one tile, hold to keep walking. There is also an on-screen pad with buttons for bomb, undo (<<), pause, full screen, music, CRT lines and immersive mode. On an iPhone, add the game to the Home Screen to play it full screen.*
 
 ## Poziomy trudności / Difficulty
 
@@ -42,9 +42,14 @@ Na telefonie i tablecie: przesuń palcem po planszy (jedno pole) albo przytrzyma
 | Czas / Time | o połowę dłuższy / 50% longer | jak w 1997 / as in 1997 | jak w 1997 / as in 1997 |
 | Cofnięcie ruchu / Undo | 5 pkt | 10 pkt | 25 pkt |
 
-Po GAME OVER można zacząć od tej samej planszy z zerem punktów. / *After GAME OVER you can continue from the same level with zero points.*
+Tabela dotyczy kampanii CLASSIC. W 30TH ANNIVERSARY żyć jest o jedno więcej, a plansze graczy mają własne ustawienia. Limit czasu można wyłączyć w OPTIONS.
+Po GAME OVER można zacząć od tej samej planszy z zerem punktów.
+
+*The table is for the CLASSIC campaign. 30TH ANNIVERSARY gives one more life, and custom levels have their own settings. The time limit can be turned off in OPTIONS. After GAME OVER you can continue from the same level with zero points.*
 
 ## Kampanie / Campaigns
+
+![Wybór kampanii / Choose campaign](zrzuty/kampanie.png)
 
 - **CLASSIC (01-08)**: plansze z 1997 roku / *the original levels from 1997*
 - **30TH ANNIVERSARY (09-16)**: nowe plansze na 30-lecie, łagodniejsze, każda z własną muzyką / *new, gentler levels for the anniversary, each with its own music*
@@ -58,9 +63,9 @@ Każda kampania ma własny zapis gry i własną tabelę rekordów. / *Every camp
 
 [![Edytor plansz / Level editor](zrzuty/edytor.png)](https://lucyjan.github.io/robbo-remake/edytor.html)
 
-Działa na komputerze i na telefonie. Gotową kampanię wysyła się jednym linkiem, w którym są wszystkie plansze, albo plikiem. Nic nie trafia na żaden serwer. Po polsku: Help, Po polsku.
+Jest też w menu gry: LEVEL EDITOR. Działa na komputerze i na telefonie. Gotową kampanię wysyła się jednym linkiem, w którym są wszystkie plansze, albo plikiem. Nic nie trafia na żaden serwer. Edytor jest po angielsku, a na polski przełącza go menu Help, Po polsku.
 
-*Works on computers and phones. A finished campaign travels in a single link that holds all the levels, or in a file. Nothing is uploaded to any server.*
+*Also in the game menu: LEVEL EDITOR. Works on computers and phones. A finished campaign travels in a single link that holds all the levels, or in a file. Nothing is uploaded to any server.*
 
 ## Pomoc / Help
 
@@ -72,11 +77,10 @@ Każdy ma *PRAWO* do pomocy. Nawet wtedy, gdy wydaje się, że to już *KONIEC*.
 
 Czysty HTML i JavaScript, bez bibliotek i bez budowania. Grafika, muzyka i dźwięki powstają w kodzie.
 
-- `edytor.html`: edytor plansz
 - `index.html`: gra, można ją otworzyć dwuklikiem
+- `edytor.html`: edytor plansz, też działa po dwukliku
 - `dane/`: plansze
 - `kod/`: zasady, grafika, dźwięki, silnik i sceny
-- `fragmenty.html`: każdy ekran i poziom osobno
 - `index.html?debug=view` i `edytor.html?debug=view`: podgląd na dowolnym ekranie, od telefonu po szeroki monitor
 - `testy/`: testy zasad gry
 - `narzedzia/`, `serwer.ps1`: pomoce do pracy nad grą
