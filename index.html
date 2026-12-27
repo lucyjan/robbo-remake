@@ -19,6 +19,8 @@
   #pole { display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; }
   #rama { position: relative; }
   canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  #ekran97 { position: absolute; inset: 0; object-fit: contain; image-rendering: auto; background: #000; }
+  #ekran97[hidden] { display: none; }
 
   /* Sterowanie na ekranach dotykowych: w pionie pod plansza, w poziomie po bokach. */
   .sterowanie { display: none; }
@@ -84,9 +86,9 @@
   /* Wylaczony monitor: obraz zapada sie do kreski i zostaje czern, a gra dziala dalej. */
   @keyframes gasnij { 45% { transform: scaleY(0.012); filter: brightness(4); } 95% { transform: scale(0.01, 0.012); filter: brightness(4); } to { transform: none; filter: brightness(0); } }
   @keyframes zapal { from { transform: scaleY(0.012); filter: brightness(4); } }
-  body.ciemny #ekran { animation: gasnij 0.35s linear forwards; }
+  body.ciemny :is(#ekran, #ekran97) { animation: gasnij 0.35s linear forwards; }
   body.ciemny .obudowa::before { background: #000; }
-  body.zapala-sie #ekran { animation: zapal 0.3s ease-out; }
+  body.zapala-sie :is(#ekran, #ekran97) { animation: zapal 0.3s ease-out; }
   /* Przyciski leza na wierzchu i przepuszczaja to, co pod nimi. */
   #krzyzak, #przyciski { position: relative; z-index: 3; }
   body.z-monitorem #przyciski button { background: rgba(32, 38, 63, 0.6); }
@@ -105,7 +107,7 @@
 </style>
 </head>
 <body>
-<div id="pole"><div id="rama"><canvas id="ekran"></canvas></div></div>
+<div id="pole"><div id="rama"><canvas id="ekran"></canvas><canvas id="ekran97" width="640" height="480" hidden></canvas></div></div>
 <canvas id="krzyzak" class="sterowanie" width="60" height="60"></canvas>
 <div id="przyciski" class="sterowanie">
   <button id="przycisk-ekran" aria-label="Pełny ekran"></button>
@@ -123,7 +125,9 @@
 <script src="kod/grafika/kafle.js"></script>
 <script src="kod/grafika/czcionka.js"></script>
 <script src="kod/grafika/oryginal.js"></script>
+<script src="kod/grafika/rok1997.js"></script>
 <script src="kod/dzwieki/synteza.js"></script>
+<script src="kod/dzwieki/mechanizmy.js"></script>
 <script src="kod/dzwieki/nagrania.js"></script>
 <script src="kod/silnik/pamiec.js"></script>
 <script src="kod/silnik/ekran.js"></script>
@@ -145,6 +149,8 @@
 <script src="kod/sceny/menu.js"></script>
 <script src="kod/sceny/rekordy.js"></script>
 <script src="kod/sceny/plansza.js"></script>
+<script src="kod/sceny/plansza97.js"></script>
+<script src="kod/sceny/rozruch97.js"></script>
 <script src="kod/sceny/pomoc.js"></script>
 <script src="kod/sceny/kody.js"></script>
 <script src="kod/sceny/warsztat.js"></script>
