@@ -19,7 +19,7 @@
   function uruchom(nr) {
     const { trudnosc, zCzasem } = ustawienia;
     dzwiek.graj('punkty');
-    petla.idz(() => Robbo.nowaPlansza(new Robbo.Rozgrywka({ plansze: Robbo.plansze, stan: { nr }, trudnosc, zCzasem, zKodu: true })));
+    petla.idz(() => Robbo.nowaPlansza(new Robbo.Rozgrywka({ plansze: Robbo.plansze, stan: { nr }, trudnosc, zCzasem, zKodu: true, oryginal: Robbo.stanowisko.wersja1997() })));
   }
 
   Robbo.kody = {

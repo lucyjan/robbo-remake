@@ -12,6 +12,10 @@
   const NUDA_MS = 7000, ROZGLADA_SIE_MS = 12000, ZASYPIA_MS = 17000; // bez ruchu: tupie, rozglada sie, spi
   const KAFEL_ROSNIE_MS = 160, KAFEL_CO_MS = 4, KAFEL_CO_MS_POKOJ = 1.5;
   const ODLOT_MS = 2900, START_MS = 500, WZNOSZENIE_MS = 500; // drzenie, wznoszenie nad bloki, przelot
+  const PRZEWIJANIE_MS = 260, COFA_PO_MS = 400, COFA_CO_MS = 90; // zaklocenia po cofnieciu; trzymany klawisz cofa ruch za ruchem
+  const ZOBACZ_MS = 1500, USLYSZ_MS = 2500; // jak dlugo trzeba patrzec na taniec i sluchac zwolnionej muzyki
+  const CELUJE_CO_MS = 650; // co ile podglad wybuchu przechodzi na nastepna strone
+  const spokojnie = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SPIRALA = Robbo.spirala();
   const OGIEN = [PALETA.w, PALETA.y, PALETA.Y, PALETA.r];
   const srodek = (v) => v * K + 8;
@@ -43,6 +47,8 @@
       this.wybuchy = [];
       this.punktyLecace = [];
       this.celuje = false;
+      this.przewija = 0;         // ile jeszcze trwaja zaklocenia po cofnieciu ruchu
+      this.cofnieto = 0;         // kiedy ostatnio cofnieto ruch
       this.nuda = 0;             // jak dlugo nikt nie rusza robota
       this.pauza = null;
       this.pomoc = null;         // strona HELP otwarta z pauzy
@@ -62,8 +68,9 @@
       if (this.pauza) { (this.pomoc || this.pauza).krok(dt); return; }
       this.t += dt;
       this.wFazie += dt;
+      this.przewija -= dt;
       this.wybuchy = this.wybuchy.filter((w) => (w.ms += dt) < 480);
-      this.punktyLecace = this.punktyLecace.filter((p) => (p.ms += dt) < 700);
+      this.punktyLecace = this.punktyLecace.filter((p) => (p.ms += dt) < (p.cofanie ? 1300 : 700));
       this['krok_' + this.nazwaFazy](dt);
     }
 
@@ -74,10 +81,12 @@
     }
 
     get spoczynek() { return Boolean(this.pauza); }
+    get robotWGrze() { return this.nazwaFazy === 'gra' && !this.pauza && this.gra.stan === 'gra'; }
 
     krok_gra(dt) {
       const { gra } = this;
       this.nuda += dt;
+      this.sprawdzSekrety(dt);
       Robbo.stanowisko.uplyw(dt);
       if (this.ruch?.trwa > RUCH_MS && this.ruch.typ === 'idzie' && klawiatura.czeka()) { // szybkie stukanie skraca rozped
         this.ruch.ms *= RUCH_MS / this.ruch.trwa;
@@ -101,12 +110,13 @@
       if (gra.stan === 'smierc') { this.ruch = null; this.faza('smierc'); return; }
       if (gra.stan !== 'gra' || this.ruch) return;
 
+      if (this.przyciskWstecz && klawiatura.trzymany('wstecz') > COFA_PO_MS && this.t - this.cofnieto >= COFA_CO_MS) { this.wstecz(); return; }
       const nastepny = klawiatura.nastepny();
       if (!nastepny) return;
       const { k, nowy } = nastepny;
       this.nuda = 0;
       if (k === 'akcja') {
-        if (gra.bomby > 0 && !gra.bomba) this.celuje = !this.celuje;
+        if (gra.bomby > 0 && !gra.bomba) { this.celuje = !this.celuje; this.celujeOd = this.t; }
       } else if (this.celuje) {
         this.celuje = false;
         this.odtworz(gra.podlozBombe(k));
@@ -115,6 +125,29 @@
         this.krokMs = nowy && !klawiatura.czeka() ? Math.max(RUCH_MS, klawiatura.rozpedMs) : Robbo.stanowisko.poKawie() ? RUCH_PO_KAWIE_MS : RUCH_MS;
         this.odtworz(gra.ruch(k));
       }
+    }
+
+    // Zarty, ktore trzeba zobaczyc albo uslyszec w grze (zob. jajka.js). Wersja z 1997 roku ich nie pokazuje.
+    sprawdzSekrety(dt) {
+      if (this.rozgrywka.oryginal) return;
+      const { stanowisko, jajka } = Robbo, poza = this.znudzony();
+      if (stanowisko.poKawie()) jajka.znajdz('kawa'); // robot sie trzesie
+      if (poza?.spi) jajka.znajdz('nuda');
+      this.tanczy = poza?.taniec ? (this.tanczy || 0) + dt : 0; // w czapeczce
+      if (this.tanczy > ZOBACZ_MS) jajka.znajdz('cd');
+      this.zwolniona = stanowisko.tempoZegara() < 1 && dzwiek.slychacMuzyke() ? (this.zwolniona || 0) + dt : 0;
+      if (this.zwolniona > USLYSZ_MS) jajka.znajdz('turbo');
+    }
+
+    // Cofa ostatni ruch, a przy celowaniu tylko z niego rezygnuje.
+    wstecz() {
+      const { gra, rozgrywka } = this;
+      if (this.celuje) { this.celuje = false; return; }
+      const zdarzenia = gra.cofnij(rozgrywka.kosztCofania, -rozgrywka.punkty);
+      if (!zdarzenia.length) return;
+      klawiatura.czysc();
+      Object.assign(this, { ruch: null, pola: gra.pola, wybuchy: [], nuda: 0, przewija: PRZEWIJANIE_MS, cofnieto: this.t });
+      this.odtworz(zdarzenia);
     }
 
     krok_smierc() {
@@ -183,6 +216,7 @@
         return;
       }
       if (k === 'cofnij' && this.nazwaFazy !== 'koniecGry') { this.zapauzuj(); return; }
+      if (k === 'wstecz' && this.przyciskWstecz) { this.wstecz(); return; }
       if (k !== 'akcja' && k !== 'cofnij') return;
       if (this.nazwaFazy === 'zapowiedz') this.faza('budowa');
       else if (this.nazwaFazy === 'gotowe' && this.wFazie > 300) this.dalej();
@@ -196,6 +230,12 @@
       if (this.pauza || ['zapowiedz', 'premia', 'gotowe', 'koniecGry'].includes(this.nazwaFazy)) return 'ok';
       if (this.celuje) return 'celuje';
       return this.gra.bomby > 0 ? 'bomba' : 'brak';
+    }
+
+    // Przycisk cofania ruchu: 'gotowy', 'pusty' (nie ma czego cofac) albo null, gdy go nie ma.
+    get przyciskWstecz() {
+      if (this.pauza || this.nazwaFazy !== 'gra' || this.rozgrywka.kosztCofania === null) return null;
+      return this.celuje || this.gra.moznaCofnac ? 'gotowy' : 'pusty';
     }
 
     get przyciskCofania() {
@@ -243,6 +283,7 @@
     na_idzie(z) {
       this.ruch = { ...z, ms: 0, trwa: this.krokMs };
       this.ostatniRuch = this.t;
+      if (Robbo.stanowisko.ciemno()) Robbo.jajka.znajdz('ekran'); // ruch na slepo
       this.noga = !this.noga;
       this.graj(this.noga ? 'krokLewy' : 'krokPrawy');
     }
@@ -270,6 +311,15 @@
     na_drzwi({ x, y }) {
       this.graj('drzwi');
       efekty.iskry(srodek(x), srodek(y), [PALETA.y, PALETA.Y], 16);
+    }
+
+    // Kilka szybkich cofniec sumuje sie w jednym napisie: punkty za oddane rzeczy i cena cofania osobno.
+    na_cofniete({ zwrot, koszt, x, y }) {
+      this.graj('przewin');
+      const poprzednie = this.punktyLecace.find((p) => p.cofanie && p.ms < 450)?.cofanie || { zwrot: 0, koszt: 0 };
+      const cofanie = { zwrot: zwrot + poprzednie.zwrot, koszt: koszt + poprzednie.koszt };
+      this.punktyLecace = this.punktyLecace.filter((p) => !p.cofanie);
+      this.punktyLecace.push({ cofanie, x: srodek(x), y: Math.max(40, y * K - 14), ms: 0 });
     }
 
     na_bomba() { this.graj('bomba'); }
@@ -310,20 +360,25 @@
         ekran.kafel('blok', miedzy(x0, x, p) * K, miedzy(y0, y, p) * K);
       }
       if (gra.bomba) ekran.kafel('bomba' + (Math.floor(this.t / 80) % 2), gra.bomba.x * K, gra.bomba.y * K, 1 + 0.12 * Math.sin(this.t / 60));
+      if (this.celuje) this.rysujCelowanie();
       if (!budowa) this.rysujRobota();
       if (this.nazwaFazy === 'odlot') this.rysujOdlot();
-      if (this.celuje && this.t % 300 < 200) {
-        for (const [dx, dy] of Object.values(KIERUNKI)) {
-          const x = gra.robot.x + dx, y = gra.robot.y + dy;
-          if (gra.mozePodlozyc(x, y)) ekran.kafel('bomba0', x * K, y * K, 0.6);
-        }
-      }
+
       for (const w of this.wybuchy) if (w.ms >= 0) ekran.kafel('wybuch' + Math.floor(w.ms / 60), w.x * K, w.y * K, 1.4);
-      for (const p of this.punktyLecace) ekran.tekstSrodek(p.napis, p.y - p.ms / 40, PALETA.y, 1, p.x);
+      for (const p of this.punktyLecace) {
+        const y = p.y - p.ms / 40;
+        if (p.napis) ekran.tekstSrodek(p.napis, y, PALETA.y, 1, p.x);
+        if (p.cofanie?.zwrot) this.rysujUbytek(`-${p.cofanie.zwrot}`, p.x, y - 12, PALETA.y);
+        if (p.cofanie) this.rysujUbytek(`-${p.cofanie.koszt}`, p.x, y, PALETA.r); // przy zerze punktow cofanie kosztuje -0
+      }
 
       if (this.nazwaFazy === 'premia') this.komunikat(gra.premia > 0 ? 'LEVEL BONUS' : 'TIME BONUS', PALETA.y);
       if (this.nazwaFazy === 'gotowe') this.komunikat('LEVEL COMPLETE', PALETA.c);
-      if (this.nazwaFazy === 'koniecGry') this.komunikat('GAME OVER', PALETA.r);
+      if (this.nazwaFazy === 'koniecGry') {
+        this.komunikat('GAME OVER', PALETA.r);
+        if (this.rozgrywka.moznaKontynuowac) this.dopisek('YOU CAN CONTINUE FROM THIS LEVEL');
+      }
+      if (this.przewija > 0) this.rysujPrzewijanie();
       this.rysujHud();
       if (this.pauza) {
         ekran.prostokat(0, 0, ekran.W, HUD_Y, 'rgba(4, 6, 16, 0.6)');
@@ -337,6 +392,45 @@
       const w = ekran.szerokosc(napis, 2) + 24;
       ekran.okno(168 - w / 2, 88, w, 32);
       ekran.tekstSrodek(napis, 97, kolor, 2);
+    }
+
+    dopisek(napis) {
+      const w = ekran.szerokosc(napis) + 20;
+      ekran.okno(168 - w / 2, 124, w, 20);
+      ekran.tekstSrodek(napis, 130, PALETA.g);
+    }
+
+    // Napis na ciemnym tle, bo na cegalach bylby nieczytelny.
+    rysujUbytek(napis, x, y, kolor) {
+      const w = ekran.szerokosc(napis) + 6;
+      ekran.prostokat(x - w / 2, y - 2, w, 11, 'rgba(4, 6, 16, 0.85)');
+      ekran.tekstSrodek(napis, y, kolor, 1, x);
+    }
+
+    // Podglad wybuchu: po kolei dla kazdej strony, na ktorej mozna polozyc bombe. Ramka: to zniknie.
+    rysujCelowanie() {
+      const { gra } = this, miejsca = Object.values(KIERUNKI).map(([dx, dy]) => ({ x: gra.robot.x + dx, y: gra.robot.y + dy })).filter(({ x, y }) => gra.mozePodlozyc(x, y));
+      if (!miejsca.length) return;
+      const teraz = miejsca[Math.floor((this.t - this.celujeOd) / CELUJE_CO_MS) % miejsca.length];
+      for (const { x, y, zniszczone } of gra.zasieg(teraz.x, teraz.y)) {
+        const px = x * K, py = y * K;
+        ekran.prostokat(px, py, K, K, zniszczone ? 'rgba(255, 90, 60, 0.45)' : 'rgba(255, 90, 60, 0.22)');
+        if (zniszczone) for (const [a, b, w, h] of [[0, 0, K, 1], [0, K - 1, K, 1], [0, 0, 1, K], [K - 1, 0, 1, K]]) ekran.prostokat(px + a, py + b, w, h, PALETA.y);
+      }
+      for (const m of miejsca) ekran.kafel('bomba0', m.x * K, m.y * K, m === teraz ? 0.9 : 0.45);
+    }
+
+    // Zaklocenia jak przy przewijaniu kasety wideo: przesuniete paski obrazu i biale kreski.
+    rysujPrzewijanie() {
+      const { ctx } = ekran, sila = this.przewija / PRZEWIJANIE_MS;
+      if (!spokojnie) {
+        for (let i = 0; i < 4; i++) {
+          const y = Math.floor((this.t / 2 + i * 57) % (HUD_Y - 10)), h = 4 + i * 2, dx = Math.round((3 + Math.random() * 9) * sila) * (i % 2 ? 1 : -1);
+          ctx.drawImage(ctx.canvas, 0, y, ekran.W, h, dx, y, ekran.W, h);
+          for (let n = 0; n < 9; n++) ekran.prostokat(Math.random() * ekran.W, y + Math.random() * h, 3 + Math.random() * 12, 1, `rgba(255, 255, 255, ${(0.7 * sila).toFixed(2)})`);
+        }
+      }
+      ekran.tekst('<< REWIND', 8, 6, PALETA.w);
     }
 
     nazwaKafla(znak, x, y) {
@@ -404,7 +498,7 @@
     rysujRobota() {
       const { robot, stan } = this.gra, { ruch } = this, { stanowisko } = Robbo;
       if (stan === 'smierc' || (stan === 'koniec' && !ruch)) return;
-      const drzy = stanowisko.poKawie() ? Math.floor(this.t / 45) % 2 : 0;
+      const drzy = this.rozgrywka && stanowisko.poKawie() ? Math.floor(this.t / 45) % 2 : 0; // robot z pokazu w pomocy nie pil kawy
       const rysuj = (kafel, x, y, skala = 1) => {
         ekran.kafel(kafel, x + drzy, y, skala);
         if (skala === 1 && stanowisko.urodziny()) ekran.kafel('czapka', x + drzy, y - 13);
@@ -437,7 +531,7 @@
       ekran.prostokat(-8, y, ekran.W + 16, 40, '#10142a');
       ekran.prostokat(-8, y, ekran.W + 16, 1, PALETA.b);
       ekran.tekst(`LEVEL ${dwie(rozgrywka.nr + 1)}`, 6, y + 8, PALETA.c);
-      ekran.tekst(String(rozgrywka.punkty + gra.punkty).padStart(6, '0'), 66, y + 8, PALETA.w);
+      ekran.tekst(String(rozgrywka.punkty + gra.punkty).padStart(6, '0'), 66, y + 8, this.punktyLecace.some((p) => p.cofanie) ? PALETA.r : PALETA.w);
       const licznik = (kafel, x, ile, kolor = PALETA.e) => {
         ekran.kafel(kafel, x, y + 3);
         ekran.tekst(dwie(ile), x + 18, y + 8, kolor);

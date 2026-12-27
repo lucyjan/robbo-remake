@@ -126,10 +126,13 @@
     return x + w + 3;
   }
 
+  const COFANIE = 'UNDO A MOVE (HOLD: MORE)';
+  // Ukosnik: jeden klawisz albo drugi. Bez niego naciska sie je po kolei.
   const STEROWANIE = [
     [['lewo', 'gora', 'dol', 'prawo'], 'MOVE (OR W A S D)'],
     [['ENTER', 'prawo'], 'PLACE A BOMB ON THAT SIDE'],
-    [['ESC', 'P'], 'PAUSE'],
+    [['BACKSPACE', '/', 'Z'], COFANIE],
+    [['ESC', '/', 'P'], 'PAUSE'],
     [['M'], 'MUSIC ON / OFF'],
     [['F'], 'FULL SCREEN'],
     [['C'], 'CRT SCREEN ON / OFF'],
@@ -140,6 +143,7 @@
     [['SWIPE'], 'MOVE ONE TILE'],
     [['HOLD'], 'KEEP WALKING'],
     [['BOMB', 'prawo'], 'PLACE A BOMB ON THAT SIDE'],
+    [['<<'], COFANIE],
     [['II'], 'PAUSE'],
   ];
 
@@ -203,6 +207,7 @@
         const nowa = Math.max(0, Math.min(ostatnia, this.strona + (k === 'lewo' ? -1 : 1)));
         if (nowa === this.strona) return;
         this.strona = nowa;
+        if (nowa >= OFICJALNE) Robbo.jajka.znajdz('pomoc');
         this.strony[nowa][2].forEach((p) => p.odNowa()); // pokazy zawsze od poczatku
         dzwiek.graj('wybor');
       }
@@ -228,11 +233,15 @@
       ekran.tekstSrodek('COLLECT ALL THE SCREWS, THEN BOARD THE SHIP', 36, PALETA.w);
       ekran.tekstSrodek('BEFORE YOU RUN OUT OF TIME.', 48, PALETA.w);
       this.cel.rysujW(80, 68);
-      const lista = Robbo.dotyk.jest ? STEROWANIE_DOTYKIEM : STEROWANIE;
-      const [gora, odstep] = lista.length > 5 ? [95, 18] : [104, 21];
+      const lista = (Robbo.dotyk.jest ? STEROWANIE_DOTYKIEM : STEROWANIE).filter(([, opis]) => opis !== COFANIE || !Robbo.stanowisko.wersja1997());
+      const [gora, odstep] = lista.length > 7 ? [93, 16] : lista.length > 5 ? [95, 18] : [104, 21];
       lista.forEach(([klawisze, opis], i) => {
         const y = gora + i * odstep;
-        klawisze.reduce((x, k) => klawisz(k, x, y), 46);
+        klawisze.reduce((x, k) => {
+          if (k !== '/') return klawisz(k, x, y);
+          ekran.tekst(k, x, y + 3, PALETA.g);
+          return x + 8;
+        }, 32);
         ekran.tekst(opis, 132, y + 3, PALETA.g);
       });
     }
@@ -254,7 +263,8 @@
         ekran.tekst(opis1, 142, y - 1, PALETA.g);
         ekran.tekst(opis2, 142, y + 10, PALETA.g);
       });
-      ekran.tekstSrodek('IF YOU DIE, THE LEVEL STARTS OVER.', 204, PALETA.m);
+      ekran.tekstSrodek('IF YOU DIE, THE LEVEL STARTS OVER.', 200, PALETA.m);
+      if (!Robbo.stanowisko.wersja1997()) ekran.tekstSrodek('STUCK? UNDO YOUR MOVES FOR A FEW POINTS.', 211, PALETA.c);
     }
 
     rysujBombeIPrzejscie() {

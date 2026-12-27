@@ -10,9 +10,10 @@
   };
 
   class Intro extends Robbo.Film {
-    // logo: 'A' albo 'B'. Bez podania logo zmienia sie przy kazdym uruchomieniu.
+    // logo: 'A' albo 'B'. Bez podania logo zmienia sie co kilka obejrzanych czolowek.
     constructor(logo) {
-      if (!WERSJE[logo]) logo = Robbo.pamiec.nastepneLogo(Object.keys(WERSJE));
+      const wybrane = Boolean(WERSJE[logo]); // w adresie, do prob
+      if (!wybrane) logo = Robbo.pamiec.nastepneLogo(Object.keys(WERSJE));
       const wersja = WERSJE[logo];
       super({
         dlugosc: 10000,
@@ -22,6 +23,10 @@
           ...[1, 2, 3, 4, 5, 6].map((i) => [2000 + i * 140, 'litera']),
           [3500, wersja.przemiana], [5000, 'obrot'], [6750, 'akord'],
           ...[1, 2, 3, 4, 5].map((i) => [SLOWO_START + i * SLOWO_CO, 'wybor']),
+          [SLOWO_START + 6 * SLOWO_CO, () => { // widac juz wszystko, wiec czolowka jest obejrzana
+            Robbo.jajka.logo(logo);
+            if (!wybrane) Robbo.pamiec.obejrzanoLogo();
+          }],
         ],
       });
       this.logo = logo;

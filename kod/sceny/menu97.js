@@ -87,7 +87,7 @@
   // --- Menu ---
   function graj(stan) {
     const { trudnosc, zCzasem } = ustawienia;
-    petla.natychmiast(() => Robbo.nowaPlansza(new Robbo.Rozgrywka({ plansze: Robbo.plansze, stan, trudnosc, zCzasem, zapisz: (s) => pamiec.zapiszGre(s, ZAPIS) })));
+    petla.natychmiast(() => Robbo.nowaPlansza(new Robbo.Rozgrywka({ plansze: Robbo.plansze, stan, trudnosc, zCzasem, oryginal: true, zapisz: (s) => pamiec.zapiszGre(s, ZAPIS) })));
   }
   function zapisanaGra() {
     const zapis = pamiec.gra(ZAPIS);
@@ -97,7 +97,7 @@
   class Menu97 extends Lista97 {
     constructor(wybrana = 0) {
       super([
-        { nazwa: 'New game', x: 242, wybierz: () => graj() },
+        { nazwa: 'New game', x: 242, wybierz: () => { graj(); Robbo.jajka.znajdz('dyskietka'); } },
         { nazwa: 'Load game', x: 238, wybierz: () => graj(zapisanaGra()) },
         { nazwa: 'High scores', x: 232, wybierz: () => petla.natychmiast(() => new Robbo.Rekordy97()) },
         { nazwa: 'Options', x: 264, wybierz: () => petla.natychmiast(() => new Opcje97()) },
