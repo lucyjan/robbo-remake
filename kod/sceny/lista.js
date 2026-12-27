@@ -28,7 +28,7 @@
 
     dotknij(x, y) {
       const i = Math.round((y - this.y - 4) / this.odstep);
-      if (!this.pozycje[i]) return;
+      if (!this.pozycje[i]) return false; // nic sie nie stalo
       this.wybrana = i;
       // Wartosci: lewa polowa ekranu zmniejsza, prawa zwieksza.
       this.klawisz(this.pozycje[i].zmien && x < ekran.W / 2 ? 'lewo' : 'akcja');

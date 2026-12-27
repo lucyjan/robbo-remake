@@ -205,8 +205,10 @@
 
     // Stukniecie w plansze podczas gry nic nie robi, zeby przypadkiem nie celowac bomba.
     dotknij(x, y) {
-      if (this.pomoc || this.pauza) (this.pomoc || this.pauza).dotknij(x, y);
-      else if (this.nazwaFazy !== 'gra') this.klawisz('akcja');
+      if (this.pomoc || this.pauza) return (this.pomoc || this.pauza).dotknij(x, y);
+      if (this.nazwaFazy === 'gra') return false;
+      this.klawisz('akcja');
+      return true;
     }
 
     wTle() { if (!this.pauza && this.nazwaFazy === 'gra') this.zapauzuj(); }
@@ -429,6 +431,7 @@
       const skala = stan === 'koniec' ? 1 - p * 0.7 : 1; // wsiada do statku
       rysuj(kafel, miedzy(ruch.x0, ruch.x, p) * K, miedzy(ruch.y0, ruch.y, p) * K, skala);
     }
+
     rysujHud() {
       const { gra, rozgrywka } = this, y = HUD_Y;
       ekran.prostokat(-8, y, ekran.W + 16, 40, '#10142a');

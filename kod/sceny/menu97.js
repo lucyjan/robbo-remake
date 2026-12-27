@@ -66,7 +66,7 @@
     }
     dotknij(x, y) {
       const i = Math.floor((y * 2 - yPozycji(0) + 4) / 35), p = this.pozycje[i];
-      if (this.znika !== null || !(p?.wybierz || p?.zmien)) return;
+      if (this.znika !== null || !(p?.wybierz || p?.zmien)) return false;
       this.wybrana = i;
       this.klawisz('akcja');
     }

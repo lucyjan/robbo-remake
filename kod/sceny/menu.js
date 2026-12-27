@@ -14,7 +14,7 @@
       this.podtytul = podtytul(182);
     }
     start() { dzwiek.muzyka('tytul'); }
-    dotknij(x, y) { this.lista.dotknij(x, y); }
+    dotknij(x, y) { return this.lista.dotknij(x, y); }
     krok(dt) {
       this.t += dt;
       this.gwiazdy.krok(dt);
