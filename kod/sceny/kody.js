@@ -14,6 +14,6 @@
     if (e.repeat || !petla.scena || petla.scena.znak || petla.scena.wylaczony || Robbo.stanowisko.zablokowana() || !Robbo.plansze.poziomy[nr]) return;
     const { trudnosc, zCzasem } = ustawienia;
     dzwiek.graj('punkty');
-    petla.idz(() => new Robbo.Plansza(new Robbo.Rozgrywka({ plansze: Robbo.plansze, stan: { nr }, trudnosc, zCzasem, zKodu: true })));
+    petla.idz(() => Robbo.nowaPlansza(new Robbo.Rozgrywka({ plansze: Robbo.plansze, stan: { nr }, trudnosc, zCzasem, zKodu: true })));
   });
 })();

@@ -32,7 +32,7 @@
 
   function zacznij(stan) {
     const { trudnosc, zCzasem } = ustawienia;
-    petla.idz(() => new Robbo.Plansza(new Robbo.Rozgrywka({
+    petla.idz(() => Robbo.nowaPlansza(new Robbo.Rozgrywka({
       plansze: Robbo.plansze, stan, trudnosc, zCzasem, zapisz: (s) => pamiec.zapiszGre(s),
     })));
   }

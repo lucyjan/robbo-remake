@@ -22,8 +22,12 @@
       this.rozgrywka = rozgrywka;
     }
 
+    // Te dwie rzeczy podmienia wersja z 1997 roku (plansza97.js).
+    get utwor() { return 'gra'; }
+    graj(nazwa) { dzwiek.graj(nazwa); }
+
     start() {
-      dzwiek.muzyka('gra');
+      dzwiek.muzyka(this.utwor);
       this.odNowa();
     }
 
@@ -88,7 +92,7 @@
         }
       }
       if (gra.stan === 'koniec' && !this.ruch) {
-        dzwiek.graj('odlot');
+        this.graj('odlot');
         this.faza('odlot');
         return;
       }
@@ -143,8 +147,8 @@
       this.policzone = this.wFazie < 20 ? 0 : this.policzone;
       while (this.policzone < this.wFazie / 12) {
         const co = this.gra.naliczPremie();
-        if (!co) { dzwiek.graj('koniec'); this.faza('gotowe'); return; }
-        if (this.policzone % 5 === 0) dzwiek.graj(co === 'premia' ? 'liczPremie' : 'licz');
+        if (!co) { this.graj('koniec'); this.faza('gotowe'); return; }
+        if (this.policzone % 5 === 0) this.graj(co === 'premia' ? 'liczPremie' : 'licz');
         this.policzone++;
       }
     }
@@ -155,7 +159,7 @@
       if (this.wychodzi) return;
       this.wychodzi = true;
       const { rozgrywka } = this;
-      if (rozgrywka.ukonczony(this.gra)) petla.idz(() => new Plansza(rozgrywka));
+      if (rozgrywka.ukonczony(this.gra)) petla.idz(() => new this.constructor(rozgrywka));
       else petla.idz(() => new Robbo.Zwyciestwo(rozgrywka.punkty, rozgrywka.wynik(rozgrywka.nr)));
     }
 
@@ -232,40 +236,40 @@
       this.ruch = { ...z, ms: 0, trwa: this.krokMs };
       this.ostatniRuch = this.t;
       this.noga = !this.noga;
-      dzwiek.graj(this.noga ? 'krokLewy' : 'krokPrawy');
+      this.graj(this.noga ? 'krokLewy' : 'krokPrawy');
     }
 
     na_teleport(z) {
       this.ruch = { ...z, ms: 0, trwa: TELEPORT_MS };
-      dzwiek.graj('teleport');
+      this.graj('teleport');
       for (const p of [z.wejscie, z.wyjscie]) efekty.iskry(srodek(p.x), srodek(p.y), [PALETA.w, PALETA.c, PALETA.m], 14, 70);
     }
 
-    na_pchniecie(z) { this.ruch.blok = z; dzwiek.graj('pchniecie'); }
+    na_pchniecie(z) { this.ruch.blok = z; this.graj('pchniecie'); }
 
     na_zebrane({ co, x, y }) {
-      dzwiek.graj(DZWIEK_ZEBRANIA[co] || 'klucz');
+      this.graj(DZWIEK_ZEBRANIA[co] || 'klucz');
       efekty.iskry(srodek(x), srodek(y), [PALETA.w, PALETA.y], 10);
       const napis = { p: '1000', q: '500', l: 'EXTRA LIFE' }[co];
       if (napis) this.punktyLecace.push({ napis, x: srodek(x), y: y * K, ms: 0 });
       if (co === 't' && this.gra.sruby === 0) {
-        setTimeout(() => dzwiek.graj('statekGotowy'), 180);
+        setTimeout(() => this.graj('statekGotowy'), 180);
         const statek = this.gra.znajdz('k', true);
         if (statek) efekty.iskry(srodek(statek.x), srodek(statek.y), [PALETA.y, PALETA.c, PALETA.w], 24, 80);
       }
     }
 
     na_drzwi({ x, y }) {
-      dzwiek.graj('drzwi');
+      this.graj('drzwi');
       efekty.iskry(srodek(x), srodek(y), [PALETA.y, PALETA.Y], 16);
     }
 
-    na_bomba() { dzwiek.graj('bomba'); }
-    na_przejscie() { dzwiek.graj('przejscie'); }
-    na_malo_czasu() { dzwiek.graj('malo'); }
+    na_bomba() { this.graj('bomba'); }
+    na_przejscie() { this.graj('przejscie'); }
+    na_malo_czasu() { this.graj('malo'); }
 
     na_wybuch({ x, y, obszar }) {
-      dzwiek.graj('wybuch');
+      this.graj('wybuch');
       dzwiek.przyciszNaChwile();
       efekty.wstrzas(300, 4);
       efekty.iskry(srodek(x), srodek(y), OGIEN, 45, 130);
@@ -273,7 +277,7 @@
     }
 
     na_smierc({ x, y }) {
-      dzwiek.graj('smierc');
+      this.graj('smierc');
       this.wybuchy.push({ x, y, ms: 0 });
       efekty.iskry(srodek(x), srodek(y), [PALETA.m, PALETA.M, PALETA.w], 30, 90);
     }

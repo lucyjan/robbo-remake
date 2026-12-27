@@ -150,8 +150,7 @@
         dlugosc: 14500,
         dalej: () => new Robbo.Tytul(),
         dzwieki: [
-          ...Array.from({ length: 14 }, (_, i) => [420 + i * 82, 'klocek']),
-          [2800, 'wiazka'], [4600, 'przejscie'], [5400, () => dzwiek.muzyka('tytul')], [7400, 'monitor'],
+          [200, 'szyld'], [2800, 'wiazka'], [4600, 'przejscie'], [5400, () => dzwiek.muzyka('tytul')], [7400, 'monitor'],
           ...Array.from({ length: 26 }, (_, i) => [8300 + i * 210 + losPola(i, 1, 1) * 160, 'stuk']).filter((_, i) => i % 7 !== 6),
         ],
       });
