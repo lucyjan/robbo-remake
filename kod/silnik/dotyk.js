@@ -1,5 +1,5 @@
 // Sterowanie dotykiem: przesuwanie palcem po planszy, krzyzak i przyciski na ekranie, stukanie w menu.
-// Wszystko zamienia sie na te same klawisze co klawiatura (lewo, prawo, gora, dol, akcja, cofnij).
+// Wszystko zamienia sie na te same klawisze co klawiatura (nazwy: KLAWISZE w petla.js).
 (function () {
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
@@ -15,10 +15,9 @@
   const pionowo = matchMedia('(orientation: portrait)');
 
   const dotyk = {
-    udawany,
     jest: udawany || matchMedia('(pointer: coarse)').matches,
     toPalec: (e) => e.pointerType === 'touch' || udawany,
-    // Przycisk z dzojstikiem chowa interfejs: zostaje on i bomba. Gra sie przesuwaniem palca, a stukac mozna w komputer i kawe.
+    // Przycisk z dzojstikiem chowa interfejs: zostaje on, cofanie i bomba. Gra sie przesuwaniem palca, a stukac mozna w komputer i kawe.
     naBiurku: false,
     // W poziomie krzyzak lezy na biurku, wiec w trakcie gry stukniecia w biurko nic nie robia.
     get biurkoDziala() { return pionowo.matches || dotyk.naBiurku || !(petla.scena instanceof Robbo.Plansza); },

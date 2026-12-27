@@ -19,7 +19,7 @@
     return c;
   });
 
-  let trwa = null; // {od, koniec, poWszystkim, miejsca, konfetti, disko}
+  let trwa = null; // {od, koniec, poWszystkim, miejsca, konfetti, gra, schowana}
 
   function owal(ctx, cx, cy, rx, ry, kolor) {
     ctx.fillStyle = kolor;
@@ -77,6 +77,7 @@
   function klatka() {
     if (!trwa) return;
     const teraz = performance.now(), t = teraz - trwa.od;
+    if (t >= MELODIA_MS && !trwa.gra && !trwa.koniec && !trwa.schowana) { trwa.gra = true; dzwiek.zamiast('disko'); }
     const piksel = parseFloat(document.getElementById('rama').style.getPropertyValue('--piksel')) || 1;
     const [w, h] = [Math.ceil(innerWidth / piksel), Math.ceil(innerHeight / piksel)];
     for (const c of [swiatla, wierzch]) {
@@ -102,13 +103,23 @@
 
   function posprzataj() {
     if (!trwa) return;
-    const { poWszystkim, disko } = trwa;
+    const { poWszystkim } = trwa;
     trwa = null;
-    clearTimeout(disko);
     swiatla.style.display = wierzch.style.display = 'none';
     dzwiek.zamiast(null);
     poWszystkim?.();
   }
+
+  // W schowanej karcie dzwiek stoi (petla.js), wiec impreza tez czeka. Inaczej disco weszloby na melodie.
+  document.addEventListener('visibilitychange', () => {
+    if (!trwa) return;
+    if (document.hidden) { trwa.schowana = performance.now(); return; }
+    if (!trwa.schowana) return;
+    const przerwa = performance.now() - trwa.schowana;
+    trwa.od += przerwa;
+    if (trwa.koniec) trwa.koniec += przerwa;
+    trwa.schowana = 0;
+  });
 
   Robbo.impreza = {
     get trwa() { return Boolean(trwa); },
@@ -125,16 +136,14 @@
       dzwiek.zamiast('cisza');
       dzwiek.graj('urodziny');
       trwa = {
-        od: performance.now(), koniec: null, miejsca,
+        od: performance.now(), koniec: null, gra: false, schowana: 0, miejsca,
         konfetti: Array.from({ length: KONFETTI }, (_, i) => ({ x: Math.random(), y: -Math.random() * 260, v: 45 + Math.random() * 40, kolor: KOLORY[i % KOLORY.length] })),
-        disko: setTimeout(() => dzwiek.zamiast('disko'), MELODIA_MS),
       };
       requestAnimationFrame(klatka);
     },
     // Plyta wraca na tacke, a potem dzieje sie poWszystkim.
     koniec(poWszystkim) {
       if (!trwa || trwa.koniec) return;
-      clearTimeout(trwa.disko);
       dzwiek.zamiast(null);
       Object.assign(trwa, { koniec: performance.now(), poWszystkim });
     },

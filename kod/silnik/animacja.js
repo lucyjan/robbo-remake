@@ -7,6 +7,7 @@
   const zakres = (v) => Math.max(0, Math.min(1, v));
   const miedzy = (a, b, p) => a + (b - a) * p;
   const krzywe = {
+    plynnie: (p) => p * p * (3 - 2 * p),
     wyhamuj: (p) => 1 - (1 - p) ** 3,
     przestrzel: (p) => 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2,
   };

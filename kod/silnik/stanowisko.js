@@ -37,13 +37,7 @@
     ekran.kafelNa(k.getContext('2d'), nazwa);
     ctx.drawImage(k, x, y);
   }
-  const MALE_LITERY = { // 3x5
-    T: '111010010010010', U: '101101101101111', R: '110101110101101', B: '110101110101110', O: '111101101101111', E: '111100110100111', S: '111100111001111',
-    M: '101111111101101', H: '101101111101101', Z: '111001010100111', 4: '101101111001001', 8: '111101111101111', 6: '111100111101111',
-  };
-  const podpis = (p, tekst, x, y, kolor = CIEN) => [...tekst].forEach((z, n) => [...MALE_LITERY[z]].forEach((bit, i) => {
-    if (bit === '1') p(x + n * 4 + (i % 3), y + Math.floor(i / 3), 1, 1, kolor);
-  }));
+  const podpis = (p, tekst, x, y, kolor = CIEN) => Robbo.napis3x5(p, tekst, x, y, kolor);
   function kolo(p, sx, sy, r, kolor) {
     for (let y = -r; y <= r; y++) {
       const s = Math.floor(Math.sqrt((r + 0.4) ** 2 - y * y));
@@ -124,6 +118,13 @@
     pc.stacja = stan; // 'pusta' (zaslepka), 'otwarta' (dyskietka w polowie drogi) albo 'pelna'
     odrysuj();
   }
+  let czytanie = 0; // zegar startu z dyskietki. Wylacznik i RESET go kasuja, bo gra zaczynalaby sie dwa razy
+  function przerwijCzytanie() {
+    clearTimeout(czytanie);
+    if (!pc.czyta) return;
+    pc.czyta = false;
+    odrysuj();
+  }
   function przesunDyskietke() {
     const wklada = pc.stacja === 'pusta', obraz = dyskietka(), poczatek = performance.now();
     const [przed, calosc] = [MIGNIECIE_MS + POSTOJ_MS, MIGNIECIE_MS + POSTOJ_MS + PRZESUW_MS];
@@ -138,9 +139,8 @@
         if (!wklada && pc.wlaczony) odPoczatku();
         if (!pc.czyta) return;
         dzwiek.graj('czytajDysk');
-        setTimeout(() => {
-          pc.czyta = false;
-          odrysuj();
+        czytanie = setTimeout(() => {
+          przerwijCzytanie();
           if (pc.wlaczony) odPoczatku();
         }, CZYTA_MS);
         return;
@@ -238,7 +238,7 @@
     if (!ustawienia.monitor) return false;
     let nazwa = null, najblizej = document.elementFromPoint(cx, cy)?.closest('#ekran, #ekran97') ? 0 : ZAPAS_PALCA;
     for (const [canvas, pola] of klikalne) {
-      if (!canvas.offsetParent) continue; // niewidoczny w tym ukladzie
+      if (!canvas.offsetParent || canvas.style.visibility === 'hidden') continue; // niewidoczny w tym ukladzie albo jeszcze schowany
       const r = canvas.getBoundingClientRect(), skala = r.width / canvas.width;
       for (const [kto, lewo, gora, prawo, dol] of pola) {
         const dx = Math.max(r.left + lewo * skala - cx, cx - r.left - prawo * skala, 0), dy = Math.max(r.top + gora * skala - cy, cy - r.top - dol * skala, 0);
@@ -321,6 +321,7 @@
     },
     reset() {
       if (!pc.wlaczony) { dzwiek.graj('pstryk'); return; }
+      przerwijCzytanie();
       const teraz = performance.now();
       pc.resety = [...pc.resety.filter((t) => teraz - t < RESETY_MS), teraz];
       if (pc.resety.length < 3) { dzwiek.graj('bip'); odPoczatku(); return; }
@@ -365,6 +366,7 @@
     zasilanie() {
       if (!pc.wlaczony) { wlaczPonownie(); return; }
       pc.wlaczony = false;
+      przerwijCzytanie();
       przerwijImpreze();
       odrysuj();
       petla.natychmiast(() => new Robbo.Wylaczony());

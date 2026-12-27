@@ -46,7 +46,7 @@
 
   // Klawiatura zamknieta na kluczyk w komputerze na biurku tylko popiskuje.
   function zamknieta(cicho = false) {
-    const tak = Robbo.stanowisko.zablokowana();
+    const tak = Robbo.stanowisko.zablokowana() && !scena?.wylaczony; // wylaczony komputer mozna wlaczyc Enterem
     if (tak && !cicho) { dzwiek.graj('blokada'); Robbo.jajka.znajdz('zamek'); }
     return tak;
   }
@@ -79,6 +79,10 @@
   let escJestNasz = false;
   let wyjscieKlawiszemF = false;
   async function przelaczPelnyEkran() {
+    if (navigator.userActivation?.isActive === false) { // przegladarka czeka, az palec sie oderwie
+      addEventListener('pointerup', () => przelaczPelnyEkran(), { once: true });
+      return;
+    }
     try {
       if (document.fullscreenElement) {
         wyjscieKlawiszemF = true;
