@@ -229,7 +229,6 @@
       for (let kl = 0; kl < 4; kl++) lista[`teleport${pary}${kl}`] = teleport([...barwy].map((z) => PALETA[z]), kl);
     }
     for (let kl = 0; kl < 3; kl++) lista['przejscie' + kl] = przejscie(kl);
-    lista.iskra = (x, y) => (x >= 7 && x <= 8 && y >= 7 && y <= 8 ? '#ffffff' : null);
     return lista;
   }
 

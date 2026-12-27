@@ -67,5 +67,14 @@
     return canvas;
   }
 
-  Object.assign(Robbo, { czcionka, napis, bitZnaku: bit });
+  // Najmniejsze litery, 3x5, na przyciski i pisanki. Tylko te, ktore sa uzywane. p(x, y, szerokosc, wysokosc, kolor) rysuje prostokat.
+  const ZNAKI_3X5 = {
+    T: '111010010010010', U: '101101101101111', R: '110101110101101', B: '110101110101110', O: '111101101101111', E: '111100110100111', S: '111100111001111',
+    M: '101111111101101', H: '101101111101101', Z: '111001010100111', 4: '101101111001001', 8: '111101111101111', 6: '111100111101111', '/': '001001010100100',
+  };
+  const napis3x5 = (p, tekst, x, y, kolor) => [...tekst].forEach((z, n) => [...ZNAKI_3X5[z]].forEach((b, i) => {
+    if (b === '1') p(x + n * 4 + (i % 3), y + Math.floor(i / 3), 1, 1, kolor);
+  }));
+
+  Object.assign(Robbo, { czcionka, napis, napis3x5, bitZnaku: bit });
 })();

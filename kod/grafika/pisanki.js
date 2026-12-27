@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
-  const { plotno, PALETA } = Robbo;
+  const { plotno, napis3x5 } = Robbo;
   const W = 22, H = 28;
 
   // Szerokosc jajka w wierszu j. Najszersze jest troche ponizej srodka.
@@ -26,8 +26,6 @@
       p(x, y, 1, 1, d < 1.7 ? '#28306a' : d < 3.3 ? '#f4f6fc' : d < 4.2 ? '#8a90a8' : d > 8.8 ? '#f4f6fc' : odblask);
     }
   }
-  const DROBNE = { E: '111100110100111', R: '110101110101101', O: '111101101101111', 6: '111100111101111', '/': '001001010100100', 4: '101101111001001' }; // 3x5
-  const drobne = (p, tekst, x, y, kolor) => [...tekst].forEach((z, n) => [...DROBNE[z]].forEach((bit, i) => { if (bit === '1') p(x + n * 4 + (i % 3), y + Math.floor(i / 3), 1, 1, kolor); }));
   // Grube litery i splaszczona plyta pod nimi, 17x13.
   const GRUBE = { D: ['####.', '##.##', '##.##', '##.##', '##.##', '####.'], V: ['##.##', '##.##', '##.##', '##.##', '.###.', '..#..'] };
   function dvd(p, x, y, kolor) {
@@ -49,7 +47,7 @@
     turbo: ['#ffb13d', '#8cf26a', (p) => { p(0, 8, 22, 12, '#0b140b'); p(0, 7, 22, 1, '#8a4a10'); p(0, 20, 22, 1, '#8a4a10'); for (const x of [4, 12]) { p(x, 10, 6, 1, '#8cf26a'); p(x, 10, 1, 8, '#8cf26a'); p(x, 13, 6, 1, '#8cf26a'); p(x + 5, 13, 1, 5, '#8cf26a'); p(x, 17, 6, 1, '#8cf26a'); } }],
     cd: ['#28306a', '#d4d8e6', plyta],
     reset: ['#1f3fc0', '#ffffff', (p) => { // niebieski ekran, trzy kropki za trzy nacisniecia
-      drobne(p, 'ERROR', 1, 9, '#ffffff'); p(4, 17, 14, 1, '#c9d4ff'); p(4, 19, 10, 1, '#c9d4ff'); for (const x of [5, 10, 15]) p(x, 22, 2, 2, '#ff5a78');
+      napis3x5(p, 'ERROR', 1, 9, '#ffffff'); p(4, 17, 14, 1, '#c9d4ff'); p(4, 19, 10, 1, '#c9d4ff'); for (const x of [5, 10, 15]) p(x, 22, 2, 2, '#ff5a78');
     }],
     zamek: ['#a8324a', '#e8ebf5', (p) => { // okragly, srebrny zamek z dziurka od klucza
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -84,7 +82,7 @@
     pomoc: ['#ffe14d', '#b0202c', (p) => { // strona pomocy, ktorej nie ma
       const k = '#b0202c'; p(0, 3, 22, 2, '#7ff4ff'); p(0, 25, 22, 2, '#7ff4ff');
       p(8, 6, 6, 2, k); p(7, 7, 2, 3, k); p(13, 7, 2, 4, k); p(11, 11, 3, 1, k); p(10, 12, 2, 2, k); p(10, 15, 2, 2, k);
-      drobne(p, '6/4', 6, 19, '#1c2350');
+      napis3x5(p, '6/4', 6, 19, '#1c2350');
     }],
     loga: ['#4a1458', '#9fe8ff', (p) => { // jeden napis GIL: lewa polowa rozowo-zlota, prawa chromowa
       p(11, 0, 11, 28, '#0e2450'); p(10, 0, 2, 7, '#ffffff'); p(10, 22, 2, 6, '#ffffff');
@@ -127,7 +125,7 @@
     gotowe.set(nazwa, c);
     return c;
   }
-  // Mala, na biurku. mala: [szerokosc, wysokosc]
+  // Mala, na biurku, w dowolnym rozmiarze.
   function pisankaNaBiurku(p, nazwa, x, y, w, h) {
     const [tlo, dodatek] = WZORY[nazwa];
     jajko(p, x, y, w, h, tlo);
@@ -211,7 +209,7 @@
   }
   // Rozbija pisanke jak do jajecznicy. x, y: jej miejsce, q: 0-1. Unosi sie i kladzie na boku, peka, srodek spada, a skorupki leca na boki.
   function rozbij(ctx, nazwa, x, y, q) {
-    const unosi = Math.min(1, q / 0.3), gladko = unosi * unosi * (3 - 2 * unosi), s = Math.max(0, (q - TRZASK) / (1 - TRZASK)), trzesie = q > 0.3 && !s ? Math.round(Math.sin(q * 160)) : 0;
+    const unosi = Math.min(1, q / 0.3), gladko = Robbo.krzywe.plynnie(unosi), s = Math.max(0, (q - TRZASK) / (1 - TRZASK)), trzesie = q > 0.3 && !s ? Math.round(Math.sin(q * 160)) : 0;
     const cx = x + 11 + trzesie, cy = y + 14 - gladko * 36, p = (a, b, w, h, kolor) => { ctx.fillStyle = kolor; ctx.fillRect(Math.round(a), Math.round(b), w, h); };
     const rysuj = (obraz, sx, sy, kat, ox, oy) => { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(Math.round(sx), Math.round(sy)); ctx.rotate(kat); ctx.drawImage(obraz, -ox, -oy); ctx.restore(); };
     if (!s) { rysuj(pisanka(nazwa), cx, cy, (-Math.PI / 2) * gladko, 11, 14); return; }
@@ -249,10 +247,10 @@
       opis.forEach((wiersz, i) => drukSrodek(ctx, wiersz, 118, (opis.length > 1 ? 44 : 49) + i * 11, '#4a2812'));
     } else {
       drukSrodek(ctx, '\u015aWIE\u017bE JAJA', 117, 24, '#b0202c', 2);
-      druk(ctx, 'ROLNIKA', 51, 41, '#2c6a34', 2);
-      drobnyDruk(ctx, '12 szt.', 51, 59, '#5a5344');
-      drobnyDruk(ctx, 'spo\u017cy\u0107 przed ko\u0144cem 1997', 89, 59, '#5a5344');
-      pieczatka(ctx, 139, 38);
+      druk(ctx, 'ROLNIKA', 42, 41, '#2c6a34', 2);
+      drobnyDruk(ctx, '12 szt.', 42, 59, '#5a5344');
+      drobnyDruk(ctx, 'spo\u017cy\u0107 przed ko\u0144cem 1997', 80, 59, '#5a5344');
+      pieczatka(ctx, 130, 38);
     }
     ctx.restore();
 
@@ -294,10 +292,10 @@
     '.aa.aawawaaa.aa.',
     'abdabbwwwwwdabda',
     'abdabggwwwhdabda',
-    'adiabbwwwwwdadia',
+    'addabbwwwwwdadda',
     '.aa.adddddda.aa.',
     '..aajkjkjkjkaa..',
-  ].map((w) => w.replace(/i/g, 'd'));
+  ];
 
   // Zwykla pisanka 18x23: 0 paski, 1 kropki, 2 zygzak, 3 kratka.
   function zwykla(nr) {
@@ -339,5 +337,5 @@
     sr('VOID IF YOU ALREADY HOLD THE CERTIFICATE', 188, '#b0404c'); sr('OF THE OFFICIAL SPOILER OF FUN.', 198, '#b0404c');
   }
 
-  Robbo.pisanki = { SEKRETY, pisanka, pisankaNaBiurku, wytlaczankaNaBiurku, wytlaczankaOtwarta, gniazdo, dyplom, drukSrodek, TRZASK };
+  Robbo.pisanki = { SEKRETY, pisankaNaBiurku, wytlaczankaNaBiurku, wytlaczankaOtwarta, gniazdo, dyplom, drukSrodek, TRZASK };
 })();

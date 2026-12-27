@@ -154,7 +154,7 @@
   // --- Caly ekran ---
   const SPIRALA = Robbo.spirala();
   Robbo.rok1997 = {
-    W, H, SPIRALA, tekst,
+    W, H, tekst,
     tekstSrodek(ctx, tresc, y, nr, skala = 1) { tekst(ctx, tresc, Math.round(W / 2 - ((tresc.length * 6 - 1) * skala) / 2), y, nr, skala); },
     czysc(ctx, x = 0, y = 0, w = W, h = H) { ctx.fillStyle = EGA[0]; ctx.fillRect(x, y, w, h); },
     ramka(ctx, x, y, w, h, nr) { pisak(ctx, x, y).kolor(nr).ramka(0, 0, w - 1, h - 1); },
