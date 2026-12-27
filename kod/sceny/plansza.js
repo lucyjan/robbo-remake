@@ -24,7 +24,7 @@
     }
 
     // Te dwie rzeczy podmienia wersja z 1997 roku (plansza97.js).
-    get utwor() { return 'gra'; }
+    get utwor() { const m = Robbo.MUZYKA_POZIOMOW; return m[this.rozgrywka.nr % m.length]; }
     graj(nazwa) { dzwiek.graj(nazwa); }
 
     start() {
