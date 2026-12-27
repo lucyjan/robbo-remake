@@ -26,7 +26,7 @@
   let x = 0, y = 0, vx = 1, vy = 1, kolor = 0;
 
   const wygaszacz = {
-    poMs: 120000,
+    poMs: 60000,
     aktywny: false,
 
     krok(dt, scena) {
