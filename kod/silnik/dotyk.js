@@ -230,6 +230,9 @@
     [[6, 1, 2, 1], [6, 2, 1, 1], [3, 13, 2, 1], [11, 13, 2, 1]],
   ]);
   // Przelaczniki zamiast klawiszy M, C i I. Wylaczony jest przygaszony.
+  const KOMPUTER = [[[1, 3, 4, 10], [6, 3, 9, 1], [6, 10, 9, 1], [6, 3, 1, 8], [14, 3, 1, 8], [9, 11, 3, 1], [8, 12, 5, 1], [0, 14, 16, 1]]]; // na biurku
+  dotyk.ikonaBiurka = plotno(16, 16); // ta sama ikona w menu
+  ikona(dotyk.ikonaBiurka.getContext('2d'), KOMPUTER);
   const PRZELACZNIKI = [ // [przycisk, ustawienie, klawisz, obrazek]
     ['przycisk-muzyka', 'muzyka', 'muzyka', [[[6, 2, 8, 2], [6, 2, 2, 10], [12, 2, 2, 8], [3, 10, 5, 4], [9, 8, 5, 4]]]], // nuta
     ['przycisk-crt', 'crt', 'crt', [ // stary telewizor z antenami
@@ -237,7 +240,7 @@
       [[1, 4, 14, 9]],
       [[2, 5, 9, 1], [2, 7, 9, 1], [2, 9, 9, 1], [2, 11, 9, 1], [12, 5, 2, 2], [12, 8, 2, 2]],
     ]],
-    ['przycisk-immersive', 'monitor', 'biurko', [[[1, 3, 4, 10], [6, 3, 9, 1], [6, 10, 9, 1], [6, 3, 1, 8], [14, 3, 1, 8], [9, 11, 3, 1], [8, 12, 5, 1], [0, 14, 16, 1]]]], // komputer na biurku
+    ['przycisk-immersive', 'monitor', 'biurko', KOMPUTER],
   ].map(([id, ustawienie, k, obrazek]) => {
     const { element, ctx } = przycisk(id, 'pointerdown', () => nacisnij(k));
     ikona(ctx, obrazek);

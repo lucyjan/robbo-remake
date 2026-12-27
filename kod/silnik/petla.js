@@ -40,8 +40,10 @@
     dzwiek.odblokuj();
     if (Robbo.dotyk.toPalec(e) || zmiana || !scena?.klik) return;
     wygaszacz.aktywnosc();
-    scena.klik();
+    scena.klik(e);
   });
+  const plansza = ekran.ctx.canvas;
+  plansza.addEventListener('pointermove', (e) => { const { x, y } = ekran.punkt(e.clientX, e.clientY); plansza.style.cursor = scena?.klikalne?.(x, y) ? 'pointer' : ''; });
   addEventListener('pointerup', () => dzwiek.odblokuj()); // na telefonach dzwiek wolno wlaczyc dopiero tu
 
   // Klawiatura zamknieta na kluczyk w komputerze na biurku tylko popiskuje.

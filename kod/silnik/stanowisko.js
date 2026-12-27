@@ -529,6 +529,7 @@
         setInterval(animuj, 160);
         gotowe = true;
       }
+      if (ustawienia.monitor) ustawienia.znaBiurko = true; // menu juz do niego nie zacheca
       document.body.classList.toggle('z-monitorem', ustawienia.monitor);
       Robbo.dotyk.odswiez();
       dzwiek.szybkoscMuzyki(tempo());
