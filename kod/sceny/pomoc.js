@@ -207,7 +207,7 @@
         const nowa = Math.max(0, Math.min(ostatnia, this.strona + (k === 'lewo' ? -1 : 1)));
         if (nowa === this.strona) return;
         this.strona = nowa;
-        if (nowa >= OFICJALNE) Robbo.jajka.znajdz('pomoc');
+        if (nowa === ostatnia) Robbo.jajka.znajdz('pomoc'); // 6/4
         this.strony[nowa][2].forEach((p) => p.odNowa()); // pokazy zawsze od poczatku
         dzwiek.graj('wybor');
       }

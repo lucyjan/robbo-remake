@@ -13,7 +13,7 @@
     // logo: 'A' albo 'B'. Bez podania logo zmienia sie co kilka obejrzanych czolowek.
     constructor(logo) {
       const wybrane = Boolean(WERSJE[logo]); // w adresie, do prob
-      if (!wybrane) logo = Robbo.pamiec.nastepneLogo(Object.keys(WERSJE));
+      if (!wybrane) logo = Robbo.pamiec.nastepneLogo(Object.keys(WERSJE), Robbo.jajka.stan().znalezione.includes('loga'));
       const wersja = WERSJE[logo];
       super({
         dlugosc: 10000,

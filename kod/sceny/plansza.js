@@ -80,7 +80,8 @@
       if (this.wFazie > SPIRALA.length * this.tempoBudowy + KAFEL_ROSNIE_MS) this.faza('gra');
     }
 
-    get spoczynek() { return Boolean(this.pauza); }
+    // W grze wygaszacz tez sie wlacza, ale razem z pauza (wTle), zeby nie uciekal czas. Na imprezie patrzy sie na taniec.
+    get spoczynek() { return Boolean(this.pauza) || (this.nazwaFazy === 'gra' && !Robbo.impreza.trwa); }
     get robotWGrze() { return this.nazwaFazy === 'gra' && !this.pauza && this.gra.stan === 'gra'; }
 
     krok_gra(dt) {
