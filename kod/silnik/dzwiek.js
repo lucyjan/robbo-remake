@@ -30,7 +30,7 @@
   }
 
   function bufor(zrodlo, nazwa, tempo = 1) {
-    const klucz = tempo === 1 ? nazwa : `${nazwa} x${tempo}`;
+    const klucz = `${zrodlo === Robbo.UTWORY ? 'utwor' : 'efekt'} ${nazwa} x${tempo}`; // utwor i efekt moga miec te sama nazwe
     if (!bufory.has(klucz)) {
       const probki = zrodlo[nazwa](tempo);
       const b = kontekst.createBuffer(1, probki.length, synteza.HZ);
