@@ -41,7 +41,7 @@
   }
 
   // Utwor: tempo, akordy (po jednym na takt) i melodia [nuta MIDI, dlugosc w szesnastkach], 0 = pauza.
-  // szybkosc: 0.5 gra te same nuty dwa razy wolniej.
+  // perkusja: 0 brak, 1 zwykla, 2 disco ze stopa na kazde uderzenie. szybkosc: 0.5 gra te same nuty dwa razy wolniej.
   function utwor({ tempo, akordy, melodia, perkusja = 1, szybkosc = 1 }) {
     const krok = 60 / tempo / 4 / szybkosc;
     const bufor = new Float32Array(Math.floor(akordy.length * 16 * krok * HZ));
@@ -56,7 +56,7 @@
         ton(bufor, t, krok, { fala: 'kwadrat', f0: nuta(akord[i % 3] + 12), glos: 0.07 });
         if (i % 2 === 0) ton(bufor, t, krok * 1.8, { fala: 'trojkat', f0: nuta(akord[0] - 12 + (i % 4 ? 12 : 0)), glos: 0.32, wygas: 0.5 });
         if (!perkusja) continue;
-        if (i % 8 === 0) ton(bufor, t, 0.12, { fala: 'trojkat', f0: 150, f1: 40, glos: 0.45 });
+        if (i % (perkusja === 2 ? 4 : 8) === 0) ton(bufor, t, 0.12, { fala: 'trojkat', f0: 150, f1: 40, glos: 0.45 });
         if (i % 8 === 4) ton(bufor, t, 0.12, { fala: 'szum', f0: 9000, glos: 0.18, wygas: 2 });
         if (i % 4 === 2) ton(bufor, t, 0.03, { fala: 'szum', f0: 11000, glos: 0.08, wygas: 2 });
       }
