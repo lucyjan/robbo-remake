@@ -29,6 +29,7 @@
   try {
     Robbo.plansze = await Robbo.wczytajPlansze(adres.get('plansze'));
     ekran.crt(ustawienia.crt);
+    if (adres.has('jajka')) { Robbo.jajka.proba(Number(adres.get('jajka'))); ustawienia.monitor = true; } // proby ostatniego sekretu, np. ?jajka=1
     Robbo.stanowisko.odswiez();
     if (adres.get('rok') === '1997') Robbo.stanowisko.wlozDyskietke(); // wersja z 1997 roku, np. ?poziom=3&rok=1997
     if (adres.has('wygaszacz')) Robbo.wygaszacz.poMs = Number(adres.get('wygaszacz')) * 1000; // np. ?wygaszacz=3 (sekundy)
@@ -37,7 +38,7 @@
     if (Robbo.plansze.poziomy[nr]) {
       // Pojedynczy poziom do prob: zycia nie ubywaja, a po ukonczeniu zaczyna sie od nowa.
       petla.ruszaj(() => Robbo.nowaPlansza(new Robbo.Rozgrywka({
-        plansze: Robbo.plansze, stan: { nr }, proba: true,
+        plansze: Robbo.plansze, stan: { nr }, proba: true, oryginal: Robbo.stanowisko.wersja1997(),
         trudnosc: adres.get('trudnosc') || ustawienia.trudnosc,
         zCzasem: adres.has('bezczasu') ? false : ustawienia.zCzasem,
       })));
