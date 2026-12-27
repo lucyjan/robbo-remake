@@ -87,10 +87,54 @@
   });
   test('Nieudana próba zabiera życie i nie daje punktów', () => {
     const zapisy = [];
-    const r = new Rozgrywka({ plansze: { zycia: 2, poziomy: [poziom([pokoj('rk')]), poziom([pokoj('rk')])] }, trudnosc: 'sredni', zCzasem: true, zapisz: (s) => zapisy.push(s) });
+    const r = new Rozgrywka({ plansze: { zycia: 2, poziomy: [poziom([pokoj('rk')]), poziom([pokoj('rk')])] }, trudnosc: 'sredni', zCzasem: true, oryginal: true, zapisz: (s) => zapisy.push(s) });
     rowne(r.strataZycia(), true); rowne([r.zycia, r.punkty], [1, 0]);
     rowne(r.ukonczony({ punkty: 500, zycia: 1 }), true); rowne([r.nr, r.zycia, r.punkty], [1, 2, 500]);
     rowne(r.ukonczony({ punkty: 1, zycia: 0 }), false, 'ostatni poziom'); rowne(zapisy.at(-1), null, 'zapis po końcu');
+  });
+  test('Cofnięcie oddaje blok, śrubkę i pole, a zegar idzie dalej', () => {
+    const g = gra('rb  ', 't   '); idz(g, 'p'); g.uplyw(1000); idz(g, 'ld'); rowne([g.sruby, g.punkty], [0, 150]);
+    g.cofnij(10); rowne([g.sruby, g.punkty, ...gdzie(g)], [1, 0, 0, 0], 'po śrubce');
+    g.cofnij(10); g.cofnij(10); rowne([g.pole(1, 0), g.pole(2, 0), ...gdzie(g), g.czas], ['b', ' ', 0, 0, 29000], 'na początku');
+    rowne([g.moznaCofnac, g.cofnij(10)], [false, []], 'nie ma już czego cofać');
+  });
+  test('Nieudany ruch nie zużywa cofnięcia', () => {
+    const g = gra('r1'); idz(g, 'pp'); rowne(g.moznaCofnac, false);
+  });
+  test('Koszt cofania odejmuje się od punktów, ale wynik nie spada poniżej granicy', () => {
+    const g = gra('rtt '); idz(g, 'pp'); g.cofnij(10); rowne(g.punkty, 140); idz(g, 'p'); g.cofnij(10); rowne(g.punkty, 130, 'druga próba');
+    g.cofnij(10); rowne(g.punkty, 0, 'zero'); idz(g, 'p'); g.cofnij(10, -25); rowne(g.punkty, -10, 'z punktów poprzednich plansz');
+    idz(g, 'p'); g.cofnij(100, -25); rowne(g.punkty, -25, 'granica');
+  });
+  test('Cofnięcie osobno podaje punkty za oddane rzeczy i cenę cofania', () => {
+    const ile = (g, koszt) => { const [{ zwrot, koszt: k }] = g.cofnij(koszt); return [zwrot, k]; };
+    const g = gra('r tt'); idz(g, 'ppp'); rowne(ile(g, 10), [150, 10], 'druga śrubka'); rowne(ile(g, 10), [140, 0], 'do zera'); rowne(ile(g, 10), [0, 0], 'pusty krok');
+    const h = gra('rt  '); idz(h, 'ppp'); rowne(ile(h, 10), [0, 10], 'pusty krok z zapasem');
+  });
+  test('Bombę cofa się razem z ucieczką, przed wybuchem i po nim', () => {
+    for (const ms of [500, 2000]) {
+      const g = new Gra(poziom([pokoj('zr    ')], { bomby: 1 })); idz(g, 'p'); g.podlozBombe('lewo'); idz(g, 'pp'); g.uplyw(ms);
+      g.cofnij(5); rowne([g.bomba, g.bomby, g.pole(0, 0), ...gdzie(g), g.stan], [null, 1, 'z', 2, 0, 'gra'], `po ${ms} ms`);
+    }
+  });
+  test('Cofnięcie wraca przez przejście, a śmierci nie da się cofnąć', () => {
+    const g = new Gra(poziom([pokoj('rG'), pokoj('1H')])); idz(g, 'p'); rowne(g.nr, 1); g.cofnij(); rowne([g.nr, ...gdzie(g)], [0, 0, 0]);
+    g.smierc(); rowne(g.cofnij(), []);
+  });
+  test('Podgląd wybuchu pokazuje dokładnie to, co bomba zniszczy', () => {
+    const g = new Gra(poziom([pokoj('zbo  ', 't r  ', '11z  ')], { bomby: 1 })), podglad = g.zasieg(1, 1);
+    g.podlozBombe('lewo'); idz(g, 'pp'); rowne(g.uplyw(2000)[0].obszar, podglad);
+  });
+  test('Trudność zmienia życia, czas i cenę cofania, a oryginał zostaje bez ułatwień', () => {
+    const nowa = (trudnosc, oryginal, nr = 1) => { const r = new Rozgrywka({ plansze: Robbo.PLANSZE, stan: { nr }, trudnosc, zCzasem: true, oryginal }); return [r.zycia, r.nowaGra().czas / 1000, r.kosztCofania]; };
+    rowne(nowa('latwy'), [5, 270, 5]); rowne(nowa('sredni'), [3, 180, 10]); rowne(nowa('trudny'), [2, 180, 25]);
+    rowne([nowa('latwy', false, 0)[1], nowa('trudny', false, 0)[1], nowa('latwy', false, 6)[1]], [270, 100, 22], 'czas');
+    rowne(nowa('latwy', true, 0), [2, 240, null], 'oryginał');
+  });
+  test('Po GAME OVER można zacząć od tej samej planszy z zerem punktów', () => {
+    const koniec = (nr, reszta) => { let zapis; const r = new Rozgrywka({ plansze: Robbo.PLANSZE, stan: { nr, zycia: 1, punkty: 700 }, trudnosc: 'sredni', zCzasem: true, zapisz: (s) => { zapis = s; }, ...reszta }); rowne(r.strataZycia(), false); return [zapis, r.punkty]; };
+    rowne(koniec(4), [{ nr: 4, zycia: 3, punkty: 0, trudnosc: 'sredni', zCzasem: true }, 700]);
+    rowne(koniec(0)[0], null, 'pierwsza plansza'); rowne(koniec(4, { oryginal: true })[0], null, 'oryginał');
   });
   test('Labirynt z poziomu 7 da się przejść w 15 sekund', () => {
     const p = Robbo.PLANSZE.poziomy[6], start = new Gra(p), cel = start.znajdz('k');
