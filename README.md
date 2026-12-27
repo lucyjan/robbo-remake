@@ -52,7 +52,7 @@ Po GAME OVER można zacząć od tej samej planszy z zerem punktów.
 ![Wybór kampanii / Choose campaign](zrzuty/kampanie.png)
 
 - **CLASSIC (01-08)**: plansze z 1997 roku / *the original levels from 1997*
-- **30TH ANNIVERSARY (09-16)**: nowe plansze na 30-lecie, coraz trudniejsze, każda z własną muzyką / *new levels for the anniversary, harder and harder, each with its own music*
+- **30TH ANNIVERSARY (09-16)**: osiem nowych plansz, na które świat czekał 30 lat, tylko o tym nie wiedział. Śrubki w zestawie, statek do odbioru na miejscu! / *eight new levels the world has been waiting 30 years for, it just did not know. Screws included, spaceship pick-up only!*
 - **CUSTOM LEVELS**: plansze od graczy / *levels made by players*
 
 Każda kampania ma własny zapis gry i własną tabelę rekordów. / *Every campaign keeps its own save and high scores.*
