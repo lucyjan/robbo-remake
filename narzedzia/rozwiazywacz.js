@@ -3,7 +3,7 @@
 // Znaleziona trasa jest zawsze sprawdzana w testach na prawdziwych zasadach z kod/zasady/gra.js.
 'use strict';
 self.window = self;
-importScripts('../kod/zasady/gra.js');
+importScripts('../kod/zasady/gra.js' + self.location.search);
 const { TELEPORTY, PRZEJSCIA, para } = Robbo;
 
 // Plansza jako jedna tablica z obwodka z muru, zeby nie sprawdzac granic.
@@ -86,8 +86,15 @@ function* nastepne(s, bezPchania) {
       const pokoj = Math.floor(n / POKOJ) * POKOJ;
       const drugi = s.pola.indexOf(para(TELEPORTY, co), pokoj);
       if (drugi < 0 || drugi >= pokoj + POKOJ) continue;
-      const cel = drugi + d, zmiana = wejscie(s.pola, cel, d);
-      if (!zmiana || PRZEJSCIA.includes(s.pola[cel])) continue;
+      let cel = drugi + d;
+      if (s.pola[cel] === 'k' && !s.pola.includes('t')) { yield { ...nowy(dojscie(s.skad, c) + z, cel), wygrana: true }; continue; }
+      const zmiana = wejscie(s.pola, cel, d);
+      if (!zmiana) continue;
+      if (PRZEJSCIA.includes(s.pola[cel])) { // zaraz za teleportem stoi przejscie do innego pokoju
+        cel = s.pola.indexOf(para(PRZEJSCIA, s.pola[cel]));
+        if (cel >= 0) yield nowy(dojscie(s.skad, c) + z, cel);
+        continue;
+      }
       // Rzeczy na polu wyjscia zostaja jeszcze na planszy, wiec zbieramy je od razu.
       const zebrane = s.pola[cel];
       const nast = nowy(dojscie(s.skad, c) + z, cel, (p) => { zmiana(p); if (zebrane !== 'b') p[cel] = ' '; });
@@ -189,8 +196,9 @@ function szukaj(poziom, wagi, koniec, limit) {
   const start = wczytaj(poziom);
   start.glebokosc = 0;
   if (pozbieraj(start)) return { trasa: pelna(start), stany: 1 };
-  const bylo = new Set(), kopiec = new Kopiec();
-  let najmniej = 999;
+  // Z bombami mozna wiecej, niz tu przewidziano (np. uciec teleportem), wiec wtedy brak drogi niczego nie dowodzi.
+  const bylo = new Set(), kopiec = new Kopiec(), bomby = start.bomby > 0 || start.pola.includes('o');
+  let najmniej = 999, zostaly = [];
   odchudz(start);
   kopiec.dodaj(0, start);
   while (kopiec.t.length && Date.now() < koniec && bylo.size < limit) {
@@ -199,18 +207,21 @@ function szukaj(poziom, wagi, koniec, limit) {
     s.skad = zasieg(s.pola, s.robot);
     for (const n of nastepne(s, wagi.bezPchania)) {
       n.glebokosc = n.poprzedni.glebokosc + 1;
-      if (pozbieraj(n)) return { trasa: pelna(n), stany: bylo.size };
+      if (n.wygrana || pozbieraj(n)) return { trasa: pelna(n), stany: bylo.size };
       const podpis = n.pola.join('') + n.bomby + ',' + Math.min(...n.skad.keys());
       if (bylo.has(podpis)) continue;
       bylo.add(podpis);
-      najmniej = Math.min(najmniej, n.pola.filter((z) => z === 't').length);
+      const sruby = n.pola.flatMap((z, i) => (z === 't' ? [i] : []));
+      if (sruby.length < najmniej) [najmniej, zostaly] = [sruby.length, sruby];
       const waga = ocena(n, wagi);
       odchudz(n);
       kopiec.dodaj(waga, n);
     }
     odchudz(s);
   }
-  return { trasa: null, stany: bylo.size, najmniej, wyczerpane: !kopiec.t.length && !wagi.bezPchania };
+  // Ktorych srub nie udalo sie zebrac w najlepszej probie.
+  const miejsca = zostaly.map((i) => ({ pokoj: Math.floor(i / POKOJ), x: (i % SZER) - 1, y: Math.floor((i % POKOJ) / SZER) - 1 }));
+  return { trasa: null, stany: bylo.size, najmniej, zostaly: miejsca, wyczerpane: !kopiec.t.length && !wagi.bezPchania && !bomby };
 }
 
 onmessage = ({ data: { poziom, sekundy = 60 } }) => {
@@ -221,7 +232,7 @@ onmessage = ({ data: { poziom, sekundy = 60 } }) => {
     const wagi = { bomba: 2 + r() * 14, przeszkoda: r() < 0.3 ? 0 : 1 + r() * 7, bezPchania: r() < 0.25, miejsce: r() * 3, glebokosc: r() ** 2 * 2, los: 1 + r() * 6 };
     const nowy = szukaj(poziom, wagi, koniec, 20000 + r() ** 2 * 130000);
     proby++;
-    if (!wynik || nowy.trasa || nowy.najmniej < wynik.najmniej) wynik = nowy;
+    if (!wynik || nowy.trasa || nowy.wyczerpane || nowy.najmniej < wynik.najmniej) wynik = nowy;
   } while (!wynik.trasa && !wynik.wyczerpane && Date.now() < koniec);
   postMessage({ ...wynik, proby });
 };
