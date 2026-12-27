@@ -1,5 +1,4 @@
-// Plansze gry jako czyste dane. Ten sam uklad mozna zapisac w pliku JSON
-// i wczytac przez adres ?plansze=dane/moje.json (przyszly edytor bedzie tworzyl takie pliki).
+// Kampania z 1997 roku jako czyste dane. Ten sam uklad maja pliki z edytora (edytor.html).
 //
 // Poziom ma jedno lub wiecej pomieszczen, kazde to 13 wierszy po 21 znakow:
 //   spacja puste pole     1 mur                 z krata (niszczy ja bomba)
@@ -14,12 +13,16 @@
   const Robbo = (window.Robbo = window.Robbo || {});
 
   Robbo.PLANSZE = {
-    wersja: 1,
-    nazwa: 'The New World of Robbo',
+    id: '', // szufladka w pamieci, zob. kampanie.js
+    nazwa: 'CLASSIC',
+    rok: '1997',
+    okladka: '97', // obrazek w wyborze kampanii, zob. okladki.js
+    autor: 'G.I.L. STUDIO',
     zycia: 2,
+    finis: ['ROBBO IS FREE AGAIN', 'THANKS FOR PLAYING THE NEW WORLD OF ROBBO'], // napisy po ostatniej planszy
     poziomy: [
       {
-        czas: { latwy: 240, sredni: 180, trudny: 100 }, bomby: 0, premia: 100,
+        nazwa: 'FIRST STEPS', muzyka: 'gra', motyw: 0, czas: { latwy: 240, sredni: 180, trudny: 100 }, bomby: 0, premia: 100,
         pomieszczenia: [
           [
             '                     ',
@@ -39,7 +42,7 @@
         ],
       },
       {
-        czas: { latwy: 180, sredni: 180, trudny: 180 }, bomby: 1, premia: 150,
+        nazwa: 'BIG BANG', muzyka: 'srubka', motyw: 1, czas: { latwy: 180, sredni: 180, trudny: 180 }, bomby: 1, premia: 150,
         pomieszczenia: [
           [
             '  1111111111111111   ',
@@ -59,7 +62,7 @@
         ],
       },
       {
-        czas: { latwy: 220, sredni: 220, trudny: 220 }, bomby: 0, premia: 250,
+        nazwa: 'OUT OF REACH', muzyka: 'obchod', motyw: 2, czas: { latwy: 220, sredni: 220, trudny: 220 }, bomby: 0, premia: 250,
         pomieszczenia: [
           [
             '1111111111111111     ',
@@ -79,7 +82,7 @@
         ],
       },
       {
-        czas: { latwy: 300, sredni: 300, trudny: 300 }, bomby: 0, premia: 500,
+        nazwa: 'THE OTHER SIDE', muzyka: 'teleport', motyw: 3, czas: { latwy: 300, sredni: 300, trudny: 300 }, bomby: 0, premia: 500,
         pomieszczenia: [
           [
             '                     ',
@@ -114,7 +117,7 @@
         ],
       },
       {
-        czas: { latwy: 240, sredni: 240, trudny: 240 }, bomby: 0, premia: 600,
+        nazwa: 'MY NAME IS ROBBO', muzyka: 'magazyn', motyw: 0, czas: { latwy: 240, sredni: 240, trudny: 240 }, bomby: 0, premia: 600,
         pomieszczenia: [
           [
             '111111111111111111111',
@@ -134,7 +137,7 @@
         ],
       },
       {
-        czas: { latwy: 320, sredni: 320, trudny: 320 }, bomby: 0, premia: 650,
+        nazwa: 'FOUR LOCKS', muzyka: 'neon', motyw: 1, czas: { latwy: 320, sredni: 320, trudny: 320 }, bomby: 0, premia: 650,
         pomieszczenia: [
           [
             '111111111111111111111',
@@ -169,7 +172,7 @@
         ],
       },
       {
-        czas: { latwy: 15, sredni: 15, trudny: 15 }, bomby: 0, premia: 650,
+        nazwa: 'RUN ROBBO RUN', muzyka: 'sekundy', motyw: 2, czas: { latwy: 15, sredni: 15, trudny: 15 }, bomby: 0, premia: 650,
         pomieszczenia: [
           [
             '111111111111111111111',
@@ -189,7 +192,7 @@
         ],
       },
       {
-        czas: { latwy: 320, sredni: 320, trudny: 320 }, bomby: 0, premia: 800,
+        nazwa: 'THE LONG WAY HOME', muzyka: 'dom', motyw: 3, czas: { latwy: 320, sredni: 320, trudny: 320 }, bomby: 0, premia: 800,
         pomieszczenia: [
           [
             '11111111111111  11111',
