@@ -1,12 +1,9 @@
-// Muzyka poziomow: pierwszy gra utwor 'gra', a kazdy nastepny swoj wlasny.
+// Muzyka plansz. Ktory utwor gra na ktorej, mowia dane plansz (pole muzyka).
 // Zapis jak w nagrania.js. Kazda linijka melodii to jeden takt, czyli 16 szesnastek.
 (function () {
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
   const { utwor } = Robbo.synteza;
-
-  // Kolejno poziomy 1, 2, 3... Dziewiaty czeka na dluzsza kampanie.
-  Robbo.MUZYKA_POZIOMOW = ['gra', 'srubka', 'obchod', 'teleport', 'magazyn', 'neon', 'sekundy', 'dom', 'klucz'];
 
   Object.assign(Robbo.UTWORY, {
     srubka: (szybkosc) => utwor({ // C-dur
