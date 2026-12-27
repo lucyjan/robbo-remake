@@ -10,6 +10,20 @@
     [0, dlugosc, { fala: 'trojkat', f0: wysoko, f1: wysoko / 14, glos: 0.36, wygas: 1.5, laser: true }],
     [0, dlugosc * 0.55, { fala: 'puls', f0: wysoko * 1.01, f1: wysoko / 9, glos: 0.07, wygas: 1.5, laser: true }],
   ]);
+  const PSTRYK = [[0, 0.012, { fala: 'szum', f0: 5000, glos: 0.45 }], [0, 0.03, { fala: 'trojkat', f0: 420, f1: 180, glos: 0.35 }]];
+
+  const TACKA = [[0, 0.5, { fala: 'szum', f0: 900, f1: 1300, glos: 0.12, wygas: 0.4 }], [0, 0.5, { fala: 'trojkat', f0: 95, f1: 120, glos: 0.25, wygas: 0.4 }], [0.48, 0.03, { fala: 'trojkat', f0: 300, f1: 140, glos: 0.4 }]];
+  // Krotka melodia z nut "nazwa:dlugosc" (bez dlugosci: 1). takt: ile sekund trwa jedynka.
+  const NUTY = { G4: 392, A4: 440, H4: 494, C5: 523, D5: 587 };
+  function melodia(start, takt, nuty) {
+    let t = start;
+    return nuty.split(' ').map((zapis) => {
+      const [nazwa, ile = 1] = zapis.split(':'), s = takt * Number(ile);
+      t += s;
+      return [t - s, s * 0.9, { fala: 'puls', f0: NUTY[nazwa], glos: 0.22, wygas: 0.7 }];
+    });
+  }
+
   Robbo.EFEKTY = {
     sruba: () => efekt([[0, 0.06, { f0: 891 }], [0.06, 0.14, { f0: 1336 }]]),
     klucz: () => efekt([[0, 0.07, { f0: 501 }], [0.07, 0.07, { f0: 668 }], [0.14, 0.16, { f0: 1002 }]]),
@@ -57,6 +71,17 @@
     akord: () => efekt([147, 294, 370, 440, 587].map((f0, i) => [i * 0.03, 1.9, { fala: i ? 'puls' : 'trojkat', f0, glos: i ? 0.14 : 0.5, wygas: 1.6 }])),
     klocek: () => efekt([[0, 0.06, { fala: 'trojkat', f0: 240, f1: 120, glos: 0.6 }], [0, 0.02, { fala: 'szum', f0: 3000, glos: 0.2 }]]),
     monitor: () => efekt([[0, 0.03, { fala: 'szum', f0: 4000, glos: 0.6 }], [0.04, 0.5, { fala: 'trojkat', f0: 90, f1: 1900, glos: 0.3 }]]),
+    // Komputer na biurku: przyciski, glosniczek i wlaczanie
+    pstryk: () => efekt(PSTRYK),
+    bip: () => efekt([...PSTRYK, [0.12, 0.18, { f0: 988, glos: 0.2, wygas: 0.3 }]]),
+    rozruch: () => efekt([...PSTRYK, ...Array.from({ length: 9 }, (_, i) => [0.2 + i * 0.05 + (i > 4 ? 0.12 : 0), 0.035, { fala: 'trojkat', f0: 150, f1: 90, glos: 0.4 }]), [0.95, 0.18, { f0: 988, glos: 0.2, wygas: 0.3 }]]),
+    lyk: () => efekt([[0, 0.09, { fala: 'trojkat', f0: 320, f1: 150, glos: 0.45 }], [0.1, 0.08, { fala: 'trojkat', f0: 180, f1: 340, glos: 0.4 }]]),
+    nalewanie: () => efekt([[0, 0.75, { fala: 'szum', f0: 1500, f1: 4200, glos: 0.16, wygas: 0.5 }], ...[0, 1, 2, 3, 4, 5, 6].map((i) => [i * 0.1, 0.09, { fala: 'trojkat', f0: 260 + i * 60, f1: 330 + i * 70, glos: 0.22 }])]),
+    blokada: () => efekt([[0, 0.07, { f0: 880, glos: 0.16, wygas: 0.3 }]]),
+    blad: () => efekt([[0, 0.5, { f0: 110, glos: 0.3, wygas: 0.3 }]]),
+    tacka: () => efekt(TACKA),
+    urodziny: () => efekt([...TACKA, ...melodia(0.6, 0.27, 'G4:.75 G4:.25 A4 G4 C5 H4:2 G4:.75 G4:.25 A4 G4 D5 C5:2')]),
+    gasnie: () => efekt([...PSTRYK, [0.02, 0.38, { fala: 'trojkat', f0: 1500, f1: 60, glos: 0.3 }]]),
     stuk: () => efekt([[0, 0.02, { fala: 'szum', f0: 7000, glos: 0.3, wygas: 2 }], [0, 0.025, { fala: 'trojkat', f0: 320, f1: 160, glos: 0.3 }]]),
   };
 
