@@ -1,4 +1,4 @@
-// Start gry. Adres wybiera fragment, np. ?scena=menu albo ?poziom=4&trudnosc=latwy (lista: fragmenty.html).
+// Start gry. Adres wybiera fragment, np. ?scena=menu (lista: SCENY) albo ?poziom=4&trudnosc=latwy.
 (async function () {
   'use strict';
   const { petla, ekran, ustawienia } = Robbo;
