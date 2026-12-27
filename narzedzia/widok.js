@@ -57,7 +57,7 @@
     #menu button, input[type=number] { height: 28px; box-sizing: border-box; padding: 0 8px; border: 1px solid #45507a; border-radius: 4px; background: #20263f; color: inherit; font: inherit; } #menu button { flex: 1; cursor: pointer; } #menu button:hover { border-color: #7ff4ff; } #menu button[aria-pressed=true] { background: #ffe14d; border-color: #ffe14d; color: #14161f; }
     .typ { display: grid; grid-template-columns: 50px 1fr; align-items: center; } .typ > span { color: #a7aec8; } .typ div { display: flex; gap: 4px; } #menu .typ button { flex: 1 1 auto; height: 25px; padding: 0 5px; font-size: 12px; white-space: nowrap; } .ekrany { align-items: start; } .ekrany > span { line-height: 25px; } .ekrany div { flex-wrap: wrap; }
     input[type=number] { width: 66px; } .wiersz span { color: #a7aec8; }
-  </style></head><body><div id="stol"><iframe title="Podgląd" allow="fullscreen; autoplay; clipboard-write"></iframe></div><button id="uchwyt" type="button"></button><div id="menu"></div></body>`;
+    .dol { justify-content: space-between; } #menu .dol button { flex: none; height: 25px; font-size: 12px; } .pamiec { display: grid; gap: 5px; }  </style></head><body><div id="stol"><iframe title="Podgląd" allow="fullscreen; autoplay; clipboard-write"></iframe></div><button id="uchwyt" type="button"></button><div id="menu"></div></body>`;
   const stol = document.getElementById('stol'), ramka = stol.firstChild, uchwyt = document.getElementById('uchwyt'), menu = document.getElementById('menu');
   // Menu i jego przycisk sa zawsze w prawym gornym rogu, na wierzchu, a otwiera je i zamyka tylko ten przycisk.
   // Ramka jest jak najblizej 100%, a jej wielkosc i miejsce nie zaleza od tego, czy menu jest otwarte.
@@ -96,6 +96,23 @@
     if (otwarte) wypelnijMenu();
   }
 
+  // --- Pamiec gry: zeby zobaczyc wszystko jak za pierwszym razem ---
+  const PRZEDROSTEK = 'robbo-remake.';
+  let pytaOPamiec = false;
+  function wyczyscPamiec(zPlanszami) {
+    pytaOPamiec = false;
+    // Najpierw pusta ramka, bo gra i edytor zapisuja sie jeszcze przy zamykaniu.
+    ramka.addEventListener('load', () => {
+      try { for (const k of Object.keys(localStorage)) if (k.startsWith(PRZEDROSTEK) && (zPlanszami || k !== PRZEDROSTEK + 'wlasne')) localStorage.removeItem(k); } catch { /* pamiec zablokowana */ }
+      ulozWszystko();
+      wczytaj();
+    }, { once: true });
+    ramka.src = 'about:blank';
+  }
+  const pytaj = (tak) => () => { pytaOPamiec = tak; ulozWszystko(); };
+  const pytanie = () => el('div', { className: 'pamiec' }, 'Skasować zapisane gry, rekordy i ustawienia w tej przeglądarce? Tego nie da się cofnąć.',
+    guzik('Skasuj, ale zostaw plansze z edytora', null, () => wyczyscPamiec(false)), guzik('Skasuj wszystko', null, () => wyczyscPamiec(true)), guzik('Nie kasuj', null, pytaj(false)));
+
   // --- Menu ---
   function el(nazwa, wlasnosci, ...dzieci) { const e = Object.assign(document.createElement(nazwa), wlasnosci); e.append(...dzieci); return e; }
   function guzik(napis, wybrany, onclick) { const b = el('button', { type: 'button', onclick }, napis); if (wybrany !== null) b.setAttribute('aria-pressed', wybrany); return b; }
@@ -118,11 +135,13 @@
     menu.replaceChildren(el('div', { className: 'wiersz teraz' }, nazwaWidoku, el('span', {}, stan.widok === 'okno' ? '' : `w skali ${Math.round(skala * 100)}%`)), ...urzadzenia,
       wiersz(obroc, liczba('w', w), '×', liczba('h', h)),
       ekrany,
-      el('label', { className: 'wiersz', title: 'Kliknięcie to stuknięcie, przeciągnięcie to przesunięcie' }, zPalcem, 'mysz działa jak palec'));
+      el('div', { className: 'wiersz dol' }, el('label', { className: 'wiersz', title: 'Kliknięcie to stuknięcie, przeciągnięcie to przesunięcie' }, zPalcem, 'mysz działa jak palec'), guzik('Wyczyść pamięć', null, pytaj(true))));
+    if (pytaOPamiec) menu.replaceChildren(el('div', { className: 'wiersz teraz' }, 'Pamięć gry'), pytanie());
   }
 
   uchwyt.addEventListener('click', () => {
     otwarte = !otwarte;
+    pytaOPamiec = false;
     try { sessionStorage.setItem(KLUCZ, otwarte ? 'otwarte' : 'zamkniete'); } catch { /* pamiec zablokowana */ } // odswiezenie strony go nie otwiera
     ulozWszystko();
     if (!otwarte) ramka.focus();
