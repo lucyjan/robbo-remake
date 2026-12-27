@@ -58,7 +58,8 @@ input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; b
 .uwagaZnak::before { content: "! "; color: #c00000; font-weight: 700; }
 .gra { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; } .gra iframe { flex: 1; border: 0; background: #000; }
 
-/* Asystent */
+/* Asystent: na komputerze stoi obok klockow (#robot), a w malym oknie robot jest tylko przy dymku */
+#robot { display: none; } .pc #robot { display: block; align-self: end; margin: 0 64px 2px auto; padding: 0; } #robot:hover { transform: translateY(-2px); } .pc #asystent canvas { display: none; }
 #asystent { position: fixed; z-index: 20; right: 14px; bottom: 30px; width: 270px; pointer-events: none; } #asystent canvas { margin: 8px 0 0 150px; }
 .dymek { position: relative; pointer-events: auto; background: #ffffe1; border: 1px solid #000; border-radius: 8px; padding: 10px 12px; } .dymek p { margin: 6px 0 10px; } .dymek .rzad { justify-content: flex-start; }
 .dymek::after { content: ""; position: absolute; left: 172px; bottom: -8px; width: 14px; height: 14px; background: #ffffe1; border: solid #000; border-width: 0 1px 1px 0; transform: rotate(45deg); }

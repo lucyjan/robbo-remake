@@ -62,6 +62,15 @@
     'na-pewno-kampania': ['Delete the campaign {0}? This cannot be undone.', 'Usunąć kampanię {0}? Tego nie da się cofnąć.'],
 
     'as-pokaz': ['Show me', 'Pokaż'], 'as-dam-rade': ['I can manage', 'Dam radę'], 'as-wstep-labirynt': ['It looks like you are building a maze.', 'Wygląda na to, że budujesz labirynt.'], 'as-wstep-magazyn': ['It looks like you are building a warehouse.', 'Wygląda na to, że budujesz magazyn.'], 'as-wstep': ['It looks like you are building a level.', 'Wygląda na to, że budujesz planszę.'],
+    'as-czesc': ['Hi! I am the robot assistant.', 'Cześć! Tu robot asystent.'], 'as-kliknij': ['I will speak up when something is wrong with your level. Click me whenever you want some advice.', 'Odezwę się, gdy na planszy coś będzie nie tak. Kliknij mnie, gdy przyda się rada.'],
+    'as-w-menu': ['I will speak up when something is wrong with your level. For some advice choose Help, Ask the robot.', 'Odezwę się, gdy na planszy coś będzie nie tak. Po radę zajrzyj do menu Pomoc, Zapytaj robota.'],
+    'as-zapytaj': ['Ask the robot', 'Zapytaj robota'], 'as-dobrze': ['Everything looks good. Here is a tip:', 'Wszystko wygląda dobrze. Mam radę:'], 'as-inna': ['Another tip', 'Inna rada'], 'as-dzieki': ['Thanks', 'Dzięki'],
+    'as-r1': ['Start easy. In the first minute the player should learn something, not lose a life.', 'Zacznij łatwo. W pierwszej minucie gracz ma się czegoś nauczyć, a nie stracić życie.'],
+    'as-r2': ['Put the ship where it can be seen, but not reached yet. It works every time.', 'Postaw statek tam, gdzie go widać, ale jeszcze nie da się dojść. To zawsze działa.'],
+    'as-r3': ['Blocks can only be pushed. Leave some room behind them.', 'Bloki można tylko pchać. Zostaw za nimi trochę miejsca.'],
+    'as-r4': ['Give one bomb more than needed. People make mistakes. Robots never do.', 'Daj o jedną bombę więcej, niż trzeba. Ludzie się mylą. Roboty nigdy.'],
+    'as-r5': ['The mirror draws both halves at once. Good for castles, faces and lazy people.', 'Lustro rysuje obie połowy naraz. Dobre na zamki, twarze i dla leniwych.'],
+    'as-r6': ['Play it yourself before you send it. If you get bored, your friends will too.', 'Przed wysłaniem zagraj w swoją planszę. Jeśli Cię nudzi, znajomych też znudzi.'],
 
     'pomoc-1': ['Pick a tile and draw on the board. The right mouse button erases.', 'Wybierz klocek i rysuj po planszy. Prawy przycisk myszy gumuje.'],
     'pomoc-1d': ['Pick a tile and draw with one finger. Hold still for a moment to aim, then lift. Two fingers zoom and move the board.', 'Wybierz klocek i rysuj jednym palcem. Przytrzymaj chwilę w miejscu, żeby wycelować, i puść. Dwa palce przybliżają i przesuwają planszę.'],

@@ -94,6 +94,7 @@
       guziki, klocki, miejsce,
       tytul: el('span'), tytulPlanszy: el('span'), zakladki: el('nav.zakl', { 'aria-label': T('pokoj') }), opis: el('span', { 'aria-live': 'polite' }), pole: el('span'), zapis: el('span'),
       ustawienia: el('div.tresc'), lista: el('div.miniatury.wkl'), sprawdzenie: el('div'), wybrany: plotno(32, 32), dymek: el('div', { id: 'asystent', hidden: true }),
+      robot: el('button', { id: 'robot', type: 'button', title: T('as-zapytaj'), 'aria-label': T('as-zapytaj'), hidden: ustawienia.asystent === false, onclick: () => (e.dymek.hidden ? zapytaj() : schowajDymek()) }, obrazekRobota()),
     };
     const paleta = KLOCKI.map((k) => {
       const c = plotno(32, 32);
@@ -110,7 +111,7 @@
       el('section.okno95.boczne', { id: 'ustawienia' }, pasekTytulu(T('wlasciwosci'), krzyzyk(() => pokazBoczne(null))), e.ustawienia),
       el('section.okno95.boczne', { id: 'lista' }, pasekTytulu(T('lista-plansz'), krzyzyk(() => pokazBoczne(null))), e.lista,
         el('div.rzad', {}, guzik(T('dodaj-plansze'), nowaPlansza), guzik(T('powiel-plansze').split(' ')[0], () => stan.projekt.powielPoziom()), guzik(T('usun'), usunPlansze))),
-      czesc('klocki', el('div.wybrany.wkl', {}, e.wybrany), el('div.paleta', {}, ...paleta)),
+      czesc('klocki', el('div.wybrany.wkl', {}, e.wybrany), el('div.paleta', {}, ...paleta), e.robot),
       el('footer.stan95', { id: 'stan' }, e.opis, e.pole, e.zapis)), e.dymek);
 
     deska = Robbo.edytor.zbudujDeske(miejsce, stan, {
@@ -315,20 +316,48 @@
       projekt.poziom.czas !== null && projekt.poziom.czas !== czas ? guzik(`${T('zaproponuj')}: ${czas} ${T('sekundy')}`, () => stan.projekt.zmien(() => { stan.projekt.poziom.czas = czas; })) : '');
   }
 
-  // --- Asystent. Odzywa sie dopiero, gdy ktos przestal rysowac, a cos jest naprawde nie tak ---
+  // --- Asystent. Na komputerze stoi pod lista plansz i mozna go kliknac, w malym oknie jest w menu Pomoc.
+  // Sam odzywa sie dopiero, gdy ktos przestal rysowac, a cos jest naprawde nie tak ---
   const RADZI = ['statek-odciety', 'sruby-odciete', 'teleport-bez-pary', 'przejscie-bez-pary', 'brak-klucza', 'brak-bomb', 'rzeczy-odciete'];
+  const RADY = ['as-r1', 'as-r2', 'as-r3', 'as-r4', 'as-r5', 'as-r6'], POWITANIE_MS = 1500;
+  let rada = Math.floor(Math.random() * RADY.length);
+  const kluczRady = (p) => `${stan.projekt.nr} ${p.kod}`;
+  function obrazekRobota() { const c = plotno(64, 64); kafelNa(c.getContext('2d'), 'robot-dol0', 0, 0, 64); return c; }
   function schowajDymek() { e.dymek.hidden = true; }
-  function poradz() {
-    if (ustawienia.asystent === false || gra || document.querySelector('.zaslona, .boczne.pokaz, .rozwijane') || stan.projekt.przed) return;
-    const klucz = (p) => `${stan.projekt.nr} ${p.kod}`, p = RADZI.map((kod) => problemy.find((q) => q.kod === kod)).find((q) => q && !uspokojone.has(klucz(q)));
-    if (!p) return;
-    const calosc = stan.projekt.wiersze.join(''), ile = (z) => calosc.split(z).length - 1;
-    const wstep = ile('b') > 24 ? 'as-wstep-magazyn' : ile('1') > 125 ? 'as-wstep-labirynt' : 'as-wstep';
-    const robot = plotno(64, 64);
-    kafelNa(robot.getContext('2d'), 'robot-dol0', 0, 0, 64);
-    const odpowiedz = (pokaz) => { uspokojone.add(klucz(p)); schowajDymek(); if (pokaz) pokazProblem(p); };
-    e.dymek.replaceChildren(el('div.dymek', { role: 'status' }, el('b', {}, T(wstep)), el('p', {}, opisProblemu(p) + '.'), el('div.rzad', {}, guzik(T('as-pokaz'), () => odpowiedz(true)), guzik(T('as-dam-rade'), () => odpowiedz(false)))), robot);
+  // guziki: [napis, co zrobic po schowaniu dymka]
+  function pokazDymek(tytul, tekst, guziki) {
+    e.dymek.replaceChildren(el('div.dymek', { role: 'status' }, el('b', {}, tytul), el('p', {}, tekst), el('div.rzad', {}, ...guziki.map(([napis, akcja]) => guzik(napis, () => { schowajDymek(); akcja?.(); })))), obrazekRobota());
     e.dymek.hidden = false;
+    const r = e.robot.getBoundingClientRect(); // dymek wychodzi od robota, a gdzie go nie ma, ma wlasnego (okna.css)
+    Object.assign(e.dymek.style, r.width ? { right: `${innerWidth - (r.left + r.right) / 2 - 91}px`, bottom: `${innerHeight - r.top + 6}px` } : { right: '', bottom: '' });
+  }
+  function omowProblem(p) {
+    const calosc = stan.projekt.wiersze.join(''), ile = (z) => calosc.split(z).length - 1;
+    const wstep = ile('b') > 24 ? 'as-wstep-magazyn' : ile('1') > 125 ? 'as-wstep-labirynt' : 'as-wstep', uspokoj = () => uspokojone.add(kluczRady(p));
+    pokazDymek(T(wstep), opisProblemu(p) + '.', [...(p.pola.length ? [[T('as-pokaz'), () => { uspokoj(); pokazProblem(p); }]] : []), [T('as-dam-rade'), uspokoj]]);
+  }
+  const zajete = () => gra || document.querySelector('.zaslona, .boczne.pokaz, .rozwijane') || stan.projekt.przed;
+  function poradz() {
+    if (ustawienia.asystent === false || !e.dymek.hidden || zajete()) return;
+    const p = RADZI.map((kod) => problemy.find((q) => q.kod === kod)).find((q) => q && !uspokojone.has(kluczRady(q)));
+    if (p) omowProblem(p);
+  }
+  // Zapytany mowi o wszystkim, co jest nie tak, a gdy jest dobrze, daje rade.
+  function zapytaj() {
+    if (problemy.length) { omowProblem(problemy.find((p) => p.blad) || problemy[0]); return; }
+    rada = (rada + 1) % RADY.length;
+    pokazDymek(T('as-dobrze'), T(RADY[rada]), [[T('as-inna'), zapytaj], [T('as-dzieki')]]);
+  }
+  function przywitaj() {
+    ustawienia.asystentZnany = true;
+    pamiec.zapiszUstawienia();
+    pokazDymek(T('as-czesc'), T(e.robot.offsetWidth ? 'as-kliknij' : 'as-w-menu'), [[T('jak-budowac'), pomoc], [T('ok')]]);
+  }
+  function przelaczAsystenta() {
+    ustawienia.asystent = ustawienia.asystent === false;
+    pamiec.zapiszUstawienia();
+    e.robot.hidden = !ustawienia.asystent;
+    if (ustawienia.asystent) przywitaj(); else schowajDymek();
   }
 
   // --- Probna gra: ta sama gra w ramce, a plansza w jej adresie ---
@@ -468,7 +497,7 @@
       [T('dodaj-plansze'), nowaPlansza], [T('powiel-plansze'), () => projekt.powielPoziom()], [T('usun-plansze'), usunPlansze, { nieczynna: ile < 2 }],
       [T('wczesniej'), () => projekt.przesunPoziom(projekt.nr, projekt.nr - 1), { nieczynna: projekt.nr === 0 }], [T('pozniej'), () => projekt.przesunPoziom(projekt.nr, projekt.nr + 1), { nieczynna: projekt.nr === ile - 1 }],
     ]; },
-    'm-pomoc': () => [[T('jak-budowac'), pomoc], [T('asystent'), () => { ustawienia.asystent = ustawienia.asystent === false; pamiec.zapiszUstawienia(); schowajDymek(); }, { zaznaczona: ustawienia.asystent !== false }], [T('jezyk'), przestawJezyk]],
+    'm-pomoc': () => [[T('jak-budowac'), pomoc], [T('as-zapytaj'), zapytaj], [T('asystent'), przelaczAsystenta, { zaznaczona: ustawienia.asystent !== false }], [T('jezyk'), przestawJezyk]],
   };
   // Na telefonie w poziomie nie ma paska menu, wiec przycisk Menu otwiera spis dzialow.
   const calyMenu = () => Object.entries(MENU).map(([nazwa, pozycje]) => [T(nazwa) + ' ▸', () => rozwin(document.querySelector('.g-menu'), pozycje())]);
@@ -497,5 +526,6 @@
   wybierzUklad();
   zbuduj();
   otworz(pierwszy);
+  if (ustawienia.asystent !== false && !ustawienia.asystentZnany) setTimeout(() => { if (!zajete()) przywitaj(); }, POWITANIE_MS); // tylko raz
   Object.assign(Robbo.edytor, { stan, zapisz, get deska() { return deska; } }); // do prob
 })();
