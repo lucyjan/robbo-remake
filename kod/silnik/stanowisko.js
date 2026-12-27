@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
-  const { ekran, efekty, dzwiek, petla, klawiatura, plotno, napis, ustawienia, PALETA } = Robbo;
+  const { ekran, dzwiek, impreza, petla, klawiatura, plotno, napis, ustawienia, PALETA } = Robbo;
   const [JASNY, BEZ, CIEMNY, CIEN] = ['#e8dcc0', '#c4b592', '#8a7c5c', '#544a34'];
   const ZIELONY = PALETA.e, ZOLTY = PALETA.y;
   const rama = document.getElementById('rama'), pole = document.getElementById('pole');
@@ -59,15 +59,11 @@
   function cdrom(p, x, y) {
     ruchomy(() => (pc.cd ? otwartyCdrom(p, x, y) : zamknietyCdrom(p, x, y)));
   }
-  function otwartyCdrom(p, x, y) { // tacka wysuwa sie w strone gracza, a na niej lezy plyta
+  function otwartyCdrom(p, x, y) { // tacka wysuwa sie w strone gracza, a plyte rysuje impreza.js, bo zaraz z niej wylatuje
     kieszen(p, x, y, CD_W, 18);
     p(x + 4, y + 2, CD_W - 8, 5, '#14161f');
     p(x + 5, y + 5, CD_W - 10, 7, '#9a8d6c');
-    for (let i = -3; i <= 3; i++) {
-      const s = Math.round(26 * Math.sqrt(1 - (i / 3.6) ** 2));
-      p(x + CD_W / 2 - s, y + 8 + i, s * 2, 1, ['#e8ebf5', '#ff9cf4', '#c9cddc', '#7ff4ff', '#c9cddc', '#ffe14d', '#9aa0b4'][i + 3]);
-    }
-    p(x + CD_W / 2 - 4, y + 8, 8, 1, CIEN);
+    p(x + CD_W / 2 - 26, y + 7, 52, 3, CIEMNY); p(x + CD_W / 2 - 4, y + 8, 8, 1, CIEN); // wglebienie na plyte
     p(x + 3, y + 12, CD_W - 6, 5, JASNY); p(x + 3, y + 12, CD_W - 6, 1, '#f6f0e0'); p(x + 3, y + 16, CD_W - 6, 1, CIEMNY);
     p(x + 7, y + 14, 5, 2, pc.wlaczony ? ZIELONY : ZGASZONA);
   }
@@ -264,6 +260,21 @@
       pc.nalewa = false;
     }, NALEWANIE_MS);
   }
+  // Skad wylatuje plyta i gdzie zawisa: nad wieza, a na telefonie w pionie nad monitorem.
+  function miejscaPlyty(piksel) {
+    const naWiezy = rama.querySelector('.wieza')?.offsetParent ? '.wieza' : '.desktop';
+    const c = rama.querySelector(naWiezy), r = c.getBoundingClientRect(), skala = r.width / c.width;
+    const [x, y] = naWiezy === '.wieza' ? [8, 9] : [114, 13];
+    const tacka = [(r.left + (x + CD_W / 2) * skala) / piksel, (r.top + (y + 8) * skala) / piksel];
+    const gora = rama.getBoundingClientRect(), nad = naWiezy === '.wieza' ? r.top / piksel : gora.top / piksel - 14;
+    return { tacka, kula: [naWiezy === '.wieza' ? tacka[0] : (gora.left + gora.width / 2) / piksel, Math.max(26, nad - 34)] };
+  }
+  function przerwijImpreze() {
+    if (!pc.cd) return;
+    pc.cd = false;
+    impreza.przerwij();
+    odrysuj();
+  }
   // Bez TURBO (33 MHz) zegar poziomu i muzyka ida dwa razy wolniej.
   const tempo = () => (ustawienia.monitor && !pc.turbo ? 0.5 : 1);
   const AKCJE = {
@@ -295,12 +306,15 @@
       dzwiek.graj('pstryk');
     },
     stacja() { if (!pc.ruch && !pc.czyta) przesunDyskietke(); },
-    cd() { // na plycie sa urodziny: robot dostaje czapke, dopoki tacka jest otwarta
+    cd() { // na plycie sa urodziny: robot dostaje czapke i tanczy, dopoki tacka jest otwarta
       if (!pc.wlaczony) { dzwiek.graj('pstryk'); return; }
-      pc.cd = !pc.cd;
+      if (pc.cd) { // plyta wraca na tacke i dopiero wtedy tacka sie chowa
+        impreza.koniec(() => { pc.cd = false; odrysuj(); dzwiek.graj('tacka'); });
+        return;
+      }
+      pc.cd = true;
       odrysuj();
-      dzwiek.graj(pc.cd ? 'urodziny' : 'tacka');
-      if (pc.cd) efekty.iskry(ekran.W / 2, 50, [PALETA.y, PALETA.m, PALETA.c, PALETA.e, PALETA.r], 60, 130);
+      impreza.start(miejscaPlyty);
     },
     szklanka() {
       if (pc.nalewa) return;
@@ -313,6 +327,7 @@
     zasilanie() {
       if (!pc.wlaczony) { wlacz(); return; }
       pc.wlaczony = false;
+      przerwijImpreze();
       odrysuj();
       petla.natychmiast(() => new Robbo.Wylaczony());
       dzwiek.graj('gasnie');
@@ -460,6 +475,7 @@
     uplyw(dt) { pc.kofeina = Math.max(0, pc.kofeina - dt); }, // kofeina dziala tylko w czasie gry
     odswiez() {
       if (!ustawienia.monitor) { // bez biurka nie byloby jak otworzyc zamka ani wlaczyc komputera
+        przerwijImpreze();
         pc.zablokowany = false;
         pc.ekran = true;
         if (!pc.wlaczony) wlacz();

@@ -5,7 +5,9 @@
   const { ustawienia, synteza } = Robbo;
 
   let kontekst = null, wyjscieMuzyki, wyjscieEfektow;
-  let zadany = null;    // utwor, ktory powinien grac
+  let sceny = null;     // utwor, ktory wybrala scena
+  let zamiast = null;   // utwor, ktory go chwilowo zastepuje ('cisza': zaden)
+  let zadany = null;    // ten z nich, ktory powinien teraz grac
   let grany = null;     // {nazwa, szybkosc, zrodlo, od}
   let szybkosc = 1;     // muzyki, przy tej samej wysokosci nut
   const bufory = new Map();
@@ -60,6 +62,11 @@
     grany = { nazwa: zadany, szybkosc, zrodlo, od: kontekst.currentTime - od };
   }
 
+  function wybierzUtwor() {
+    zadany = zamiast === 'cisza' ? null : zamiast || sceny;
+    grajZadany();
+  }
+
   Robbo.dzwiek = {
     odblokuj, ustawGlosnosc,
     wstrzymaj(tak) {
@@ -74,7 +81,8 @@
       zrodlo.connect(wyjscieEfektow);
       zrodlo.start();
     },
-    muzyka(nazwa) { zadany = nazwa; grajZadany(); },
+    muzyka(nazwa) { sceny = nazwa; wybierzUtwor(); },
+    zamiast(nazwa) { zamiast = nazwa; wybierzUtwor(); },
     // Zwalnia albo przyspiesza muzyke w biegu, od tego samego miejsca melodii.
     szybkoscMuzyki(v) {
       if (v === szybkosc) return;
