@@ -110,6 +110,7 @@
     // Wersja z 1997 roku: glosniczek komputera. Wysokosci i dlugosci sa z ROBBO.PAS, tylko wybuch trwa trzy razy dluzej.
     sruba97: () => glosniczek([891, 60]), klucz97: () => glosniczek([501, 10]), bomba97: () => glosniczek([91, 50]), punkty97: () => glosniczek([591, 20]),
     pchniecie97: () => glosniczek([191, 30]), drzwi97: () => glosniczek([91, 130]), licz97: () => glosniczek([391, 5]), liczPremie97: () => glosniczek([21, 20]),
+    wybor97: () => glosniczek([91, 15]), zatwierdz97: () => glosniczek([391, 5]),
     wybuch97: () => glosniczek([10, 24], [20, 33], [30, 42], [40, 51], [50, 60]),
     nalewanie: () => efekt([[0, 0.75, { fala: 'szum', f0: 1500, f1: 4200, glos: 0.16, wygas: 0.5 }], ...[0, 1, 2, 3, 4, 5, 6].map((i) => [i * 0.1, 0.09, { fala: 'trojkat', f0: 260 + i * 60, f1: 330 + i * 70, glos: 0.22 }])]),
     blokada: () => efekt([[0, 0.07, { f0: 880, glos: 0.16, wygas: 0.3 }]]),
