@@ -3,20 +3,37 @@
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
 
+  // Czym roznia sie poziomy trudnosci. Trudny gra jak oryginal, tylko z cofaniem.
+  // zycia: ile wiecej na start, czas: ile razy dluzszy od sredniego (bez tego: prosto z planszy), cofanie: cena w punktach.
+  const TRUDNOSCI = {
+    latwy: { zycia: 3, czas: 1.5, cofanie: 5 },
+    sredni: { zycia: 1, cofanie: 10 },
+    trudny: { zycia: 0, cofanie: 25 },
+  };
+
   class Rozgrywka {
     // zapisz: funkcja dostajaca stan do zapamietania (albo null po zakonczeniu gry).
     // proba: tryb pracy nad gra, bez utraty zyc, bez zapisu i z powtarzaniem jednego poziomu.
     // zKodu: poziom wybrany tajnym kodem, wiec wynik nie liczy sie do rekordow.
-    constructor({ plansze, stan, trudnosc, zCzasem, zapisz = () => {}, proba = false, zKodu = false }) {
+    // oryginal: wersja z 1997 roku, bez zadnych ulatwien.
+    constructor({ plansze, stan, trudnosc, zCzasem, zapisz = () => {}, proba = false, zKodu = false, oryginal = false }) {
       this.plansze = plansze;
       this.zapisz = zapisz;
       this.proba = proba;
       this.zKodu = zKodu;
-      Object.assign(this, { nr: 0, zycia: plansze.zycia, punkty: 0, trudnosc, zCzasem }, stan);
+      this.oryginal = oryginal;
+      Object.assign(this, { nr: 0, punkty: 0, trudnosc, zCzasem }, stan);
+      this.zycia = stan?.zycia ?? this.zyciaNaStart;
       this.zapamietaj();
     }
 
     get poziom() { return this.plansze.poziomy[this.nr]; }
+
+    get ulatwienia() { return this.oryginal ? {} : TRUDNOSCI[this.trudnosc]; }
+    get zyciaNaStart() { return this.plansze.zycia + (this.ulatwienia.zycia || 0); }
+    get kosztCofania() { return this.ulatwienia.cofanie ?? null; } // null: cofac sie nie da
+    // Po GAME OVER mozna zaczac od tej samej planszy, ale z zerem punktow.
+    get moznaKontynuowac() { return !this.oryginal && !this.zKodu && this.nr > 0; }
 
     zapamietaj() {
       if (this.proba) return;
@@ -30,7 +47,9 @@
     zakoncz() { if (!this.proba) this.zapisz(null); }
 
     nowaGra() {
-      return new Robbo.Gra(this.poziom, { trudnosc: this.trudnosc, zCzasem: this.zCzasem });
+      const { poziom, trudnosc, zCzasem, ulatwienia } = this;
+      const czas = ulatwienia.czas ? Math.floor(poziom.czas.sredni * ulatwienia.czas) : poziom.czas[trudnosc];
+      return new Robbo.Gra(poziom, { zCzasem, czas });
     }
 
     // Punkty i zycia z nieudanej proby przepadaja, wiec nie da sie ich nabijac w kolko.
@@ -39,7 +58,8 @@
       if (this.proba) return true;
       this.zycia--;
       if (this.zycia > 0) { this.zapamietaj(); return true; }
-      this.zakoncz();
+      const { nr, zyciaNaStart, trudnosc, zCzasem } = this;
+      this.zapisz(this.moznaKontynuowac ? { nr, zycia: zyciaNaStart, punkty: 0, trudnosc, zCzasem } : null);
       return false;
     }
 
