@@ -24,12 +24,13 @@
     Robbo.plansze = await Robbo.wczytajPlansze(adres.get('plansze'));
     ekran.crt(ustawienia.crt);
     Robbo.stanowisko.odswiez();
+    if (adres.get('rok') === '1997') Robbo.stanowisko.wlozDyskietke(); // wersja z 1997 roku, np. ?poziom=3&rok=1997
     if (adres.has('wygaszacz')) Robbo.wygaszacz.poMs = Number(adres.get('wygaszacz')) * 1000; // np. ?wygaszacz=3 (sekundy)
     if (adres.has('rozped')) Robbo.klawiatura.rozpedMs = Number(adres.get('rozped')); // proby sterowania, np. ?rozped=220 (0: bez rozpedu)
     const nr = Number(adres.get('poziom')) - 1;
     if (Robbo.plansze.poziomy[nr]) {
       // Pojedynczy poziom do prob: zycia nie ubywaja, a po ukonczeniu zaczyna sie od nowa.
-      petla.ruszaj(() => new Robbo.Plansza(new Robbo.Rozgrywka({
+      petla.ruszaj(() => Robbo.nowaPlansza(new Robbo.Rozgrywka({
         plansze: Robbo.plansze, stan: { nr }, proba: true,
         trudnosc: adres.get('trudnosc') || ustawienia.trudnosc,
         zCzasem: adres.has('bezczasu') ? false : ustawienia.zCzasem,
