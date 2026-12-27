@@ -148,7 +148,24 @@
   }
   const drukSrodek = (ctx, tekst, x, y, kolor, s = 1) => druk(ctx, tekst, Math.round(x - ((tekst.length * 6 - 1) * s) / 2), y, kolor, s);
 
-  // --- Szara wytlaczanka z makulatury ---
+  // Drobny druk malymi literami, tylko te znaki, ktore sa na etykiecie. Wiersze od gory: 2 na kreski, 5 na litere, 2 na ogonek.
+  const MALE_LITERY = {
+    s: '....|....|.###|#...|.##.|...#|###.', p: '....|....|###.|#..#|#..#|#..#|###.|#...|#...', o: '....|....|.##.|#..#|#..#|#..#|.##.',
+    '\u017c': '..#.|....|####|..#.|.#..|#...|####', y: '....|....|#..#|#..#|#..#|#..#|.###|...#|.##.', '\u0107': '...#|..#.|.###|#...|#...|#...|.###',
+    r: '...|...|#.#|##.|#..|#..|#..', z: '....|....|####|..#.|.#..|#...|####', e: '....|....|.##.|#..#|####|#...|.###', d: '...#|...#|.###|#..#|#..#|#..#|.###',
+    k: '#...|#...|#..#|#.#.|##..|#.#.|#..#', '\u0144': '...#|..#.|###.|#..#|#..#|#..#|#..#', c: '....|....|.###|#...|#...|#...|.###', m: '.....|.....|####.|#.#.#|#.#.#|#.#.#|#.#.#',
+    1: '.#.|##.|.#.|.#.|.#.|.#.|###', 9: '.##.|#..#|#..#|.###|...#|...#|.##.', 7: '####|...#|..#.|..#.|.#..|.#..|.#..', ' ': '..',
+  };
+  function drobnyDruk(ctx, tekst, x, y, kolor) {
+    ctx.fillStyle = kolor;
+    for (const znak of tekst) {
+      const wiersze = MALE_LITERY[znak].split('|');
+      wiersze.forEach((w, b) => [...w].forEach((c, a) => { if (c === '#') ctx.fillRect(x + a, y + b, 1, 1); }));
+      x += wiersze[0].length + 1;
+    }
+  }
+
+
   const [PAPIER, JASNY, CIEMNY, GLEBOKI] = ['#92948b', '#b0b2a8', '#74766e', '#4c4e48'];
   function makulatura(p, x, y, w, h) { // powierzchnia z paproszkami, zawsze takimi samymi
     p(x, y, w, h, PAPIER);
@@ -204,6 +221,15 @@
     ctx.globalAlpha = 1;
   }
 
+  // Krzywo przybita pieczatka. Jaj klasy A naprawde sie nie myje.
+  // Pochyla sie schodkami, po pikselu na litere, zeby litery zostaly ostre.
+  function pieczatka(ctx, x, y) {
+    const TUSZ = '#2f3a78', schodek = (a) => 7 - Math.floor((a + 4) / 8);
+    ctx.fillStyle = TUSZ;
+    for (let a = 0; a < 63; a++) { const rog = a % 62 ? 0 : 1; ctx.fillRect(x + a, y + schodek(a) + rog, 1, 13 - 2 * rog); }
+    [...'NIEMYTE'].forEach((litera, i) => druk(ctx, litera, x + 5 + i * 8, y + 3 + schodek(7 + i * 8), '#fff6d8'));
+  }
+
   // Duza, otwarta, 236x186. Miejsce kazdej pisanki jest stale, a puste zostaje puste.
   // pekaja: funkcja, ktora dla numeru gniazda mowi, jak bardzo rozbita jest pisanka (0-1).
   // wskazana: nazwa pisanki, ktorej opis jest na etykiecie. uniesienie: o ile pikseli wystaje z gniazda.
@@ -221,9 +247,11 @@
       drukSrodek(ctx, nazwa, 118, 22, '#7a2a3c', 2);
       opis.forEach((wiersz, i) => drukSrodek(ctx, wiersz, 118, (opis.length > 1 ? 44 : 49) + i * 11, '#4a2812'));
     } else {
-      drukSrodek(ctx, '\u015aWIE\u017bE JAJA', 117, 25, '#b0202c', 2);
-      drukSrodek(ctx, 'ROLNIKA', 117, 43, '#2c6a34', 2);
-      drukSrodek(ctx, '12 SZT.  KLASA 486', 117, 59, '#6a6250');
+      drukSrodek(ctx, '\u015aWIE\u017bE JAJA', 117, 24, '#b0202c', 2);
+      druk(ctx, 'ROLNIKA', 51, 41, '#2c6a34', 2);
+      druk(ctx, '12 SZT.', 36, 59, '#6a6250');
+      drobnyDruk(ctx, 'spo\u017cy\u0107 przed ko\u0144cem 1997', 86, 59, '#5a5344');
+      pieczatka(ctx, 139, 38);
     }
     ctx.restore();
 
