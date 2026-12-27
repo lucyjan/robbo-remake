@@ -49,6 +49,7 @@
     pchniecie: () => efekt([[0, 0.09, { fala: 'trojkat', f0: 191, f1: 95, glos: 0.9 }], [0, 0.06, { fala: 'szum', f0: 2500, glos: 0.2 }]]),
     drzwi: () => efekt([[0, 0.13, { f0: 91, f1: 180 }], [0.13, 0.18, { f0: 270, f1: 540, glos: 0.35 }]]),
     teleport: () => efekt([[0, 0.16, { fala: 'puls', f0: 1200, f1: 200 }], [0.16, 0.18, { fala: 'puls', f0: 200, f1: 1400 }]]),
+    przewin: () => efekt([[0, 0.17, { fala: 'trojkat', f0: 260, f1: 1300, glos: 0.3, wygas: 0.6 }], [0, 0.15, { fala: 'szum', f0: 2500, f1: 6500, glos: 0.12, wygas: 0.6 }]]), // tasma wideo do tylu
     przejscie: () => efekt([[0, 0.1, { fala: 'trojkat', f0: 220, glos: 0.8 }], [0.1, 0.1, { fala: 'trojkat', f0: 330, glos: 0.8 }], [0.2, 0.2, { fala: 'trojkat', f0: 440, glos: 0.8 }]]),
     wybuch: () => efekt([[0, 0.8, { fala: 'szum', f0: 5000, f1: 300, glos: 0.9, wygas: 1.6 }], [0, 0.4, { fala: 'trojkat', f0: 120, f1: 28, glos: 0.9 }]]),
     smierc: () => efekt([[0, 0.7, { fala: 'puls', f0: 600, f1: 60 }]]),
@@ -122,6 +123,15 @@
       return b;
     },
     gasnie: () => efekt([...PSTRYK, [0.02, 0.38, { fala: 'trojkat', f0: 1500, f1: 60, glos: 0.3 }]]),
+    // Kura i wytlaczanka
+    kura: () => efekt([[0, 0.07, { fala: 'puls', f0: 520, f1: 430, glos: 0.2 }], [0.12, 0.07, { fala: 'puls', f0: 540, f1: 440, glos: 0.2 }], [0.26, 0.07, { fala: 'puls', f0: 530, f1: 440, glos: 0.2 }], [0.36, 0.24, { fala: 'puls', f0: 600, f1: 980, glos: 0.24, wygas: 0.6 }]]),
+    znosi: () => efekt([[0, 0.1, { fala: 'trojkat', f0: 280, f1: 950, glos: 0.6 }]]),
+    jajkoLeci: () => efekt([[0, 0.9, { fala: 'trojkat', f0: 480, f1: 1500, glos: 0.28, miekko: true }]]),
+    suniecie: () => efekt([[0, 1.1, { fala: 'wiatr', f0: 900, f1: 500, glos: 0.22, wygas: 0.8 }]]),
+    karton: () => efekt([[0, 0.3, { fala: 'wiatr', f0: 600, f1: 1400, glos: 0.05, miekko: true }], [0.17, 0.2, { fala: 'wiatr', f0: 1700, f1: 900, glos: 0.03, miekko: true }]]), // ledwie slyszalny szelest tektury
+    podskok: () => efekt([[0, 0.07, { fala: 'trojkat', f0: 150, f1: 75, glos: 0.13, wygas: 1.5 }], [0, 0.06, { fala: 'wiatr', f0: 1300, f1: 700, glos: 0.05, miekko: true }]]), // tektura lekko stuka o blat
+    pekniecie: () => efekt([[0, 0.02, { fala: 'szum', f0: 7000, glos: 0.3, wygas: 2 }], [0.015, 0.03, { fala: 'szum', f0: 3500, glos: 0.2, wygas: 2 }]]),
+    fanfara: () => efekt([[0, 0.12, [392, 523]], [0.15, 0.12, [392, 523]], [0.3, 0.12, [392, 523]], [0.45, 0.4, [523, 659]], [0.9, 0.18, [466, 587]], [1.1, 1.3, [523, 659, 784, 1047]]].flatMap(([od, ile, tony]) => tony.map((f0) => [od, ile, { fala: 'puls', f0, glos: 0.42 / tony.length, wygas: 0.5 }]))),
     stuk: () => efekt([[0, 0.02, { fala: 'szum', f0: 7000, glos: 0.3, wygas: 2 }], [0, 0.025, { fala: 'trojkat', f0: 320, f1: 160, glos: 0.3 }]]),
   };
 
