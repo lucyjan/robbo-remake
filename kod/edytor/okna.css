@@ -18,6 +18,9 @@ p { margin: 0 0 8px; } [hidden] { display: none !important; }
 .tyt span { overflow: hidden; text-overflow: ellipsis; }
 .tyt i { margin-left: auto; display: flex; gap: 2px; }
 .tyt i button { width: 18px; height: 15px; background: var(--szary); box-shadow: var(--wypukly); color: #000; font: 700 12px/15px Tahoma, sans-serif; }
+/* Kwadrat jak w Windows 95, a na pelnym ekranie dwa nachodzace na siebie */
+.maks { position: relative; } .maks::before { content: ""; position: absolute; inset: 3px 4px 4px; border: 1px solid #000; border-top-width: 2px; } .maks.przywroc::before { inset: 5px 7px 3px 3px; background: var(--szary); z-index: 1; } .maks.przywroc::after { content: ""; position: absolute; inset: 3px 3px 6px 7px; border: 1px solid #000; border-top-width: 2px; }
+.pc #plansza .tyt i { display: none; } .poziomo #plansza .tyt { overflow: visible; } .poziomo #plansza .tyt i button { width: 34px; height: 16px; }
 .g95 { display: grid; place-items: center; text-align: center; min-width: 26px; min-height: 26px; padding: 2px 6px; }
 .g95.zpodpisem { grid-auto-flow: column; justify-content: center; gap: 7px; font-weight: 700; }
 .g95:active, .g95.on { box-shadow: inset -1px -1px #fff, inset 1px 1px #0a0a0a, inset 2px 2px #808080; }

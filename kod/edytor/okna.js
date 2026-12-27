@@ -47,8 +47,15 @@
   const guzik = (napis, onclick, wlasnosci = {}) => el('button.g95', { type: 'button', onclick, ...wlasnosci }, napis);
   const guzikZIkona = (nazwa, tytul, onclick, napis) => el('button.g95' + (napis ? '.zpodpisem' : ''), { type: 'button', title: tytul, 'aria-label': tytul, onclick }, ikona(nazwa), napis);
 
-  function pasekTytulu(tytul, ...przyciski) { return el('header.tyt', {}, el('span', {}, tytul), el('i', {}, ...przyciski)); }
+  function pasekTytulu(tytul, ...przyciski) { return el('header.tyt', {}, el('span', {}, tytul), el('i', {}, ...przyciski.filter(Boolean))); }
   const krzyzyk = (onclick) => el('button', { type: 'button', title: T('zamknij'), 'aria-label': T('zamknij'), onclick }, '×');
+
+  // Maksymalizacja to pelny ekran. Na iPhonie strony go nie maja, wiec przycisku nie ma.
+  const { pelnyEkran } = Robbo;
+  const przelaczPelny = () => (pelnyEkran.jest ? pelnyEkran.wylacz() : pelnyEkran.wlacz()).catch(() => {}); // przegladarka moze odmowic
+  function opiszMaks(b) { const opis = T(pelnyEkran.jest ? 'przywroc' : 'maksymalizuj'); b.classList.toggle('przywroc', pelnyEkran.jest); b.title = opis; b.setAttribute('aria-label', opis); return b; }
+  const maks = () => (pelnyEkran.mozna ? opiszMaks(el('button.maks', { type: 'button', onclick: przelaczPelny })) : null);
+  pelnyEkran.naZmiane(() => document.querySelectorAll('.maks').forEach(opiszMaks));
 
   // --- Okno na wierzchu. przyciski: [[napis, wartosc]], a pierwszy jest domyslny. Obietnica oddaje wartosc nacisnietego albo null ---
   // tresc: elementy albo funkcja, ktora je tworzy i dostaje zamknij(wartosc).
@@ -111,5 +118,5 @@
     e.stopPropagation();
   }, true);
 
-  Robbo.edytor = { ...Robbo.edytor, el, ikona, guzik, guzikZIkona, pasekTytulu, krzyzyk, okno, komunikat, rozwin, zamknijMenu };
+  Robbo.edytor = { ...Robbo.edytor, el, ikona, guzik, guzikZIkona, pasekTytulu, krzyzyk, maks, przelaczPelny, okno, komunikat, rozwin, zamknijMenu };
 })();

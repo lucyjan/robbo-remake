@@ -3,7 +3,7 @@
   'use strict';
   const Robbo = window.Robbo;
   const { pamiec, ustawienia, dzwiek, kampanie, wymiana, plotno, kafelNa, podgladPoziomu, doCzcionki, GRANICE, MUZYKA_PLANSZ } = Robbo;
-  const { T, el, ikona, guzik, guzikZIkona, pasekTytulu, krzyzyk, okno, komunikat, rozwin, KLOCKI, Projekt, nowaKampania, SZABLONY, naDotyk } = Robbo.edytor;
+  const { T, el, ikona, guzik, guzikZIkona, pasekTytulu, krzyzyk, maks, przelaczPelny, okno, komunikat, rozwin, KLOCKI, Projekt, nowaKampania, SZABLONY, naDotyk } = Robbo.edytor;
   const dwie = (n) => String(n).padStart(2, '0');
   const kopia = (x) => JSON.parse(JSON.stringify(x));
   const NARZEDZIA = [['pedzel', 'b'], ['gumka', 'e'], ['prostokat', 'r'], ['wypelnij', 'f'], ['zaznacz', 's'], ['lustro', 'm'], ['lupa', 'z'], ['kursor', 'k']]; // [nazwa, klawisz]
@@ -103,11 +103,11 @@
       return g;
     });
     document.body.replaceChildren(el('div', { id: 'okno', className: 'okno95' },
-      el('header.tyt', { id: 'tytul' }, ikona('robot'), e.tytul, el('i', {}, krzyzyk(doGry))),
+      el('header.tyt', { id: 'tytul' }, ikona('robot'), e.tytul, el('i', {}, maks(), krzyzyk(doGry))),
       el('nav.menu95', { id: 'menu' }, ...Object.entries(MENU).map(([nazwa, pozycje]) => el('button', { type: 'button', onclick: (z) => rozwin(z.currentTarget, pozycje()), onpointerenter: (z) => { if (document.querySelector('.menu95 .on') && !z.currentTarget.classList.contains('on')) rozwin(z.currentTarget, pozycje()); } }, T(nazwa)))),
       czesc('pasek', ...pasek),
       czesc('przybornik', ...NARZEDZIA.map(([n]) => (n === 'kursor' ? (guziki.kursor = guzikZIkona('robot', T('kursor'), () => wybierzNarzedzie('kursor'))) : narzedzie(n)))),
-      el('section.okno95', { id: 'plansza' }, el('header.tyt', {}, e.tytulPlanszy), miejsce, e.zakladki),
+      el('section.okno95', { id: 'plansza' }, el('header.tyt', {}, e.tytulPlanszy, el('i', {}, maks())), miejsce, e.zakladki),
       el('section.okno95.boczne', { id: 'ustawienia' }, pasekTytulu(T('wlasciwosci'), krzyzyk(() => pokazBoczne(null))), e.ustawienia),
       el('section.okno95.boczne', { id: 'lista' }, pasekTytulu(T('lista-plansz'), krzyzyk(() => pokazBoczne(null))), e.lista,
         el('div.rzad', {}, guzik(T('dodaj-plansze'), nowaPlansza), guzik(T('powiel-plansze').split(' ')[0], () => stan.projekt.powielPoziom()), guzik(T('usun'), usunPlansze))),
@@ -378,7 +378,10 @@
     const ramka = el('iframe', { src: `index.html${parametry}#k=${kod}`, title: T('graj'), allow: 'autoplay; fullscreen; gamepad' });
     document.activeElement?.blur(); // Enter w trakcie wczytywania nie naciska juz przycisku Graj
     ramka.onload = () => ramka.contentWindow.focus();
-    gra = { ramka, okno: el('section.okno95.gra', {}, pasekTytulu(document.getElementById('okno').dataset.plansza, krzyzyk(koniecGry)), ramka) };
+    const pasek = pasekTytulu(document.getElementById('okno').dataset.plansza, maks(), krzyzyk(koniecGry));
+    pasek.inert = true; // podwojne stukniecie w Graj trafialoby od razu w te przyciski
+    setTimeout(() => { pasek.inert = false; }, 600);
+    gra = { ramka, okno: el('section.okno95.gra', {}, pasek, ramka) };
     document.body.append(gra.okno);
   }
   function koniecGry() {
@@ -401,7 +404,7 @@
   });
 
   // --- Pliki, link i lista kampanii ---
-  const doGry = async () => { if (await mozeZostawic()) location.href = 'index.html?scena=menu'; };
+  const doGry = async () => { if (await mozeZostawic()) Robbo.pelnyEkran.idzDo('index.html?scena=menu'); };
   // Numery plansz, ktorych jeszcze nie mozna wyslac ani uruchomic.
   function niegotowe() {
     const numery = [...new Set(Robbo.sprawdzPlansze(stan.projekt.kampania).map((b) => b.nr + 1))];
@@ -411,7 +414,7 @@
   async function grajKampanie() {
     if (niegotowe()) return;
     if (!pamiec.wlasne().some((w) => w.id === stan.projekt.wpis.id)) zapisane = ''; // nietknieta nowa kampania tez ma byc na liscie
-    if (await mozeZostawic()) location.href = 'index.html?scena=wlasne';
+    if (await mozeZostawic()) Robbo.pelnyEkran.idzDo('index.html?scena=wlasne');
   }
   function doPliku() { const { kampania } = stan.projekt; Robbo.zapiszPlik(wymiana.nazwaPliku(kampania), wymiana.plik(kampania)); }
   function zPliku() { Robbo.wybierzPlik(wczytajTekst); }
@@ -485,7 +488,7 @@
 
   // --- Menu ---
   const MENU = {
-    'm-plik': () => [[T('nowa'), nowa], [T('otworz'), otworzOkno], null, [T('z-pliku'), zPliku], [T('do-pliku'), doPliku], [T('udostepnij'), udostepnij], null, [T('do-gry'), doGry]],
+    'm-plik': () => [[T('nowa'), nowa], [T('otworz'), otworzOkno], null, [T('z-pliku'), zPliku], [T('do-pliku'), doPliku], [T('udostepnij'), udostepnij], null, ...(Robbo.pelnyEkran.mozna ? [[T('pelny-ekran'), przelaczPelny, { zaznaczona: Robbo.pelnyEkran.jest }]] : []), [T('do-gry'), doGry]],
     'm-edycja': () => { const { projekt } = stan; return [
       [T('cofnij'), () => projekt.cofnij(), { skrot: 'Ctrl+Z', nieczynna: !projekt.historia.length }], [T('powtorz'), () => projekt.powtorz(), { skrot: 'Ctrl+Y', nieczynna: !projekt.dalsze.length }], null,
       [T('odbij'), () => projekt.zmien(() => projekt.odbij())], [T('wyczysc'), () => projekt.zmien(() => { projekt.poziom.pomieszczenia[projekt.pokoj] = Robbo.edytor.pustyPokoj(); })],

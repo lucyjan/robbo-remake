@@ -9,7 +9,7 @@
 
     'm-plik': ['File', 'Plik'], 'm-edycja': ['Edit', 'Edycja'], 'm-pomoc': ['Help', 'Pomoc'],
     nowa: ['New campaign...', 'Nowa kampania...'], otworz: ['Open...', 'Otwórz...'], 'z-pliku': ['Load from file...', 'Wczytaj z pliku...'], 'do-pliku': ['Save to file', 'Zapisz do pliku'],
-    udostepnij: ['Share...', 'Udostępnij...'], 'do-gry': ['Back to the game', 'Wróć do gry'],
+    udostepnij: ['Share...', 'Udostępnij...'], 'do-gry': ['Back to the game', 'Wróć do gry'], 'pelny-ekran': ['Full screen', 'Pełny ekran'], maksymalizuj: ['Maximize', 'Maksymalizuj'], przywroc: ['Restore', 'Przywróć'],
     cofnij: ['Undo', 'Cofnij'], powtorz: ['Redo', 'Powtórz'], odbij: ['Flip left to right', 'Odbij w poziomie'], wyczysc: ['Clear the room', 'Wyczyść pokój'],
     'graj-plansze': ['Play this level', 'Zagraj w tę planszę'], 'graj-kampanie': ['Play the whole campaign', 'Zagraj w całą kampanię'],
     sprawdz: ['Look for a solution', 'Poszukaj przejścia'], szablon: ['Start from a template...', 'Zacznij z szablonu...'],
