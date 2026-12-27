@@ -172,8 +172,9 @@
         for (let x = sx - 1; x <= sx + 1; x++) {
           const znak = this.pole(x, y);
           if (znak === '1') continue;
-          obszar.push({ x, y });
-          if (NISZCZY_BOMBA.includes(znak)) {
+          const zniszczone = NISZCZY_BOMBA.includes(znak);
+          obszar.push({ x, y, zniszczone });
+          if (zniszczone) {
             this.pola[y][x] = ' ';
             this.punkty += PUNKTY.zniszczone;
           }
