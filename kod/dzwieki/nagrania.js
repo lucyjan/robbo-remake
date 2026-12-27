@@ -3,6 +3,7 @@
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
   const { efekt, utwor } = Robbo.synteza;
+  const { szur, klik, pudlo, silnik, mechanizm } = Robbo.mechanizmy;
 
   // Punktem wyjscia sa czestotliwosci z oryginalu: 891 Hz sruba, 501 klucz, 191 blok, 91 drzwi i bomba.
   // Pojedynczy strzal z blastera. wysoko: od jakiej czestotliwosci spada.
@@ -12,7 +13,13 @@
   ]);
   const PSTRYK = [[0, 0.012, { fala: 'szum', f0: 5000, glos: 0.45 }], [0, 0.03, { fala: 'trojkat', f0: 420, f1: 180, glos: 0.35 }]];
 
-  const TACKA = [[0, 0.5, { fala: 'szum', f0: 900, f1: 1300, glos: 0.12, wygas: 0.4 }], [0, 0.5, { fala: 'trojkat', f0: 95, f1: 120, glos: 0.25, wygas: 0.4 }], [0.48, 0.03, { fala: 'trojkat', f0: 300, f1: 140, glos: 0.4 }]];
+  // Tacka CD: zatrzask, terkoczacy silniczek i miekkie zatrzymanie. Ton i tempo terkotania dobrane na ucho.
+  const tacka = () => mechanizm(1.25, 0.6, (b) => {
+    klik(b, 0, 20, 1600, 0.35);
+    silnik(b, 0.05, 0.85, { obroty: 79, terkot: 20, pisk: 0.012, szczotki: 0.7, jasnosc: 1600, buczenie: 0.05 });
+    klik(b, 0.9, 60, 450, 0.6, 2); klik(b, 0.905, 25, 1200, 0.35);
+    pudlo(b, 315, 13, 0.3, 0.9);
+  });
   // Krotka melodia z nut "nazwa:dlugosc" (bez dlugosci: 1). takt: ile sekund trwa jedynka.
   const NUTY = { G4: 392, A4: 440, H4: 494, C5: 523, D5: 587 };
   function melodia(start, takt, nuty) {
@@ -22,6 +29,12 @@
       t += s;
       return [t - s, s * 0.9, { fala: 'puls', f0: NUTY[nazwa], glos: 0.22, wygas: 0.7 }];
     });
+  }
+
+  // tony: [czestotliwosc, ile ms], jeden po drugim
+  function glosniczek(...tony) {
+    let od = 0;
+    return efekt(tony.map(([f0, ms]) => { const t = [od, ms / 1000, { f0, glos: 0.25, wygas: 0 }]; od += ms / 1000; return t; }));
   }
 
   Robbo.EFEKTY = {
@@ -69,25 +82,51 @@
     blysk: () => efekt([[0, 0.7, { fala: 'szum', f0: 10000, f1: 700, glos: 0.6, wygas: 1.5 }], ...[1047, 1319, 1568, 2093].map((f0, i) => [0.35 + i * 0.12, 0.5, { fala: 'trojkat', f0, glos: 0.25, wygas: 2 }])]),
     obrot: () => efekt([[0, 1.7, { fala: 'trojkat', f0: 70, f1: 290, glos: 0.55, wygas: 0.4 }], [0, 1.7, { fala: 'szum', f0: 500, f1: 3500, glos: 0.13, wygas: 0.4 }]]),
     akord: () => efekt([147, 294, 370, 440, 587].map((f0, i) => [i * 0.03, 1.9, { fala: i ? 'puls' : 'trojkat', f0, glos: i ? 0.14 : 0.5, wygas: 1.6 }])),
-    klocek: () => efekt([[0, 0.06, { fala: 'trojkat', f0: 240, f1: 120, glos: 0.6 }], [0, 0.02, { fala: 'szum', f0: 3000, glos: 0.2 }]]),
+    szyld: () => efekt([ // spadajace klocki graja coraz wyzsze nuty, a na koniec brzmi akord
+      ...[294, 349, 392, 440, 523, 587, 698, 784, 880, 1047, 1175, 1397].map((f0, i) => [0.3 + i * 0.12, 0.4, { fala: 'trojkat', f0, glos: 0.26, wygas: 2 }]),
+      ...[147, 294, 349, 440].map((f0) => [1.75, 0.9, { fala: 'trojkat', f0, glos: 0.2, wygas: 1.6 }]),
+    ]),
     monitor: () => efekt([[0, 0.03, { fala: 'szum', f0: 4000, glos: 0.6 }], [0.04, 0.5, { fala: 'trojkat', f0: 90, f1: 1900, glos: 0.3 }]]),
     // Komputer na biurku: przyciski, glosniczek i wlaczanie
     pstryk: () => efekt(PSTRYK),
     bip: () => efekt([...PSTRYK, [0.12, 0.18, { f0: 988, glos: 0.2, wygas: 0.3 }]]),
     rozruch: () => efekt([...PSTRYK, ...Array.from({ length: 9 }, (_, i) => [0.2 + i * 0.05 + (i > 4 ? 0.12 : 0), 0.035, { fala: 'trojkat', f0: 150, f1: 90, glos: 0.4 }]), [0.95, 0.18, { f0: 988, glos: 0.2, wygas: 0.3 }]]),
     lyk: () => efekt([[0, 0.09, { fala: 'trojkat', f0: 320, f1: 150, glos: 0.45 }], [0.1, 0.08, { fala: 'trojkat', f0: 180, f1: 340, glos: 0.4 }]]),
+    // Stacja 3,5 cala: narastajace szurniecie, ktore nagle zaskakuje. Wyjmowanie odwrotnie.
+    wsunDysk: () => mechanizm(1.05, 0.75, (b) => {
+      szur(b, 0.42, 0.24, 1100, 0.7, 0.22, (p) => p * p);
+      klik(b, 0.66, 55, 1300, 1, 1.5); klik(b, 0.66, 80, 260, 0.9, 1.5); klik(b, 0.672, 20, 5000, 0.4);
+      pudlo(b, 480, 14, 0.3, 0.7);
+    }),
+    wysunDysk: () => mechanizm(0.7, 0.7, (b) => {
+      klik(b, 0, 55, 1300, 1, 1.5); klik(b, 0, 80, 300, 0.8, 1.5); klik(b, 0.012, 20, 5000, 0.4);
+      szur(b, 0.02, 0.3, 1100, 0.7, 0.22, (p) => (1 - p) ** 2);
+      pudlo(b, 480, 14, 0.3, 0.7);
+    }),
+    czytajDysk: () => efekt([
+      [0, 0.95, { fala: 'wiatr', f0: 260, glos: 0.2, miekko: true }], [0, 0.95, { fala: 'trojkat', f0: 75, f1: 80, glos: 0.1, wygas: 0.3 }],
+      ...[0, 1, 2, 3, 6, 7, 9, 10, 11, 12].flatMap((i) => [[0.12 + i * 0.06, 0.035, { fala: 'trojkat', f0: 170, f1: 95, glos: 0.35 }], [0.12 + i * 0.06, 0.008, { fala: 'wiatr', f0: 3500, glos: 0.25 }]]),
+    ]),
+    // Wersja z 1997 roku: glosniczek komputera. Wysokosci i dlugosci sa z ROBBO.PAS, tylko wybuch trwa trzy razy dluzej.
+    sruba97: () => glosniczek([891, 60]), klucz97: () => glosniczek([501, 10]), bomba97: () => glosniczek([91, 50]), punkty97: () => glosniczek([591, 20]),
+    pchniecie97: () => glosniczek([191, 30]), drzwi97: () => glosniczek([91, 130]), licz97: () => glosniczek([391, 5]), liczPremie97: () => glosniczek([21, 20]),
+    wybuch97: () => glosniczek([10, 24], [20, 33], [30, 42], [40, 51], [50, 60]),
     nalewanie: () => efekt([[0, 0.75, { fala: 'szum', f0: 1500, f1: 4200, glos: 0.16, wygas: 0.5 }], ...[0, 1, 2, 3, 4, 5, 6].map((i) => [i * 0.1, 0.09, { fala: 'trojkat', f0: 260 + i * 60, f1: 330 + i * 70, glos: 0.22 }])]),
     blokada: () => efekt([[0, 0.07, { f0: 880, glos: 0.16, wygas: 0.3 }]]),
     blad: () => efekt([[0, 0.5, { f0: 110, glos: 0.3, wygas: 0.3 }]]),
-    tacka: () => efekt(TACKA),
-    urodziny: () => efekt([...TACKA, ...melodia(0.6, 0.27, 'G4:.75 G4:.25 A4 G4 C5 H4:2 G4:.75 G4:.25 A4 G4 D5 C5:2')]),
+    tacka,
+    urodziny: () => { // tacka, a po niej melodia
+      const b = efekt(melodia(1.05, 0.27, 'G4:.75 G4:.25 A4 G4 C5 H4:2 G4:.75 G4:.25 A4 G4 D5 C5:2'));
+      tacka().forEach((v, i) => { b[i] += v; });
+      return b;
+    },
     gasnie: () => efekt([...PSTRYK, [0.02, 0.38, { fala: 'trojkat', f0: 1500, f1: 60, glos: 0.3 }]]),
     stuk: () => efekt([[0, 0.02, { fala: 'szum', f0: 7000, glos: 0.3, wygas: 2 }], [0, 0.025, { fala: 'trojkat', f0: 320, f1: 160, glos: 0.3 }]]),
   };
 
   Robbo.UTWORY = {
-    tytul: () => utwor({
-      tempo: 100, perkusja: 0,
+    tytul: (szybkosc) => utwor({
+      szybkosc, tempo: 100, perkusja: 0,
       akordy: [[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 48, 52], [50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52]],
       melodia: [
         [74, 4], [77, 4], [81, 6], [79, 2],
@@ -100,8 +139,8 @@
         [76, 4], [73, 4], [76, 4], [69, 4],
       ],
     }),
-    gra: () => utwor({
-      tempo: 128,
+    gra: (szybkosc) => utwor({
+      szybkosc, tempo: 128,
       akordy: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60], [52, 56, 59], [52, 56, 59]],
       melodia: [
         [69, 3], [72, 3], [76, 4], [74, 2], [72, 2], [71, 2],

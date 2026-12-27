@@ -41,8 +41,9 @@
   }
 
   // Utwor: tempo, akordy (po jednym na takt) i melodia [nuta MIDI, dlugosc w szesnastkach], 0 = pauza.
-  function utwor({ tempo, akordy, melodia, perkusja = 1 }) {
-    const krok = 60 / tempo / 4;
+  // szybkosc: 0.5 gra te same nuty dwa razy wolniej.
+  function utwor({ tempo, akordy, melodia, perkusja = 1, szybkosc = 1 }) {
+    const krok = 60 / tempo / 4 / szybkosc;
     const bufor = new Float32Array(Math.floor(akordy.length * 16 * krok * HZ));
     let s = 0;
     for (const [midi, dl] of melodia) {
