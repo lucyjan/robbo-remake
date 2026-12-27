@@ -23,15 +23,26 @@ Tryb IMMERSIVE (klawisz I): gra na monitorze z epoki, z komputerem 486 na biurku
 |---|---|
 | Strzałki lub WASD / Arrows or WASD | ruch / move |
 | Enter, potem strzałka / Enter, then an arrow | podłożenie bomby / place a bomb |
+| Backspace lub Z / Backspace or Z | cofnięcie ruchu za kilka punktów, przytrzymane cofa dalej / undo a move for a few points, hold to keep undoing |
 | Esc lub P / Esc or P | pauza / pause |
 | M | muzyka / music |
 | F | pełny ekran / full screen |
 | C | linie starego monitora / CRT lines |
 | I | komputer retro wokół gry / immersive mode, a retro PC around the game |
 
-Na telefonie i tablecie: przesuń palcem po planszy (jedno pole) albo przytrzymaj (marsz). Na ekranie jest też krzyżak oraz przyciski bomby, pauzy i pełnego ekranu. Na iPhonie pełny ekran działa po dodaniu gry do ekranu początkowego (Udostępnij, potem Do ekranu początkowego).
+Na telefonie i tablecie: przesuń palcem po planszy (jedno pole) albo przytrzymaj (marsz). Na ekranie jest też krzyżak oraz przyciski bomby, cofania ruchu (<<), pauzy i pełnego ekranu. Na iPhonie pełny ekran działa po dodaniu gry do ekranu początkowego (Udostępnij, potem Do ekranu początkowego).
 
-*On phones and tablets: swipe on the board to move one tile, hold to keep walking. There is also an on-screen pad with bomb, pause and full screen buttons. On an iPhone, add the game to the Home Screen to play it full screen.*
+*On phones and tablets: swipe on the board to move one tile, hold to keep walking. There is also an on-screen pad with bomb, undo (<<), pause and full screen buttons. On an iPhone, add the game to the Home Screen to play it full screen.*
+
+## Poziomy trudności / Difficulty
+
+| | EASY | MEDIUM | HARD |
+|---|---|---|---|
+| Życia / Lives | 5 | 3 | 2 |
+| Czas / Time | o połowę dłuższy / 50% longer | jak w 1997 / as in 1997 | jak w 1997 / as in 1997 |
+| Cofnięcie ruchu / Undo | 5 pkt | 10 pkt | 25 pkt |
+
+Po GAME OVER można zacząć od tej samej planszy z zerem punktów. / *After GAME OVER you can continue from the same level with zero points.*
 
 ## Pomoc / Help
 

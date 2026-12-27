@@ -32,7 +32,7 @@
   body.z-krzyzakiem #krzyzak { display: block; width: min(44vw, 38vh, 190px); height: auto; aspect-ratio: 1; margin: 10px; }
   /* Pod prawym kciukiem jest tylko bomba. Pauza i pelny ekran sa w gornych rogach, zeby nie nacisnac ich w trakcie gry. */
   body.dotyk #przyciski { display: block; margin: 10px; }
-  #przyciski button { aspect-ratio: 1; padding: 0; border: 2px solid #8a8fa3; border-radius: 0; background: #20263f; }
+  #przyciski button { aspect-ratio: 1; padding: 0; border: 2px solid #8a8fa3; border-radius: 0; background: #20263f; outline: none; } /* bez obwodki po kliknieciu */
   #przyciski button canvas { width: 70%; height: 70%; margin: 15%; }
   #przycisk-bomba { display: block; width: min(24vw, 24vh, 92px); }
   /* Male przyciski w rogach. --k i --w: kolumna i wiersz od rogu. Po lewej dzojstik i pelny ekran, po prawej pauza i przelaczniki. */
@@ -47,8 +47,8 @@
   #przyciski button.wylaczony canvas { opacity: 0.3; }
   #przyciski button:active { background: #1f5fb8; }
   #przyciski button[hidden] { display: none; }
-  #przycisk-pauza[data-stan="ukryty"] { visibility: hidden; }
-  #przycisk-bomba[data-stan="brak"] canvas { opacity: 0.35; }
+  :is(#przycisk-pauza, #przycisk-wstecz)[data-stan="ukryty"] { visibility: hidden; }
+  :is(#przycisk-bomba[data-stan="brak"], #przycisk-wstecz[data-stan="pusty"]) canvas { opacity: 0.35; }
   #przycisk-bomba[data-stan="celuje"] { border-color: #ffe14d; background: #6a4a10; }
   @media (orientation: portrait) {
     body.dotyk { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto; align-items: center; }
@@ -58,6 +58,8 @@
     /* Przelaczniki na srodku gornego brzegu, miedzy pelnym ekranem a pauza. */
     :is(#przycisk-muzyka, #przycisk-crt, #przycisk-immersive) { right: auto; left: calc(50% + (var(--k) - 1) * var(--odstep) - min(13vw, 13vh, 48px) / 2); }
     #przycisk-muzyka { --k: 0; } #przycisk-crt { --k: 1; } #przycisk-immersive { --k: 2; }
+    /* Cofanie stoi nad bomba, pod tym samym kciukiem. */
+    #przyciski #przycisk-wstecz:not(#przycisk-bomba) { position: static; display: block; margin: 0 0 10px auto; }
   }
   @media (orientation: landscape) {
     body.dotyk { grid-template: minmax(0, 1fr) / auto minmax(0, 1fr) auto; align-items: end; }
@@ -66,9 +68,11 @@
     body.dotyk #przyciski { grid-area: 1 / 3; margin: 8px; }
     #przycisk-muzyka { --w: 1; } #przycisk-crt { --w: 2; } #przycisk-immersive { --w: 3; }
     #przyciski button:not(#przycisk-bomba) { --odstep: clamp(43px, 13.6vh, 56px); } /* na niskim ekranie robia miejsce bombie */
+    #przycisk-wstecz { --w: 1; left: calc(10px + env(safe-area-inset-left)); } /* pod dzojstikiem, nad wieza */
     /* Bez krzyzaka i bez biurka plansza dochodzi do lewego brzegu, wiec pelny ekran przechodzi na prawo, na koniec kolumny. */
-    body:not(.z-krzyzakiem):not(.z-monitorem) #przyciski button:not(#przycisk-bomba) { --odstep: clamp(43px, (100vh - min(24vh, 92px) - 90px) / 4, 56px); }
+    body:not(.z-krzyzakiem):not(.z-monitorem) #przyciski button:not(#przycisk-bomba) { --odstep: clamp(42px, (100vh - min(24vh, 92px) - 90px) / 4, 56px); }
     body:not(.z-krzyzakiem):not(.z-monitorem) #przycisk-ekran { --w: 4; left: auto; right: calc(10px + env(safe-area-inset-right)); }
+    body:not(.z-krzyzakiem):not(.z-monitorem) #przycisk-wstecz { --w: 3; left: auto; right: calc(10px + max(42px, min(13vw, 13vh, 48px)) + env(safe-area-inset-right)); }
   }
   /* Monitor i biurko (kod/silnik/stanowisko.js), wlaczane w opcjach. Leza pod gra. */
   #rama { z-index: 0; }
@@ -81,7 +85,8 @@
     inset: calc(var(--piksel) * 8) calc(var(--piksel) * 8) calc(var(--piksel) * 22);
     border: calc(var(--piksel) * 2) solid; border-color: #544a34 #e8dcc0 #e8dcc0 #544a34;
   }
-  .stopa { z-index: -2; }
+  .stopa, .karton { z-index: -2; }
+  .karton { transform-origin: 50% 90%; }
   .biurko {
     z-index: -3; left: -300vw; right: -300vw; height: 200vh;
     background: linear-gradient(#a06a3c calc(var(--piksel) * 2), #5c3a20 0 calc(var(--piksel) * 16), #40260f 0 calc(var(--piksel) * 17), #5c3a20 0);
@@ -93,7 +98,7 @@
   body:not(.dotyk) :is(.desktop, .blat) { display: none !important; }
   @media (orientation: portrait) {
     body.dotyk { background: none; }
-    body.dotyk :is(.wieza, .stopa, .biurko, .szklanka) { display: none !important; }
+    body.dotyk :is(.wieza, .stopa, .biurko, .szklanka, .jajka) { display: none !important; }
   }
   @media (orientation: landscape) {
     body.dotyk :is(.desktop, .blat) { display: none !important; }
@@ -103,8 +108,11 @@
     body.dotyk.z-monitorem #krzyzak { width: min(24vw - env(safe-area-inset-left), 45vh, 190px); }
   }
   /* Schowany interfejs: zostaje bomba i ledwie widoczny dzojstik w rogu, ktory go przywraca. */
-  body.na-biurku :is(#krzyzak, #przyciski button:not(#przycisk-bomba, #przycisk-biurko)) { visibility: hidden; }
-  body.na-biurku #przyciski #przycisk-biurko { border-color: transparent; background: none; opacity: 0.35; }
+  body.na-biurku :is(#krzyzak, #przyciski button:not(#przycisk-bomba, #przycisk-biurko, #przycisk-wstecz)) { visibility: hidden; }
+  body.na-biurku #przyciski :is(#przycisk-biurko, #przycisk-wstecz) { border-color: transparent; background: none; opacity: 0.35; }
+  /* Cofanie jest jasniejsze, gdy jest co cofac, a nacisniety przycisk na chwile swieci pelnym kolorem. */
+  body.na-biurku #przyciski #przycisk-wstecz { opacity: 0.65; }
+  body.na-biurku #przyciski :is(#przycisk-biurko, #przycisk-wstecz):active { opacity: 1; }
   body.na-biurku #przyciski #przycisk-bomba { border-color: transparent; background: none; }
   body.na-biurku #przycisk-bomba[data-stan="celuje"] canvas { filter: drop-shadow(0 0 5px #ffe14d) drop-shadow(0 0 5px #ffe14d); }
 
@@ -146,6 +154,7 @@
   <button id="przycisk-muzyka" aria-label="Muzyka"></button>
   <button id="przycisk-crt" aria-label="Linie starego monitora"></button>
   <button id="przycisk-immersive" aria-label="Biurko z komputerem"></button>
+  <button id="przycisk-wstecz" aria-label="Cofnij ruch"></button>
   <button id="przycisk-bomba" aria-label="Bomba"></button>
 </div>
 <div id="rada" role="img" aria-label="Najlepiej grać w poziomie, prawdopodobnie"></div>
@@ -153,50 +162,52 @@
 <p id="blad" hidden></p>
 
 <script src="dane/plansze.js?v=ed9011e0"></script>
-<script src="kod/zasady/gra.js?v=970391f1"></script>
+<script src="kod/zasady/gra.js?v=216e9f16"></script>
 <script src="kod/zasady/plansze.js?v=e921c6e7"></script>
-<script src="kod/zasady/rozgrywka.js?v=765eb950"></script>
+<script src="kod/zasady/rozgrywka.js?v=da9aabcc"></script>
 <script src="kod/grafika/paleta.js?v=46d0b6eb"></script>
 <script src="kod/grafika/kafle.js?v=076c9e49"></script>
-<script src="kod/grafika/czcionka.js?v=9e626492"></script>
+<script src="kod/grafika/czcionka.js?v=acb153cc"></script>
 <script src="kod/grafika/oryginal.js?v=ae97e9f2"></script>
 <script src="kod/grafika/rok1997.js?v=09c50889"></script>
 <script src="kod/grafika/litery97.js?v=db02bd9e"></script>
+<script src="kod/grafika/pisanki.js?v=77012900"></script>
 <script src="kod/dzwieki/synteza.js?v=d2ab1d94"></script>
 <script src="kod/dzwieki/mechanizmy.js?v=aa40fa0c"></script>
-<script src="kod/dzwieki/nagrania.js?v=6e62ff58"></script>
+<script src="kod/dzwieki/nagrania.js?v=4e2c6869"></script>
 <script src="kod/dzwieki/muzykaPoziomow.js?v=286c2433"></script>
-<script src="kod/silnik/pamiec.js?v=4d63b529"></script>
+<script src="kod/silnik/pamiec.js?v=41357c05"></script>
 <script src="kod/silnik/ekran.js?v=ca1f3f5d"></script>
 <script src="kod/silnik/animacja.js?v=b2452072"></script>
-<script src="kod/silnik/dzwiek.js?v=991318d1"></script>
-<script src="kod/silnik/wygaszacz.js?v=61587b9f"></script>
-<script src="kod/silnik/petla.js?v=b2cdeec2"></script>
-<script src="kod/silnik/dotyk.js?v=22c09bc8"></script>
+<script src="kod/silnik/dzwiek.js?v=1eccf155"></script>
+<script src="kod/silnik/wygaszacz.js?v=1e383e59"></script>
+<script src="kod/silnik/petla.js?v=32dbac8e"></script>
+<script src="kod/silnik/dotyk.js?v=4d5460c1"></script>
 <script src="kod/silnik/impreza.js?v=92ce3a1e"></script>
-<script src="kod/silnik/stanowisko.js?v=f85d1012"></script>
+<script src="kod/silnik/jajka.js?v=0cddfda4"></script>
+<script src="kod/silnik/stanowisko.js?v=7f7776a1"></script>
 <script src="kod/sceny/lista.js?v=f9359440"></script>
 <script src="kod/sceny/film.js?v=04c7aeb7"></script>
 <script src="kod/sceny/ekranStartowy.js?v=7a03b225"></script>
 <script src="kod/sceny/wylaczony.js?v=9c6beda9"></script>
 <script src="kod/sceny/bladKrytyczny.js?v=d6a145c1"></script>
 <script src="kod/sceny/logo.js?v=a60a0ae5"></script>
-<script src="kod/sceny/intro.js?v=3bd400ba"></script>
+<script src="kod/sceny/intro.js?v=a32677bc"></script>
 <script src="kod/sceny/autor.js?v=fd2ed2a1"></script>
 <script src="kod/sceny/tytul.js?v=b8000b55"></script>
 <script src="kod/sceny/menu.js?v=80e298c6"></script>
 <script src="kod/sceny/rekordy.js?v=3b2cf684"></script>
-<script src="kod/sceny/plansza.js?v=0c330937"></script>
+<script src="kod/sceny/plansza.js?v=338ec22b"></script>
 <script src="kod/sceny/plansza97.js?v=df193468"></script>
 <script src="kod/sceny/intro97.js?v=200925f2"></script>
-<script src="kod/sceny/menu97.js?v=8e1d2108"></script>
+<script src="kod/sceny/menu97.js?v=e0cbd3a7"></script>
 <script src="kod/sceny/rekordy97.js?v=0b3db51f"></script>
 <script src="kod/sceny/rozruch97.js?v=d8a7c7a7"></script>
 <script src="kod/sceny/sekrety.js?v=5bf62be9"></script>
-<script src="kod/sceny/pomoc.js?v=c8166026"></script>
-<script src="kod/sceny/kody.js?v=9108ec86"></script>
+<script src="kod/sceny/pomoc.js?v=830d826c"></script>
+<script src="kod/sceny/kody.js?v=896ca3e7"></script>
 <script src="kod/sceny/warsztat.js?v=41e4361c"></script>
 <script src="narzedzia/odswiezanie.js?v=e4707caa"></script>
-<script src="kod/start.js?v=534b49e4"></script>
+<script src="kod/start.js?v=ba6da96d"></script>
 </body>
 </html>
