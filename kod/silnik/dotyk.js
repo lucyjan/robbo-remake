@@ -201,6 +201,14 @@
     if (Robbo.stanowisko.zablokowana()) petla.scena?.klawisz?.('cofnij');
     else nacisnij('cofnij');
   });
+  // Cofanie ruchu, z ikona jak na magnetowidzie. Przytrzymany cofa ruch za ruchem.
+  const wstecz = przycisk('przycisk-wstecz', 'pointerdown', (e) => {
+    wstecz.element.setPointerCapture(e.pointerId);
+    klawiatura.wcisnij('wstecz');
+  });
+  for (const koniec of ['pointerup', 'pointercancel']) wstecz.element.addEventListener(koniec, () => klawiatura.pusc('wstecz'));
+  paski(wstecz.ctx, [2, 8].flatMap((x) => Array.from({ length: 6 }, (_, i) => [x + i, 7 - i, 1, 2 + i * 2])));
+
   const PAUZA = [[4, 3, 3, 10], [9, 3, 3, 10]];
   const IKS = Array.from({ length: 9 }, (_, i) => [[3 + i, 3 + i, 2, 2], [11 - i, 3 + i, 2, 2]]).flat();
   function pokazDrugi(stan) {
@@ -259,6 +267,7 @@
     if (dotyk.naBiurku && !dotyk.moznaNaBiurko) dotyk.biurko(false); // np. telefon sie obrocil
     pokazGlowny(scena.przyciskAkcji || 'ok');
     pokazDrugi(scena.przyciskCofania || 'wroc');
+    wstecz.element.dataset.stan = scena.przyciskWstecz || 'ukryty';
     ustawBombe();
   };
   // Pelny ekran wolno wlaczyc dopiero przy 'click'. iPhone nie pozwala na to stronom, wiec tam przycisku nie ma.

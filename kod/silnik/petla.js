@@ -16,7 +16,7 @@
     ArrowLeft: 'lewo', ArrowRight: 'prawo', ArrowUp: 'gora', ArrowDown: 'dol',
     KeyA: 'lewo', KeyD: 'prawo', KeyW: 'gora', KeyS: 'dol',
     Enter: 'akcja', NumpadEnter: 'akcja', Space: 'akcja', Escape: 'cofnij', KeyP: 'cofnij', KeyM: 'muzyka', KeyF: 'pelny-ekran',
-    KeyC: 'crt', KeyI: 'biurko',
+    KeyC: 'crt', KeyI: 'biurko', Backspace: 'wstecz', KeyZ: 'wstecz',
   };
   const wcisniete = new Map(); // klawisz -> kiedy zostal wcisniety
   let kolejka = []; // szybkie nacisniecia czekaja na koniec biezacego ruchu
@@ -47,7 +47,7 @@
   // Klawiatura zamknieta na kluczyk w komputerze na biurku tylko popiskuje.
   function zamknieta(cicho = false) {
     const tak = Robbo.stanowisko.zablokowana();
-    if (tak && !cicho) dzwiek.graj('blokada');
+    if (tak && !cicho) { dzwiek.graj('blokada'); Robbo.jajka.znajdz('zamek'); }
     return tak;
   }
 
@@ -127,6 +127,8 @@
       return { k: trzymany[0], nowy: false };
     },
     czeka: () => kolejka.length > 0,
+    // Ile ms klawisz jest juz trzymany, 0 gdy nie jest.
+    trzymany: (k) => (wcisniete.has(k) ? performance.now() - wcisniete.get(k) : 0),
     czysc() { kolejka = []; },
     zwolnij() { wcisniete.clear(); kolejka = []; },
   };

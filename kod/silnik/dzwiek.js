@@ -98,6 +98,7 @@
       g.setValueAtTime(glosMuzyki() * 0.2, t);
       g.linearRampToValueAtTime(glosMuzyki(), t + 1.2);
     },
+    slychacMuzyke: () => Boolean(grany && ustawienia.muzyka && kontekst.state === 'running'),
     stan: () => ({ kontekst: kontekst?.state ?? 'brak', gra: grany?.nazwa ?? null, bufory: [...bufory.keys()] }),
   };
 })();

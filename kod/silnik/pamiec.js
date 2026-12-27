@@ -3,6 +3,7 @@
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
   const PREFIKS = 'robbo-remake.';
+  const LOGO_RAZY = 3;
 
   // Przegladarka moze blokowac pamiec (np. tryb prywatny), a gra ma wtedy dalej dzialac.
   function czytaj(klucz, domyslnie) {
@@ -29,13 +30,20 @@
 
   Robbo.pamiec = {
     zapiszUstawienia() { zapisz('ustawienia-2', Robbo.ustawienia); },
-    // Kolejne logo z listy, inne niz poprzednio. Pierwsze jest losowe.
+    // Logo z listy na te czolowke. To samo pokazuje sie, az ktos obejrzy je kilka razy, a potem nastepne. Pierwsze jest losowe.
     nastepneLogo(lista) {
-      const i = lista.indexOf(czytaj('logo', null));
-      const logo = i < 0 ? lista[Math.floor(Math.random() * lista.length)] : lista[(i + 1) % lista.length];
-      zapisz('logo', logo);
-      return logo;
+      const { logo, ile = 0 } = czytaj('logo-2', {}), i = lista.indexOf(logo);
+      if (i >= 0 && ile < LOGO_RAZY) return logo;
+      const nowe = i < 0 ? lista[Math.floor(Math.random() * lista.length)] : lista[(i + 1) % lista.length];
+      zapisz('logo-2', { logo: nowe, ile: 0 });
+      return nowe;
     },
+    obejrzanoLogo() { // pominieta czolowka sie nie liczy
+      const { logo, ile = 0 } = czytaj('logo-2', {});
+      zapisz('logo-2', { logo, ile: ile + 1 });
+    },
+    jajka: () => czytaj('jajka', {}), // ostatni sekret, zob. jajka.js
+    zapiszJajka(stan) { zapisz('jajka', stan); },
     // wersja: '97' to osobny zapis i osobne rekordy gry z dyskietki
     gra: (wersja = '') => czytaj('gra' + wersja, null),
     zapiszGre(stan, wersja = '') { zapisz('gra' + wersja, stan); },

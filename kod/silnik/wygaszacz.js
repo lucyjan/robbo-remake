@@ -39,6 +39,7 @@
         x = Math.random() * (ekran.W - W);
         y = Math.random() * (ekran.H - H);
         wygaszacz.aktywny = true;
+        Robbo.jajka.znajdz('wygaszacz');
       }
       x += (vx * PREDKOSC * dt) / 1000;
       y += (vy * PREDKOSC * dt) / 1000;

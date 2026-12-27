@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
-  const { ekran, dzwiek, impreza, petla, wygaszacz, klawiatura, plotno, napis, ustawienia, PALETA } = Robbo;
+  const { ekran, dzwiek, impreza, jajka, petla, wygaszacz, klawiatura, plotno, napis, ustawienia, PALETA } = Robbo;
   const [JASNY, BEZ, CIEMNY, CIEN] = ['#e8dcc0', '#c4b592', '#8a7c5c', '#544a34'];
   const ZIELONY = PALETA.e, ZOLTY = PALETA.y;
   const rama = document.getElementById('rama');
@@ -278,6 +278,10 @@
     odPoczatku();
     dzwiek.graj('rozruch');
   }
+  function wlaczPonownie() { // przez gracza, a nie samo po schowaniu biurka
+    wlacz();
+    jajka.znajdz('zasilanie');
+  }
   // Klikniecie pustej szklanki nalewa nowa kawe. Jej poziom podnosi sie stopniowo.
   function nalej() {
     pc.nalewa = true;
@@ -322,6 +326,7 @@
       if (pc.resety.length < 3) { dzwiek.graj('bip'); odPoczatku(); return; }
       pc.resety = [];
       petla.natychmiast(() => new Robbo.BladKrytyczny(odPoczatku));
+      jajka.znajdz('reset');
       dzwiek.graj('blad');
     },
     ekran() { // gasnie tylko obraz, a gra toczy sie dalej
@@ -350,13 +355,15 @@
     szklanka() {
       if (pc.nalewa) return;
       if (!pc.kawa) { nalej(); return; }
+      if (pc.kawa === 1 && !petla.scena?.robotWGrze) { dzwiek.graj('stuk'); return; } // ostatni lyk czeka na robota
       pc.kawa--;
       odrysuj();
       dzwiek.graj('lyk');
       if (!pc.kawa) pc.kofeina = KOFEINA_MS;
     },
+    wytlaczanka() { jajka.otworz(); },
     zasilanie() {
-      if (!pc.wlaczony) { wlacz(); return; }
+      if (!pc.wlaczony) { wlaczPonownie(); return; }
       pc.wlaczony = false;
       przerwijImpreze();
       odrysuj();
@@ -497,12 +504,13 @@
 
   let gotowe = false;
   Robbo.stanowisko = {
-    wlacz, wersja1997,
+    wlacz: wlaczPonownie, wersja1997,
     wlozDyskietke() { stanStacji('pelna'); }, // od razu, bez animacji
     tempoZegara: tempo,
     stuknij,
     zablokowana: () => ustawienia.monitor && pc.zablokowany, // klawiatura zamknieta na kluczyk
     urodziny: () => ustawienia.monitor && pc.cd,
+    ciemno: () => ustawienia.monitor && !pc.ekran, // wylaczony monitor
     poKawie: () => ustawienia.monitor && pc.kofeina > 0,
     uplyw(dt) { pc.kofeina = Math.max(0, pc.kofeina - dt); }, // kofeina dziala tylko w czasie gry
     odswiez() {
@@ -515,6 +523,7 @@
       }
       if (ustawienia.monitor && !gotowe) {
         monitor(); wieza(); szklanka(); komputerPodMonitorem();
+        jajka.zbuduj({ rysunek, klikalny, u });
         setInterval(animuj, 160);
         gotowe = true;
       }
