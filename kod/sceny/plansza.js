@@ -7,7 +7,8 @@
   const Robbo = (window.Robbo = window.Robbo || {});
   const { ekran, efekty, dzwiek, petla, klawiatura, Lista, PALETA, KIERUNKI, TELEPORTY, PRZEJSCIA, zakres, krzywe, miedzy } = Robbo;
   const K = 16, HUD_Y = 208;
-  const RUCH_MS = 110, TELEPORT_MS = 320;
+  const RUCH_MS = 110, TELEPORT_MS = 320, RUCH_PO_KAWIE_MS = 70;
+  const NUDA_MS = 7000, ROZGLADA_SIE_MS = 12000, ZASYPIA_MS = 17000; // bez ruchu: tupie, rozglada sie, spi
   const KAFEL_ROSNIE_MS = 160, KAFEL_CO_MS = 4, KAFEL_CO_MS_POKOJ = 1.5;
   const ODLOT_MS = 2900, START_MS = 500, WZNOSZENIE_MS = 500; // drzenie, wznoszenie nad bloki, przelot
   const SPIRALA = Robbo.spirala();
@@ -37,6 +38,7 @@
       this.wybuchy = [];
       this.punktyLecace = [];
       this.celuje = false;
+      this.nuda = 0;             // jak dlugo nikt nie rusza robota
       this.pauza = null;
       this.pomoc = null;         // strona HELP otwarta z pauzy
       this.tempoBudowy = KAFEL_CO_MS;
@@ -66,8 +68,12 @@
       if (this.wFazie > SPIRALA.length * this.tempoBudowy + KAFEL_ROSNIE_MS) this.faza('gra');
     }
 
+    get spoczynek() { return Boolean(this.pauza); }
+
     krok_gra(dt) {
       const { gra } = this;
+      this.nuda += dt;
+      Robbo.stanowisko.uplyw(dt);
       if (this.ruch?.trwa > RUCH_MS && this.ruch.typ === 'idzie' && klawiatura.czeka()) { // szybkie stukanie skraca rozped
         this.ruch.ms *= RUCH_MS / this.ruch.trwa;
         this.ruch.trwa = RUCH_MS;
@@ -86,13 +92,14 @@
         this.faza('odlot');
         return;
       }
-      this.odtworz(gra.uplyw(dt));
+      this.odtworz(gra.uplyw(dt, dt * Robbo.stanowisko.tempoZegara()));
       if (gra.stan === 'smierc') { this.ruch = null; this.faza('smierc'); return; }
       if (gra.stan !== 'gra' || this.ruch) return;
 
       const nastepny = klawiatura.nastepny();
       if (!nastepny) return;
       const { k, nowy } = nastepny;
+      this.nuda = 0;
       if (k === 'akcja') {
         if (gra.bomby > 0 && !gra.bomba) this.celuje = !this.celuje;
       } else if (this.celuje) {
@@ -100,7 +107,7 @@
         this.odtworz(gra.podlozBombe(k));
       } else {
         // Rozped: pierwszy krok jest wolniejszy, wiec stukniecie w klawisz to dokladnie jedno pole.
-        this.krokMs = nowy && !klawiatura.czeka() ? Math.max(RUCH_MS, klawiatura.rozpedMs) : RUCH_MS;
+        this.krokMs = nowy && !klawiatura.czeka() ? Math.max(RUCH_MS, klawiatura.rozpedMs) : Robbo.stanowisko.poKawie() ? RUCH_PO_KAWIE_MS : RUCH_MS;
         this.odtworz(gra.ruch(k));
       }
     }
@@ -369,22 +376,48 @@
       ekran.kafel('statek' + (Math.floor(this.t / 80) % 3), x - 8, y - 8 - wysokosc, skala);
     }
 
+    // Co robi robot, gdy dlugo nikt go nie rusza. Zwraca {kafel, dy, spi} albo null.
+    znudzony() {
+      const n = this.nuda || 0;
+      if (n < NUDA_MS || this.celuje || this.gra.bomba) return null;
+      if (n < ROZGLADA_SIE_MS) { // trzy tupniecia i przerwa
+        const takt = Math.floor((n - NUDA_MS) / 160) % 9, tup = takt < 6 && takt % 2;
+        return { kafel: 'robot-dol' + (tup ? 1 : 0), dy: tup ? -1 : 0 };
+      }
+      if (n < ZASYPIA_MS) return { kafel: `robot-${['lewo', 'prawo', 'dol'][Math.floor((n - ROZGLADA_SIE_MS) / 800) % 3]}0`, dy: 0 };
+      return { kafel: 'robot-spi', dy: 0, spi: true };
+    }
+
     rysujRobota() {
-      const { robot, stan } = this.gra, { ruch } = this;
+      const { robot, stan } = this.gra, { ruch } = this, { stanowisko } = Robbo;
       if (stan === 'smierc' || (stan === 'koniec' && !ruch)) return;
+      const drzy = stanowisko.poKawie() ? Math.floor(this.t / 45) % 2 : 0;
+      const rysuj = (kafel, x, y, skala = 1) => {
+        ekran.kafel(kafel, x + drzy, y, skala);
+        if (skala === 1 && stanowisko.urodziny()) ekran.kafel('czapka', x + drzy, y - 13);
+      };
       const klatka = ruch || this.t - this.ostatniRuch < RUCH_MS + 40 ? Math.floor(this.t / 55) % 2 : 0;
       const kafel = `robot-${robot.kierunek}${klatka}`;
-      if (!ruch) { ekran.kafel(kafel, robot.x * K, robot.y * K); return; }
+      if (!ruch) {
+        const nuda = this.znudzony(), x = robot.x * K, y = robot.y * K;
+        rysuj(nuda ? nuda.kafel : kafel, x, y + (nuda ? nuda.dy : 0));
+        if (nuda?.spi) {
+          for (let i = 0; i < 3; i++) {
+            const w = (this.t / 2400 + i / 3) % 1; // litery Z ulatuja w gore
+            ekran.tekst('Z', x + 11 + w * 9 + Math.sin(w * 6) * 2, y - 2 - w * 16, w < 0.75 ? PALETA.c : PALETA.C);
+          }
+        }
+        return;
+      }
       const p = zakres(ruch.ms / ruch.trwa);
       if (ruch.typ === 'teleport') { // wchodzi i maleje, potem wychodzi drugim teleportem i rosnie
         const [a, b, q] = p < 0.5 ? [{ x: ruch.x0, y: ruch.y0 }, ruch.wejscie, p * 2] : [ruch.wyjscie, ruch, p * 2 - 1];
-        ekran.kafel(kafel, miedzy(a.x, b.x, q) * K, miedzy(a.y, b.y, q) * K, p < 0.5 ? 1 - q : q);
+        rysuj(kafel, miedzy(a.x, b.x, q) * K, miedzy(a.y, b.y, q) * K, p < 0.5 ? 1 - q : q);
         return;
       }
       const skala = stan === 'koniec' ? 1 - p * 0.7 : 1; // wsiada do statku
-      ekran.kafel(kafel, miedzy(ruch.x0, ruch.x, p) * K, miedzy(ruch.y0, ruch.y, p) * K, skala);
+      rysuj(kafel, miedzy(ruch.x0, ruch.x, p) * K, miedzy(ruch.y0, ruch.y, p) * K, skala);
     }
-
     rysujHud() {
       const { gra, rozgrywka } = this, y = HUD_Y;
       ekran.prostokat(-8, y, ekran.W + 16, 40, '#10142a');

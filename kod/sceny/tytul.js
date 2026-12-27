@@ -22,7 +22,9 @@
     if (w < 0) return;
     const droga = ekran.W + 32;
     if (w < SPACER.robot) {
-      ekran.kafel('robot-prawo' + (Math.floor(t / 110) % 2), (w / SPACER.robot) * droga - 16, ekran.H - 17);
+      const x = (w / SPACER.robot) * droga - 16;
+      ekran.kafel('robot-prawo' + (Math.floor(t / 110) % 2), x, ekran.H - 17);
+      if (Robbo.stanowisko.urodziny()) ekran.kafel('czapka', x, ekran.H - 30);
       return;
     }
     const p = (w - SPACER.robot - SPACER.przerwa) / SPACER.statek;

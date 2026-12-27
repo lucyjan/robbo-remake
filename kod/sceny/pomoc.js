@@ -5,28 +5,30 @@
   const Robbo = (window.Robbo = window.Robbo || {});
   const { ekran, dzwiek, Gwiazdy, PALETA, zakres, miedzy } = Robbo;
   const K = 16, RUCHY = { l: 'lewo', p: 'prawo', g: 'gora', d: 'dol' };
-  const KROK_MS = 190, TELEPORT_MS = 420, POCZATEK_MS = 700, KONIEC_MS = 1300, CHWILA_MS = 550;
+  const KROK_MS = 190, TELEPORT_MS = 420, POCZATEK_MS = 700, KONIEC_MS = 1300, CHWILA_MS = 550, ODMOWA_MS = 450;
 
   // Maly pokaz w petli. pokoje: lista pomieszczen, kazde to lista wierszy.
   // Trasa: l p g d = ruchy, B + kierunek = bomba, W = czekanie na wybuch, kropka = chwila przerwy.
   // kroki: [[od ktorego znaku trasy, podpis]], podpis biezacego kroku jest podswietlony.
+  // blokada: [x, y] pola, na ktorym miga krzyzyk, gdy robot nie moze zrobic ruchu.
   // Rysowanie pol i robota bierze z Planszy, ale bez dzwiekow i sterowania.
   class Pokaz extends Robbo.Plansza {
-    constructor(pokoje, trasa, { bomby = 0, kroki = [] } = {}) {
+    constructor(pokoje, trasa, { bomby = 0, kroki = [], blokada = null } = {}) {
       super(null);
       const poziom = { pomieszczenia: pokoje, bomby, premia: 0 };
-      Object.assign(this, { trasa, kroki, motyw: 0, nazwaFazy: 'gra', nowaGra: () => new Robbo.Gra(poziom, { zCzasem: false }) });
+      Object.assign(this, { trasa, kroki, blokada, motyw: 0, nazwaFazy: 'gra', nowaGra: () => new Robbo.Gra(poziom, { zCzasem: false }) });
       this.odNowa();
     }
 
     odNowa() {
       this.gra = this.nowaGra();
       this.pola = this.gra.pola;
-      Object.assign(this, { t: 0, nr: 0, czekaj: POCZATEK_MS, ruch: null, ostatniRuch: -1000, wybuchy: [] });
+      Object.assign(this, { t: 0, nr: 0, czekaj: POCZATEK_MS, ruch: null, ostatniRuch: -1000, wybuchy: [], odmowa: 0 });
     }
 
     krok(dt) {
       this.t += dt;
+      this.odmowa -= dt;
       this.wybuchy = this.wybuchy.filter((w) => (w.ms += dt) < 480);
       this.odtworz(this.gra.uplyw(dt));
       if (this.ruch) {
@@ -52,7 +54,8 @@
         if (z.typ === 'idzie' || z.typ === 'teleport') {
           this.ruch = { ...z, ms: 0, trwa: z.typ === 'idzie' ? KROK_MS : TELEPORT_MS };
           this.ostatniRuch = this.t;
-        } else if (z.typ === 'pchniecie') this.ruch.blok = z;
+        } else if (z.typ === 'stoi') this.odmowa = ODMOWA_MS;
+        else if (z.typ === 'pchniecie') this.ruch.blok = z;
         else if (z.typ === 'wybuch') this.wybuchy = z.obszar.map((o) => ({ ...o, ms: 0 }));
       }
     }
@@ -75,7 +78,8 @@
     rysujRuchome() {
       const { bomba } = this.gra;
       if (this.ruch?.blok) {
-        const b = this.ruch.blok, p = zakres(this.ruch.ms / KROK_MS);
+        // Za teleportem blok rusza dopiero wtedy, gdy robot z niego wychodzi.
+        const { blok: b, ms, trwa, typ } = this.ruch, p = typ === 'teleport' ? zakres(ms / trwa * 2 - 1) : zakres(ms / trwa);
         ekran.kafel('blok', miedzy(b.x0, b.x, p) * K, miedzy(b.y0, b.y, p) * K);
       }
       if (bomba) {
@@ -85,11 +89,22 @@
       }
       this.rysujRobota();
       for (const w of this.wybuchy) ekran.kafel('wybuch' + Math.floor(w.ms / 60), w.x * K, w.y * K, 1.4);
+      if (this.blokada && this.odmowa > 0) krzyzyk(this.blokada[0] * K, this.blokada[1] * K);
     }
 
     rysujKroki(x, y) {
       const biezacy = this.kroki.filter(([od]) => this.nr > od).length || 1;
       this.kroki.forEach(([, podpis], i) => ekran.tekst(`${i + 1}. ${podpis}`, x, y + i * 13, i + 1 === biezacy ? PALETA.y : PALETA.G));
+    }
+  }
+
+  // Czerwony krzyzyk na polu, ktore nie przepuszcza robota.
+  function krzyzyk(x, y) {
+    for (const [o, w, kolor] of [[1, 4, PALETA.k], [2, 2, PALETA.r]]) {
+      for (let i = 0; i <= 10; i++) {
+        ekran.prostokat(x + o + i, y + o + i, w, w, kolor);
+        ekran.prostokat(x + 16 - o - w - i, y + o + i, w, w, kolor);
+      }
     }
   }
 
@@ -115,6 +130,8 @@
     [['ESC', 'P'], 'PAUSE'],
     [['M'], 'MUSIC ON / OFF'],
     [['F'], 'FULL SCREEN'],
+    [['C'], 'CRT SCREEN ON / OFF'],
+    [['I'], 'IMMERSIVE MODE ON / OFF'],
   ];
 
   const STEROWANIE_DOTYKIEM = [
@@ -138,6 +155,8 @@
     [[['r b    ']], 'pppp', 'PUSH BLOCKS ONTO FREE SPACE.', 'YOU CAN NOT PULL THEM.'],
     [[['r6 2 2 ']], 'pppppp', 'ONE KEY OPENS ALL DOORS', 'OF THE SAME COLOR.'],
     [[['r A1B  ']], 'pppp', 'YOU COME OUT BEHIND', 'THE OTHER TELEPORT.'],
+    [[['r A1Bb ']], 'p.p', 'A BLOCK BEHIND THE EXIT?', 'YOU PUSH IT IF THERE IS ROOM.'],
+    [[['r A1Bz ']], 'p.p.p.p', 'A GRID BEHIND THE EXIT?', 'BLOCKED UNTIL YOU BLOW IT UP.', { blokada: [5, 0] }],
   ];
 
   const pokazBomby = () => new Pokaz([['1  b1111', 'r   z  t', '1  b1111']], 'pp.BpllW.ppppppp', {
@@ -153,7 +172,7 @@
     constructor(wroc) {
       Object.assign(this, { wroc, t: 0, strona: 0, gwiazdy: new Gwiazdy() });
       this.cel = new Pokaz([['r t  t t  k']], 'pppppppppp');
-      this.sztuczki = SZTUCZKI.map(([pokoje, trasa]) => new Pokaz(pokoje, trasa));
+      this.sztuczki = SZTUCZKI.map(([pokoje, trasa, , , opcje]) => new Pokaz(pokoje, trasa, opcje));
       this.bomba = pokazBomby();
       this.przejscie = pokazPrzejscia();
       this.strony = [ // [tytul, rysowanie, pokazy na tej stronie]
@@ -202,8 +221,10 @@
       ekran.tekstSrodek('COLLECT ALL THE SCREWS, THEN BOARD THE SHIP', 36, PALETA.w);
       ekran.tekstSrodek('BEFORE YOU RUN OUT OF TIME.', 48, PALETA.w);
       this.cel.rysujW(80, 68);
-      (Robbo.dotyk.jest ? STEROWANIE_DOTYKIEM : STEROWANIE).forEach(([klawisze, opis], i) => {
-        const y = 104 + i * 21;
+      const lista = Robbo.dotyk.jest ? STEROWANIE_DOTYKIEM : STEROWANIE;
+      const [gora, odstep] = lista.length > 5 ? [95, 18] : [104, 21];
+      lista.forEach(([klawisze, opis], i) => {
+        const y = gora + i * odstep;
         klawisze.reduce((x, k) => klawisz(k, x, y), 46);
         ekran.tekst(opis, 132, y + 3, PALETA.g);
       });
@@ -221,12 +242,12 @@
 
     rysujSztuczki() {
       SZTUCZKI.forEach(([, , opis1, opis2], i) => {
-        const y = 52 + i * 44;
+        const y = 42 + i * 32;
         this.sztuczki[i].rysujW(14, y);
         ekran.tekst(opis1, 142, y - 1, PALETA.g);
         ekran.tekst(opis2, 142, y + 10, PALETA.g);
       });
-      ekran.tekstSrodek('IF YOU DIE, THE LEVEL STARTS OVER.', 192, PALETA.m);
+      ekran.tekstSrodek('IF YOU DIE, THE LEVEL STARTS OVER.', 204, PALETA.m);
     }
 
     rysujBombeIPrzejscie() {

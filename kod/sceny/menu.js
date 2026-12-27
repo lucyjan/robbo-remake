@@ -78,7 +78,7 @@
         { nazwa: 'MUSIC', ...suwak('muzyka') },
         { nazwa: 'SOUND', ...suwak('efekty') },
         { nazwa: 'CRT SCREEN', wartosc: () => (u.crt ? 'ON' : 'OFF'), zmien: () => { u.crt = !u.crt; ekran.crt(u.crt); } },
-        { nazwa: 'MONITOR', wartosc: () => (u.monitor ? 'ON' : 'OFF'), zmien: () => { u.monitor = !u.monitor; Robbo.stanowisko.odswiez(); } },
+        { nazwa: 'IMMERSIVE', wartosc: () => (u.monitor ? 'ON' : 'OFF'), zmien: () => { u.monitor = !u.monitor; Robbo.stanowisko.odswiez(); } },
         ...naDotyk,
         { nazwa: 'BACK', wybierz: () => this.wroc() },
       ], naDotyk.length ? { y: 98, odstep: 15 } : { y: 104, odstep: 17 });

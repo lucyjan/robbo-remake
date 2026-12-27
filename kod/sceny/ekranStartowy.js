@@ -24,6 +24,7 @@
     }
 
     klik() { this.klawisz(); }
+    get spoczynek() { return true; }
 
     obraz(ctx, t) {
       WIERSZE.forEach(({ zacheta, polecenie, start }, i) => {
