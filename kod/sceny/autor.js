@@ -6,7 +6,7 @@
   const { W, H } = ekran;
   const SZ = Robbo.oryginal.szyld(), PX = Math.round((W - SZ.w) / 2);
   const Y_START = 82, Y_GORA = 20;
-  const plynnie = (p) => p * p * (3 - 2 * p);
+  const { plynnie } = Robbo.krzywe;
 
   const JASNE = { 1: '#3c5cf0', 2: '#2fae4a', 3: '#23a7d8', 4: '#d02c38', 5: '#b03ac0', 6: '#c87830', 7: '#c9cddc', 8: '#6c7694', 9: '#7488ff', 10: '#8cf26a', 11: '#7ff4ff', 12: '#ff6a55', 13: '#ff9cf4', 14: '#ffe14d' };
   const TECZA = ['#ff6a55', '#f0a020', '#ffe14d', '#8cf26a', '#23a7d8', '#5c80e0', '#c53ac0', '#ff9cf4'];

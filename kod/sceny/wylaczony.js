@@ -10,7 +10,8 @@
     constructor() {
       this.t = 0;
       this.ostatni = plotno(ekran.W, ekran.H);
-      this.ostatni.getContext('2d').drawImage(ekran.ctx.canvas, 0, 0);
+      const { canvas } = ekran.warstwa97.ctx; // obraz wersji z 1997 roku lezy na osobnym plotnie
+      this.ostatni.getContext('2d').drawImage(canvas.hidden ? ekran.ctx.canvas : canvas, 0, 0, ekran.W, ekran.H);
     }
 
     get wylaczony() { return true; }

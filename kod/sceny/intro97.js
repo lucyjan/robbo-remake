@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
-  const { ekran, dzwiek, petla, plotno, rok1997, litery97, oryginal, zakres } = Robbo;
+  const { ekran, dzwiek, petla, plotno, rok1997, litery97, oryginal } = Robbo;
   const { ctx } = ekran.warstwa97;
   const { EGA } = oryginal;
   const [BLEKIT, NIEBIESKI, CZERWONY, ROZ, ZOLTY] = [11, 9, 12, 13, 14];

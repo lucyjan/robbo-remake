@@ -7,7 +7,7 @@
   const { LOGO, studio, kreska, EGA } = Robbo.oryginal;
   const { W, H } = Robbo.ekran;
   const S = 0.5, DX = 8; // ekran 640x480 zmniejszony o polowe i wysrodkowany w 336
-  const plynnie = (p) => p * p * (3 - 2 * p);
+  const { plynnie } = Robbo.krzywe;
 
   // --- Model: [x, y z oryginalu, u, v, w]. u, v: miejsce na scianie z literami (v: 0 gora, 1 dol), w: 1 = tylna krawedz ---
   const kropka = (g, p, b) => ({ gora: g, przod: p, bok: b });
