@@ -18,6 +18,12 @@
     wybuch: () => new Robbo.Wybuch(),
     odlot: () => new Robbo.Odlot(),
     galeria: () => new Robbo.Galeria(),
+    intro97: () => new Robbo.Intro97(),
+    tytul97: () => new Robbo.Tytul97(),
+    menu97: () => new Robbo.Menu97(),
+    opcje97: () => new Robbo.Opcje97(),
+    rekordy97: () => new Robbo.Rekordy97(),
+    wpis97: () => new Robbo.Wpis97(4, { punkty: 6500, poziom: 5 }),
   };
 
   try {
