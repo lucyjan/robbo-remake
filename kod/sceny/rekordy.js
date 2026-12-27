@@ -7,7 +7,7 @@
   const NAJDLUZSZE = 18;
 
   // Zostawia tylko znaki, ktore sa w czcionce. Polskie litery zamienia na zwykle.
-  const doCzcionki = (t) => [...t.toUpperCase().replace(/Ł/g, 'L').normalize('NFD')].filter((z) => DOZWOLONE.includes(z)).join('');
+  const doCzcionki = (t) => [...t.replace(/Ł/g, 'L').replace(/ł/g, 'l').normalize('NFD')].filter((z) => DOZWOLONE.includes(z)).join('');
 
   class Rekordy {
     // wynik: {punkty, poziom} po skonczonej grze. Bez niego to zwykly podglad listy.
@@ -40,14 +40,14 @@
         this.znak = null;
         dzwiek.graj('koniec');
         return;
-      } else nowy.imie = (nowy.imie + doCzcionki(z)).slice(0, NAJDLUZSZE);
+      } else nowy.imie = (nowy.imie + doCzcionki(z.toUpperCase())).slice(0, NAJDLUZSZE);
       dzwiek.graj('litera');
     }
 
     // Caly tekst naraz, z klawiatury telefonu.
     tekst(t) {
       if (!this.znak) return;
-      this.nowy.imie = doCzcionki(t).slice(0, NAJDLUZSZE);
+      this.nowy.imie = doCzcionki(t.toUpperCase()).slice(0, NAJDLUZSZE);
       dzwiek.graj('litera');
     }
 
@@ -61,7 +61,7 @@
     klawisz(k) {
       if (k === 'akcja' || k === 'cofnij') {
         dzwiek.graj('zatwierdz');
-        petla.idz(() => new Robbo.Menu());
+        petla.idz(() => Robbo.menuGlowne());
       }
     }
 
@@ -126,5 +126,5 @@
     }
   }
 
-  Object.assign(Robbo, { Rekordy, Zwyciestwo });
+  Object.assign(Robbo, { Rekordy, Zwyciestwo, doCzcionki });
 })();

@@ -85,7 +85,7 @@
     }
     wroc() {
       pamiec.zapiszUstawienia();
-      petla.idz(() => new Menu());
+      petla.idz(() => Robbo.menuGlowne());
     }
     klawisz(k) {
       if (k === 'cofnij') this.wroc();

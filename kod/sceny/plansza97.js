@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
-  const { ekran, dzwiek, rok1997 } = Robbo;
+  const { ekran, dzwiek, petla, pamiec, rok1997, litery97 } = Robbo;
   const { ctx } = ekran.warstwa97;
   const [BLEKIT, ZOLTY, BIALY] = [11, 14, 15]; // numery kolorow EGA
   const dwie = (n) => String(n).padStart(2, '0');
@@ -16,6 +16,14 @@
 
     krok_odlot() { this.faza('premia'); } // statek w 1997 roku nie odlatywal
 
+    // Po ostatnim poziomie i po GAME OVER od razu wpisuje sie imie, a za slaby wynik wraca do menu.
+    wygrana() { this.doListy(this.rozgrywka.wynik(this.rozgrywka.nr)); }
+    doRekordow() { this.doListy(this.rozgrywka.wynik(this.rozgrywka.nr + 1)); }
+    doListy(wynik) {
+      const miejsce = wynik ? pamiec.miejsce(wynik.punkty, '97') : -1;
+      petla.natychmiast(() => (miejsce < 0 ? Robbo.menuGlowne() : new Robbo.Wpis97(miejsce, wynik)));
+    }
+
     // Blyskaly po kolei tylko te pola, na ktorych cos zniknelo.
     na_wybuch({ x, y, obszar }) {
       this.graj('wybuch');
@@ -27,8 +35,8 @@
       ekran.prostokat(0, 0, ekran.W, ekran.H, '#000000');
       rok1997.czysc(ctx);
       if (this.nazwaFazy === 'zapowiedz') {
-        rok1997.tekstSrodek(ctx, `LEVEL ${dwie(this.rozgrywka.nr + 1)}`, 140, BLEKIT, 3);
-        if (this.wFazie > 500) rok1997.tekstSrodek(ctx, 'GET READY !', 190, BLEKIT, 3);
+        litery97.srodek(ctx, `LEVEL ${dwie(this.rozgrywka.nr + 1)}`, 140, BLEKIT);
+        if (this.wFazie > 500) litery97.srodek(ctx, 'GET READY !', 190, BLEKIT);
       } else this.rysujPlansze();
       this.rysujPanel();
       if (this.nazwaFazy === 'gotowe') this.napis('LEVEL COMPLETE');
@@ -61,7 +69,7 @@
 
     napis(tresc) {
       rok1997.czysc(ctx, 185, 150, 271, 45);
-      rok1997.tekstSrodek(ctx, tresc, 162, BLEKIT, 3);
+      litery97.srodek(ctx, tresc, 158, BLEKIT);
     }
 
     // W oryginale nie bylo pauzy. Pozycje leza tam, gdzie w nowej wersji, bo wspolna jest obsluga dotyku.

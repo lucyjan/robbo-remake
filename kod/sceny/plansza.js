@@ -160,7 +160,12 @@
       this.wychodzi = true;
       const { rozgrywka } = this;
       if (rozgrywka.ukonczony(this.gra)) petla.idz(() => new this.constructor(rozgrywka));
-      else petla.idz(() => new Robbo.Zwyciestwo(rozgrywka.punkty, rozgrywka.wynik(rozgrywka.nr)));
+      else this.wygrana();
+    }
+
+    wygrana() {
+      const { rozgrywka } = this;
+      petla.idz(() => new Robbo.Zwyciestwo(rozgrywka.punkty, rozgrywka.wynik(rozgrywka.nr)));
     }
 
     doRekordow() {
@@ -218,7 +223,7 @@
         });
       }
       pozycje.push({ nazwa: 'HELP', wybierz: () => { this.pomoc = new Robbo.Pomoc(() => { this.pomoc = null; }); } });
-      pozycje.push({ nazwa: 'MAIN MENU', wybierz: () => petla.idz(() => new Robbo.Menu()) });
+      pozycje.push({ nazwa: 'MAIN MENU', wybierz: () => petla.idz(() => Robbo.menuGlowne()) });
       this.pauza = new Lista(pozycje, { y: 96, odstep: 20 });
     }
 

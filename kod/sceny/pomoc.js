@@ -1,4 +1,6 @@
 // Pomoc: cztery strony, ze sztuczkami pokazywanymi przez robota na prawdziwych zasadach gry.
+// Za czwarta sa jeszcze dwie, do ktorych pomoc sie nie przyznaje (sekrety.js): 5/4 i 6/4.
+// Prowadzi do nich tylko strzalka w prawo albo przesuniecie palcem, bo czwarta udaje ostatnia.
 // Otwierana z menu jako scena, a z pauzy jako nakladka na plansze.
 (function () {
   'use strict';
@@ -159,6 +161,8 @@
     [[['r A1Bz ']], 'p.p.p.p', 'A GRID BEHIND THE EXIT?', 'BLOCKED UNTIL YOU BLOW IT UP.', { blokada: [5, 0] }],
   ];
 
+  const OFICJALNE = 4; // tyle stron podaje licznik
+
   const pokazBomby = () => new Pokaz([['1  b1111', 'r   z  t', '1  b1111']], 'pp.BpllW.ppppppp', {
     bomby: 1,
     kroki: [[0, 'STAND BY AN OBSTACLE'], [2, Robbo.dotyk.jest ? 'PRESS BOMB, THEN SWIPE' : 'PRESS ENTER, THEN ARROW'], [5, 'RUN! YOU HAVE 2 SECONDS'], [8, 'THE WAY IS OPEN']],
@@ -180,6 +184,7 @@
         ['THINGS YOU MEET', () => this.rysujRzeczy(), []],
         ['USEFUL TRICKS', () => this.rysujSztuczki(), this.sztuczki],
         ['BOMBS AND ROOMS', () => this.rysujBombeIPrzejscie(), [this.bomba, this.przejscie]],
+        ...Robbo.sekrety.map(([tytul, rysuj]) => [tytul, () => rysuj(this.t, klawisz), []]),
       ];
     }
 
@@ -191,7 +196,7 @@
 
     klawisz(k) {
       const ostatnia = this.strony.length - 1;
-      if (k === 'cofnij' || (k === 'akcja' && this.strona === ostatnia)) {
+      if (k === 'cofnij' || (k === 'akcja' && this.udajeOstatnia)) {
         dzwiek.graj('zatwierdz');
         this.wroc();
       } else if (k === 'akcja' || k === 'prawo' || k === 'lewo') {
@@ -203,6 +208,8 @@
       }
     }
 
+    get udajeOstatnia() { return this.strona === OFICJALNE - 1 || this.strona === this.strony.length - 1; }
+
     // Lewa trzecia czesc ekranu cofa strone, reszta idzie dalej, a z ostatniej strony wychodzi.
     dotknij(x) { this.klawisz(x < ekran.W / 3 ? 'lewo' : 'akcja'); }
 
@@ -213,8 +220,8 @@
       ekran.tekstSrodek(tytul, 10, PALETA.y, 2);
       strona();
       if (this.strona > 0) klawisz('lewo', 8, 222);
-      if (this.strona < this.strony.length - 1) klawisz('prawo', 313, 222);
-      ekran.tekstSrodek(`PAGE ${this.strona + 1}/${this.strony.length}   ${Robbo.dotyk.jest ? 'X' : 'ESC'}: BACK`, 226, PALETA.G);
+      if (!this.udajeOstatnia) klawisz('prawo', 313, 222);
+      ekran.tekstSrodek(`PAGE ${this.strona + 1}/${OFICJALNE}   ${Robbo.dotyk.jest ? 'X' : 'ESC'}: BACK`, 226, PALETA.G);
     }
 
     rysujCel() {
