@@ -19,7 +19,7 @@
     return zapis && kampania.poziomy[zapis.nr] ? zapis : null;
   }
   const pozycjaDalej = (kampania, zapis) => ({ nazwa: `CONTINUE - LEVEL ${dwie((kampania.pierwszy || 1) + zapis.nr)}`, wybierz: () => zacznij(kampania, zapis) });
-  const doEdytora = (id) => { location.href = 'edytor.html' + (id ? '?kampania=' + encodeURIComponent(id) : ''); };
+  const doEdytora = (id) => Robbo.pelnyEkran.idzDo('edytor.html' + (id ? '?kampania=' + encodeURIComponent(id) : ''));
 
   // Okienko z lista na srodku ekranu, jak pauza.
   class Okienko {

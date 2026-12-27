@@ -91,7 +91,7 @@
       this.bezStopki = true; // opcje zajmuja caly dol ekranu
       const naDotyk = Robbo.dotyk.jest ? [
         { nazwa: 'TOUCH PAD', wartosc: () => (u.krzyzak ? 'ON' : 'OFF'), zmien: () => { u.krzyzak = !u.krzyzak; Robbo.dotyk.odswiez(); } },
-        ...(document.fullscreenEnabled ? [{ nazwa: 'FULL SCREEN', wartosc: () => (document.fullscreenElement ? 'ON' : 'OFF'), zmien: () => petla.przelaczPelnyEkran() }] : []),
+        ...(Robbo.pelnyEkran.mozna ? [{ nazwa: 'FULL SCREEN', wartosc: () => (Robbo.pelnyEkran.jest ? 'ON' : 'OFF'), zmien: () => petla.przelaczPelnyEkran() }] : []),
       ] : [];
       this.lista = new Lista([
         { nazwa: 'DIFFICULTY', wartosc: () => TRUDNOSCI[u.trudnosc], zmien: (d) => { u.trudnosc = kolejne[(kolejne.indexOf(u.trudnosc) + d + 3) % 3]; } },
