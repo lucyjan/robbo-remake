@@ -50,7 +50,7 @@
       if (gra.bomba) rok1997.bomba(ctx, gra.bomba);
       if (!budowa && gra.stan === 'gra') {
         // W drodze do drugiego pomieszczenia robot stoi jeszcze w przejsciu.
-        rok1997.robot(ctx, this.pola === gra.pola ? gra.robot : this.ruch, this.celuje ? 'dol' : gra.robot.kierunek);
+        rok1997.robot(ctx, this.pola === gra.pola ? gra.robot : this.ruch, this.celuje ? 'dol' : this.znudzony()?.taniec || gra.robot.kierunek);
       }
       for (const w of this.wybuchy) {
         const nr = Math.floor(w.ms / KOLOR_WYBUCHU_MS);

@@ -8,6 +8,7 @@
   const { ekran, efekty, dzwiek, petla, klawiatura, Lista, PALETA, KIERUNKI, TELEPORTY, PRZEJSCIA, zakres, krzywe, miedzy } = Robbo;
   const K = 16, HUD_Y = 208;
   const RUCH_MS = 110, TELEPORT_MS = 320, RUCH_PO_KAWIE_MS = 70;
+  const TANIEC_PO_MS = 400; // na imprezie robot tanczy, gdy tylko stanie
   const NUDA_MS = 7000, ROZGLADA_SIE_MS = 12000, ZASYPIA_MS = 17000; // bez ruchu: tupie, rozglada sie, spi
   const KAFEL_ROSNIE_MS = 160, KAFEL_CO_MS = 4, KAFEL_CO_MS_POKOJ = 1.5;
   const ODLOT_MS = 2900, START_MS = 500, WZNOSZENIE_MS = 500; // drzenie, wznoszenie nad bloki, przelot
@@ -388,6 +389,7 @@
     // Co robi robot, gdy dlugo nikt go nie rusza. Zwraca {kafel, dy, spi} albo null.
     znudzony() {
       const n = this.nuda || 0;
+      if (n > TANIEC_PO_MS && Robbo.stanowisko.urodziny()) { const { kierunek, dy } = Robbo.impreza.taniec(); return { kafel: `robot-${kierunek}0`, dy, taniec: kierunek }; }
       if (n < NUDA_MS || this.celuje || this.gra.bomba) return null;
       if (n < ROZGLADA_SIE_MS) { // trzy tupniecia i przerwa
         const takt = Math.floor((n - NUDA_MS) / 160) % 9, tup = takt < 6 && takt % 2;
