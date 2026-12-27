@@ -13,7 +13,7 @@
     } catch { return domyslnie; }
   }
   function zapisz(klucz, wartosc) {
-    try { localStorage.setItem(PREFIKS + klucz, JSON.stringify(wartosc)); } catch { /* gramy bez zapisu */ }
+    try { localStorage.setItem(PREFIKS + klucz, JSON.stringify(wartosc)); return true; } catch { return false; } // gramy bez zapisu
   }
 
   const DOMYSLNE = { trudnosc: 'sredni', zCzasem: true, muzyka: 7, efekty: 7, crt: true, krzyzak: true, monitor: false };
@@ -45,19 +45,36 @@
     },
     jajka: () => czytaj('jajka', {}), // ostatni sekret, zob. jajka.js
     zapiszJajka(stan) { zapisz('jajka', stan); },
-    // wersja: '97' to osobny zapis i osobne rekordy gry z dyskietki
+    // wersja: szufladka na zapis i rekordy. '97' to gra z dyskietki, a reszta to kampanie (kampanie.js)
     gra: (wersja = '') => czytaj('gra' + wersja, null),
     zapiszGre(stan, wersja = '') { zapisz('gra' + wersja, stan); },
-    rekordy: (wersja = '') => czytaj('rekordy' + wersja, [...(wersja ? REKORDY_97 : REKORDY)]),
+    rekordy: (wersja = '') => czytaj('rekordy' + wersja, [...(wersja === '97' ? REKORDY_97 : wersja.startsWith('-w') ? [] : REKORDY)]), // plansze graczy zaczynaja z pusta lista
     // Miejsce na liscie (od 0) albo -1, gdy wynik sie nie miesci.
     miejsce(punkty, wersja) {
-      const i = this.rekordy(wersja).findIndex((r) => punkty > r.punkty);
-      return punkty > 0 ? i : -1;
+      const lista = this.rekordy(wersja), i = lista.findIndex((r) => punkty > r.punkty);
+      return punkty <= 0 ? -1 : i < 0 && lista.length < 10 ? lista.length : i;
     },
     dodajRekord(miejsce, rekord, wersja = '') {
       const lista = this.rekordy(wersja);
       lista.splice(miejsce, 0, rekord);
       zapisz('rekordy' + wersja, lista.slice(0, 10));
+    },
+    // Kampania, w ktora grano ostatnio (jej szufladka).
+    ostatnia: () => czytaj('kampania', ''),
+    zapiszOstatnia(szufladka) { zapisz('kampania', szufladka); },
+    // Kampanie z edytora i od innych graczy: [{id, moja, kampania, przejscia, wyzwanie, zmiana}]
+    // przejscia: odciski plansz, ktore autor sam przeszedl, wyzwanie: wynik do pobicia z linku
+    wlasne: () => czytaj('wlasne', []),
+    zapiszWlasne: (lista) => zapisz('wlasne', lista),
+    // Zapisy i rekordy plansz, ktorych juz nie ma. Wola to gra przy starcie, a nie edytor, bo tam zmiane mozna jeszcze cofnac.
+    posprzataj() {
+      const uzywane = new Set(this.wlasne().map((w) => Robbo.kampanie.szufladka(w.kampania)));
+      try {
+        for (const klucz of Object.keys(localStorage)) {
+          const [, nazwa] = /^robbo-remake\.(?:gra|rekordy)(-w.+)$/.exec(klucz) || [];
+          if (nazwa && !uzywane.has(nazwa)) localStorage.removeItem(klucz);
+        }
+      } catch { /* pamiec zablokowana */ }
     },
   };
 })();

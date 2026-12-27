@@ -78,11 +78,13 @@
   // (wyjscie: F albo przytrzymany Esc). Gdzie indziej samo wyjscie traktujemy jak nacisniecie Esc.
   let escJestNasz = false;
   let wyjscieKlawiszemF = false;
-  async function przelaczPelnyEkran() {
-    if (navigator.userActivation?.isActive === false) { // przegladarka czeka, az palec sie oderwie
-      addEventListener('pointerup', () => przelaczPelnyEkran(), { once: true });
-      return;
-    }
+  // Na pelny ekran, wybor pliku i udostepnianie przegladarka zgadza sie dopiero, gdy palec oderwie sie od ekranu.
+  function zaZgoda(akcja) {
+    if (navigator.userActivation?.isActive === false) addEventListener('pointerup', () => akcja(), { once: true });
+    else akcja();
+  }
+  const przelaczPelnyEkran = () => zaZgoda(zmienPelnyEkran);
+  async function zmienPelnyEkran() {
     try {
       if (document.fullscreenElement) {
         wyjscieKlawiszemF = true;
@@ -193,7 +195,7 @@
     },
     get scena() { return scena; },
     get zmieniaScene() { return Boolean(zmiana); },
-    przelaczPelnyEkran,
+    przelaczPelnyEkran, zaZgoda,
   };
   Robbo.klawiatura = klawiatura;
 })();

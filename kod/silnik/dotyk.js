@@ -10,7 +10,7 @@
   const krzyzak = document.getElementById('krzyzak');
   const pisak = document.getElementById('pisak');
 
-  // ?telefon: podglad telefonu na komputerze (telefon.html), w ktorym mysz dziala jak palec.
+  // ?telefon: podglad telefonu na komputerze (narzedzia/widok.js), w ktorym mysz dziala jak palec.
   const udawany = new URLSearchParams(location.search).has('telefon');
   const pionowo = matchMedia('(orientation: portrait)');
 
