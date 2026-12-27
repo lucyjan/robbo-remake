@@ -67,5 +67,5 @@
     return canvas;
   }
 
-  Object.assign(Robbo, { czcionka, napis });
+  Object.assign(Robbo, { czcionka, napis, bitZnaku: bit });
 })();
