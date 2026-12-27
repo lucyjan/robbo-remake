@@ -110,8 +110,12 @@
     prostokat(x + 2, y + 2, w - 4, h - 4, '#0a1030');
   }
 
+  // Drugie plotno, 640x480, na wersje gry z 1997 roku. Zaslania zwykle (zob. rok1997.js).
+  const canvas97 = document.getElementById('ekran97');
+  const warstwa97 = { ctx: canvas97.getContext('2d'), pokaz(tak) { if (canvas97.hidden === tak) canvas97.hidden = !tak; } };
+
   Robbo.ekran = {
-    W, H, ctx, dopasuj, punkt, kafel, kafelNa, tekst, tekstSrodek, szerokosc, obraz, prostokat, okno,
+    W, H, ctx, warstwa97, dopasuj, punkt, kafel, kafelNa, tekst, tekstSrodek, szerokosc, obraz, prostokat, okno,
     ustawOtoczenie(funkcja) { otoczenie = () => funkcja() || BEZ_OTOCZENIA; },
     crt(wlacz) { rama.classList.toggle('crt', wlacz); },
     klatki: Object.keys(arkusz.klatki),

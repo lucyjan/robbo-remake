@@ -11,9 +11,9 @@
   const rama = document.getElementById('rama'), pole = document.getElementById('pole');
   const u = (n) => `calc(var(--piksel) * ${n})`;
 
-  // --- Stan biurka. Dzialaja: wylacznik, TURBO, RESET, zamek na kluczyk, tacka CD, wylacznik monitora i szklanka z kawa ---
+  // --- Stan biurka. Dzialaja: wylacznik, TURBO, RESET, zamek na kluczyk, tacka CD, stacja dyskietek, wylacznik monitora i szklanka z kawa ---
   const PELNA_SZKLANKA = 4, KOFEINA_MS = 10000, NALEWANIE_MS = 170, RESETY_MS = 5000;
-  const pc = { wlaczony: true, ekran: true, turbo: true, zablokowany: false, cd: false, kawa: PELNA_SZKLANKA, nalewa: false, kofeina: 0, resety: [], wcisniety: null };
+  const pc = { wlaczony: true, ekran: true, turbo: true, zablokowany: false, cd: false, kawa: PELNA_SZKLANKA, nalewa: false, kofeina: 0, stacja: 'pusta', ruch: false, czyta: false, resety: [], wcisniety: null };
   const ruchome = []; // funkcje rysujace to, co zalezy od stanu
   function ruchomy(rysuj) { ruchome.push(rysuj); rysuj(); }
   const odrysuj = () => ruchome.forEach((rysuj) => rysuj());
@@ -76,11 +76,98 @@
     p(x + 5, y + 4, CD_W - 10, 5, CIEMNY); p(x + 6, y + 5, CD_W - 12, 3, JASNY); // tacka
     p(x + 6, y + 12, 5, 2, pc.wlaczony ? ZIELONY : ZGASZONA); p(x + 16, y + 11, 3, 3, CIEN); p(x + CD_W - 17, y + 11, 11, 4, CIEMNY); p(x + CD_W - 17, y + 11, 11, 1, JASNY);
   }
+  // --- Dyskietka z gra z 1997 roku. Nasza wersja jest na dysku twardym, wiec stacja jest zwykle pusta ---
+  const DYSK_W = 46, DYSK_H = 48;
+  const [NIEBIESKI, NIEBIESKI_BLASK, PAPIER, DLUGOPIS] = ['#2a3f92', '#5c80e0', '#f4f0e0', '#1c2350'];
+  // Odreczne pismo na etykiecie: [znak, x, y dolnego rzedu]
+  const PISANE = {
+    r: ['#.##', '##..', '#...', '#...', '#...'], o: ['.###.', '#...#', '#...#', '#...#', '.###.'],
+    b: ['#....', '#....', '#....', '#....', '####.', '#...#', '#...#', '#...#', '####.'], "'": ['#', '#', '#', '.', '.', '.', '.', '.', '.'],
+    9: ['.###.', '#...#', '#...#', '#...#', '.####', '....#', '....#', '...#.', '.##..'], 7: ['#####', '....#', '....#', '...#.', '.####', '..#..', '..#..', '..#..', '..#..'],
+    T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'], P: ['###.', '#..#', '#..#', '###.', '#...', '#...', '#...'],
+  };
+  const PISMO = [['r', 8, 30], ['o', 13, 30], ['b', 19, 30], ['b', 25, 30], ['o', 31, 30], ["'", 8, 42], ['9', 10, 42], ['7', 16, 42], ['T', 28, 42], ['P', 34, 42]];
+  function dyskietka() { // widziana z gory: blaszka wchodzi do stacji pierwsza, etykieta jest od strony gracza
+    const c = plotno(DYSK_W, DYSK_H), ctx = c.getContext('2d');
+    const p = (x, y, w, h, kolor) => { ctx.fillStyle = kolor; ctx.fillRect(x, y, w, h); };
+    p(0, 0, 46, 48, NIEBIESKI); p(0, 0, 1, 48, NIEBIESKI_BLASK); p(0, 47, 46, 1, '#16225a'); p(45, 2, 1, 46, '#16225a'); ctx.clearRect(44, 0, 2, 2);
+    p(10, 0, 25, 14, '#aab0c4'); p(10, 0, 25, 1, '#f4f6fc'); p(10, 13, 25, 1, '#6c7288'); p(26, 2, 5, 9, NIEBIESKI);
+    p(5, 17, 36, 29, PAPIER); p(5, 17, 36, 3, PALETA.r); p(5, 45, 36, 1, '#b8b4a0');
+    for (const y of [31, 43]) p(7, y, 32, 1, '#c4cfe4'); // linie do pisania
+    for (const [znak, x, y] of PISMO) {
+      PISANE[znak].forEach((w, b, { length }) => {
+        const nadLinia = length - 1 - b;
+        [...w].forEach((z, a) => { if (z === '#') p(x + a, y - nadLinia, 1, 1, DLUGOPIS); });
+      });
+    }
+    return c;
+  }
+
+  // Wkladanie: dyskietka pojawia sie przed stacja, chwile stoi i wsuwa sie. Wyjmowanie: wysuwa sie, stoi i znika. Czasy w ms.
+  const MIGNIECIE_MS = 280, POSTOJ_MS = 900, PRZESUW_MS = 700, CZYTA_MS = 1000, PRZED_STACJA = 8;
+  // Porusza sie na wlasnej, przezroczystej warstwie nad komputerem.
+  const warstwy = []; // [ctx, x, y] warstwa i miejsce stacji
+  function warstwaDyskietki(klasa, w, h, styl, x, y) {
+    warstwy.push([rysunek(klasa, w, h, { ...styl, pointerEvents: 'none' })[0], x, y]);
+  }
+  function rysujDyskietke(obraz, dy, widac) { // dy: 0 to dyskietka tuz przed szczelina, a -DYSK_H cala w srodku
+    for (const [ctx, x, y] of warstwy) {
+      ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      if (!widac) continue;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y + 6, STACJA_W, DYSK_H + 20);
+      ctx.clip();
+      ctx.globalAlpha = widac;
+      ctx.drawImage(obraz, x + 6, y + 6 + Math.round(dy));
+      ctx.restore();
+    }
+  }
+  function stanStacji(stan) {
+    if (pc.stacja === stan) return;
+    pc.stacja = stan; // 'pusta' (zaslepka), 'otwarta' (dyskietka w polowie drogi) albo 'pelna'
+    odrysuj();
+  }
+  function przesunDyskietke() {
+    const wklada = pc.stacja === 'pusta', obraz = dyskietka(), poczatek = performance.now();
+    const [przed, calosc] = [MIGNIECIE_MS + POSTOJ_MS, MIGNIECIE_MS + POSTOJ_MS + PRZESUW_MS];
+    pc.ruch = true;
+    const klatka = () => {
+      const t = performance.now() - poczatek;
+      if (t >= calosc) {
+        rysujDyskietke(obraz, 0, 0);
+        pc.ruch = false;
+        pc.czyta = wklada && pc.wlaczony;
+        stanStacji(wklada ? 'pelna' : 'pusta');
+        if (!wklada && pc.wlaczony) odPoczatku();
+        if (!pc.czyta) return;
+        dzwiek.graj('czytajDysk');
+        setTimeout(() => {
+          pc.czyta = false;
+          odrysuj();
+          if (pc.wlaczony) odPoczatku();
+        }, CZYTA_MS);
+        return;
+      }
+      // Wyjmowanie to wkladanie puszczone od konca.
+      const chwila = wklada ? t : calosc - t, wsuniecie = Math.max(0, (chwila - przed) / PRZESUW_MS);
+      if (wsuniecie > 0 && pc.stacja !== 'otwarta') { stanStacji('otwarta'); dzwiek.graj(wklada ? 'wsunDysk' : 'wysunDysk'); }
+      if (!wsuniecie) stanStacji('pusta');
+      rysujDyskietke(obraz, PRZED_STACJA - (DYSK_H + PRZED_STACJA) * wsuniecie ** 2, Math.min(1, chwila / MIGNIECIE_MS));
+      requestAnimationFrame(klatka);
+    };
+    requestAnimationFrame(klatka);
+  }
+
   function stacja(p, x, y) {
     kieszen(p, x, y, STACJA_W, 16);
-    p(x + 5, y + 4, 48, 3, CIEN); p(x + 6, y + 2, 46, 4, '#2a3f92'); p(x + 6, y + 2, 46, 1, '#5c80e0'); p(x + 19, y + 3, 20, 2, PALETA.g); // dyskietka
+    ruchomy(() => { // zaslepka w kolorze obudowy, ciemna szczelina albo niebieski rant wlozonej dyskietki
+      p(x + 5, y + 2, 48, 5, pc.stacja === 'pusta' ? CIEMNY : CIEN);
+      p(x + 6, y + 3, 46, 3, { pusta: BEZ, otwarta: PALETA.k, pelna: NIEBIESKI }[pc.stacja]);
+      if (pc.stacja === 'pelna') p(x + 6, y + 3, 46, 1, NIEBIESKI_BLASK);
+    });
     p(x + 18, y + 8, 22, 6, CIEMNY); p(x + 19, y + 9, 20, 5, JASNY); // wglebienie na palec
-    dioda(p, x + 7, y + 10, 5, 2, ZIELONY); p(x + 45, y + 10, 8, 4, CIEMNY); p(x + 45, y + 10, 8, 1, JASNY);
+    dioda(p, x + 7, y + 10, 5, 2, ZIELONY, () => pc.czyta && performance.now() % 320 < 200); p(x + 45, y + 10, 8, 4, CIEMNY); p(x + 45, y + 10, 8, 1, JASNY);
   }
   // --- Panel z przyciskami, w bezowym wglebieniu: MHz, Turbo, Reset, zamek i wlacznik. Rozmiar 96x38 ---
   function guzikOkragly(p, sx, sy, nazwa) {
@@ -130,6 +217,7 @@
 
   // pola: [[nazwa, lewo, gora, prawo, dol]] na rysunku, z zapasem na palec.
   const polaPanelu = (x, y) => [['turbo', 29, 50], ['reset', 50, 69], ['zamek', 69, 80], ['zasilanie', 80, 97]].map(([nazwa, a, b]) => [nazwa, x + a, y, x + b, y + 38]);
+  const poleStacji = (x, y) => ['stacja', x, y, x + STACJA_W, y + 16];
   const poleCd = (x, y) => ['cd', x, y, x + CD_W, y + 18];
   function klikalny(canvas, pola) {
     const pod = (e) => {
@@ -155,7 +243,9 @@
       AKCJE[nazwa]();
     });
   }
-  const odPoczatku = () => petla.natychmiast(() => new Robbo.EkranStartowy());
+  // Komputer startuje z dyskietki (gra z 1997 roku), a gdy jej nie ma, z dysku twardego.
+  const wersja1997 = () => pc.stacja === 'pelna';
+  const odPoczatku = () => petla.natychmiast(() => (wersja1997() ? new Robbo.Rozruch97() : new Robbo.EkranStartowy()));
   function wlacz() {
     pc.wlaczony = true;
     odrysuj();
@@ -174,10 +264,13 @@
       pc.nalewa = false;
     }, NALEWANIE_MS);
   }
+  // Bez TURBO (33 MHz) zegar poziomu i muzyka ida dwa razy wolniej.
+  const tempo = () => (ustawienia.monitor && !pc.turbo ? 0.5 : 1);
   const AKCJE = {
     turbo() {
       pc.turbo = !pc.turbo;
       odrysuj();
+      dzwiek.szybkoscMuzyki(tempo());
       dzwiek.graj('pstryk');
     },
     reset() {
@@ -201,6 +294,7 @@
       odrysuj();
       dzwiek.graj('pstryk');
     },
+    stacja() { if (!pc.ruch && !pc.czyta) przesunDyskietke(); },
     cd() { // na plycie sa urodziny: robot dostaje czapke, dopoki tacka jest otwarta
       if (!pc.wlaczony) { dzwiek.graj('pstryk'); return; }
       pc.cd = !pc.cd;
@@ -261,10 +355,11 @@
     kieszen(p, 8, 28, CD_W, 18);
     stacja(p, 8, 48); kieszen(p, 8, 65, STACJA_W, 12);
     naklejka(ctx, p, 71, 49);
-    panel(p, 2, 82); klikalny(ctx.canvas, [...polaPanelu(2, 82), poleCd(8, 9)]);
+    panel(p, 2, 82); klikalny(ctx.canvas, [...polaPanelu(2, 82), poleCd(8, 9), poleStacji(8, 48)]);
     // Dolna oslona z poziomymi zebrami
     p(10, 126, 80, 60, CIEMNY); p(8, 128, 84, 56, CIEMNY); p(10, 128, 80, 57, BEZ);
     for (let y = 0; y < 5; y++) { p(13, 130 + y * 11, 74, 9, JASNY); p(13, 131 + y * 11, 74, 8, '#cfc19e'); p(13, 138 + y * 11, 74, 1, CIEMNY); }
+    warstwaDyskietki('wieza', 114, 196, {}, 8, 48);
   }
 
   // Szklanka w metalowym koszyczku. Przez szklo i otwory w koszyczku widac, ile kawy zostalo.
@@ -304,16 +399,18 @@
     para(0);
   }
   function komputerPodMonitorem() { // na telefonie w pionie
-    const [ctx, p] = rysunek('desktop', 332, 62, { left: u(2), top: `calc(100% + ${u(28)})` });
+    const miejsce = { left: u(2), top: `calc(100% + ${u(28)})` };
+    const [ctx, p] = rysunek('desktop', 332, 62, miejsce);
     p(96, 0, 140, 5, CIEN); p(76, 3, 180, 5, BEZ); p(76, 3, 180, 1, JASNY); p(76, 7, 180, 1, CIEMNY);
     p(0, 8, 332, 48, BEZ); p(0, 8, 332, 2, JASNY); p(0, 8, 2, 48, JASNY); p(330, 10, 2, 46, CIEMNY); p(0, 54, 332, 2, CIEN);
     p(14, 56, 26, 3, CIEN); p(292, 56, 26, 3, CIEN);
-    panel(p, 9, 13); klikalny(ctx.canvas, [...polaPanelu(9, 13), poleCd(114, 13)]);
+    panel(p, 9, 13); klikalny(ctx.canvas, [...polaPanelu(9, 13), poleCd(114, 13), poleStacji(114, 34)]);
     cdrom(p, 114, 13); stacja(p, 114, 34); kieszen(p, 174, 34, 24, 16);
     naklejka(ctx, p, 207, 18);
     for (let y = 0; y < 9; y++) { p(237, 14 + y * 4, 85, 2, CIEN); p(237, 16 + y * 4, 85, 1, JASNY); }
     const [, b] = rysunek('blat', 400, 10, { left: u(-32), top: `calc(100% + ${u(87)})` });
     b(0, 0, 400, 2, '#a06a3c'); b(0, 2, 400, 8, '#5c3a20');
+    warstwaDyskietki('desktop', 332, 110, miejsce, 114, 34);
   }
 
   // --- Wlaczanie i dopasowanie do okna ---
@@ -347,14 +444,15 @@
     const t = performance.now();
     para(t);
     const pracuje = pc.wlaczony && Math.sin(t / 900) + Math.sin(t / 2300) > 0.4 && Math.random() < 0.6;
+    if (pc.czyta) odrysuj(); // dioda stacji miga
     for (const [p, x, y] of dyski) p(x, y, 4, 2, pracuje ? PALETA.r : '#6a2a24');
   }
 
   let gotowe = false;
   Robbo.stanowisko = {
-    wlacz,
-    // Jak szybko plynie czas poziomu: bez TURBO (33 MHz) dwa razy wolniej.
-    tempoZegara: () => (ustawienia.monitor && !pc.turbo ? 0.5 : 1),
+    wlacz, wersja1997,
+    wlozDyskietke() { stanStacji('pelna'); }, // od razu, bez animacji
+    tempoZegara: tempo,
     // Klawiatura zamknieta na kluczyk. Na telefonie w poziomie zamek jest zasloniety, wiec tam nie dziala.
     zablokowana: () => ustawienia.monitor && pc.zablokowany && !(naTelefonie() && matchMedia('(orientation: landscape)').matches),
     urodziny: () => ustawienia.monitor && pc.cd,
@@ -377,6 +475,7 @@
       }
       document.body.classList.toggle('z-monitorem', ustawienia.monitor);
       Robbo.dotyk.odswiez();
+      dzwiek.szybkoscMuzyki(tempo());
       if (gotowe) zmierz();
       else pokazEkran();
     },

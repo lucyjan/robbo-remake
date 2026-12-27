@@ -1,6 +1,7 @@
 // Klawiatura, petla gry i przelaczanie scen.
 // Scena to obiekt z metodami: krok(dt), rysuj() oraz opcjonalnie start(), klawisz(k), klik() (mysz),
 // dotknij(x, y) (palec), znak(e) i tekst(t) (pisanie). spoczynek: czy moze wlaczyc sie wygaszacz (domyslnie tak).
+// naWarstwie97: scena rysuje na plotnie wersji z 1997 roku (ekran.warstwa97).
 (function () {
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
@@ -166,6 +167,7 @@
     efekty.rysuj();
     ekran.ctx.restore();
     if (zmiana) rysujZaslone();
+    ekran.warstwa97.pokaz(!zmiana && !wygaszacz.aktywny && Boolean(scena.naWarstwie97));
     Robbo.dotyk.pokazPrzyciski(scena);
     requestAnimationFrame(klatka);
   }
