@@ -20,7 +20,7 @@ while ($serwer.IsListening) {
         $sciezka = [Uri]::UnescapeDataString($polaczenie.Request.Url.AbsolutePath).TrimStart('/')
         if ($sciezka -eq '_zmiany') {
             # Czas ostatniej zmiany w plikach gry, dla podgladu na zywo.
-            $ostatnia = (Get-ChildItem ($folder + 'kod'), ($folder + 'dane'), ($folder + 'index.html') -Recurse -File | Measure-Object LastWriteTimeUtc -Maximum).Maximum.Ticks
+            $ostatnia = (Get-ChildItem ($folder + 'kod'), ($folder + 'dane'), ($folder + 'index.html'), ($folder + 'edytor.html') -Recurse -File | Measure-Object LastWriteTimeUtc -Maximum).Maximum.Ticks
             $bajty = [Text.Encoding]::ASCII.GetBytes([string]$ostatnia)
             $odpowiedz.OutputStream.Write($bajty, 0, $bajty.Length)
             continue

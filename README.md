@@ -44,6 +44,24 @@ Na telefonie i tablecie: przesuń palcem po planszy (jedno pole) albo przytrzyma
 
 Po GAME OVER można zacząć od tej samej planszy z zerem punktów. / *After GAME OVER you can continue from the same level with zero points.*
 
+## Kampanie / Campaigns
+
+- **CLASSIC (01-08)**: plansze z 1997 roku / *the original levels from 1997*
+- **30TH ANNIVERSARY (09-16)**: nowe plansze na 30-lecie, łagodniejsze, każda z własną muzyką / *new, gentler levels for the anniversary, each with its own music*
+- **CUSTOM LEVELS**: plansze od graczy / *levels made by players*
+
+Każda kampania ma własny zapis gry i własną tabelę rekordów. / *Every campaign keeps its own save and high scores.*
+
+## Edytor plansz / Level editor
+
+### ▶ [Zbuduj własne plansze / Build your own levels](https://lucyjan.github.io/robbo-remake/edytor.html)
+
+[![Edytor plansz / Level editor](zrzuty/edytor.png)](https://lucyjan.github.io/robbo-remake/edytor.html)
+
+Działa na komputerze i na telefonie. Gotową kampanię wysyła się jednym linkiem, w którym są wszystkie plansze, albo plikiem. Nic nie trafia na żaden serwer. Po polsku: Help, Po polsku.
+
+*Works on computers and phones. A finished campaign travels in a single link that holds all the levels, or in a file. Nothing is uploaded to any server.*
+
 ## Pomoc / Help
 
 Każdy ma *PRAWO* do pomocy. Nawet wtedy, gdy wydaje się, że to już *KONIEC*. Kto zamiast grać woli czytać kod, sam albo z AI, może dostać dyplom Oficjalnego Psuja Dobrej Zabawy. Robot prosi, żeby najpierw zapytać, czy na pewno go chce.
@@ -54,11 +72,12 @@ Każdy ma *PRAWO* do pomocy. Nawet wtedy, gdy wydaje się, że to już *KONIEC*.
 
 Czysty HTML i JavaScript, bez bibliotek i bez budowania. Grafika, muzyka i dźwięki powstają w kodzie.
 
+- `edytor.html`: edytor plansz
 - `index.html`: gra, można ją otworzyć dwuklikiem
 - `dane/`: plansze
 - `kod/`: zasady, grafika, dźwięki, silnik i sceny
 - `fragmenty.html`: każdy ekran i poziom osobno
-- `telefon.html`: podgląd wersji na telefon na komputerze
+- `index.html?debug=view` i `edytor.html?debug=view`: podgląd na dowolnym ekranie, od telefonu po szeroki monitor
 - `testy/`: testy zasad gry
 - `narzedzia/`, `serwer.ps1`: pomoce do pracy nad grą
 

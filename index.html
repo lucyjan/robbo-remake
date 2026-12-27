@@ -2,6 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
+<script>if (/[?&]debug=view/.test(location.search)) document.write('<script src="narzedzia/widok.js?v=c750c86c"><\/script>');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The New World of Robbo: 30th Anniversary Remake (2027)</title>
 <meta name="description" content="Remake gry logicznej z 1997 roku. Zbierz śrubki, uważaj na bomby i zdąż do statku. Działa w przeglądarce.">
@@ -161,28 +162,35 @@
 <input id="pisak" type="text" maxlength="18" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" tabindex="-1" aria-label="Imię do rekordów">
 <p id="blad" hidden></p>
 
-<script src="dane/plansze.js?v=ed9011e0"></script>
-<script src="kod/zasady/gra.js?v=216e9f16"></script>
-<script src="kod/zasady/plansze.js?v=e921c6e7"></script>
-<script src="kod/zasady/rozgrywka.js?v=da9aabcc"></script>
+<script src="dane/plansze.js?v=de0b6c0b"></script>
+<script src="kod/zasady/gra.js?v=132b434c"></script>
+<script src="dane/plansze30.js?v=b99d5d2b"></script>
+<script src="kod/zasady/plansze.js?v=f060b814"></script>
+<script src="kod/zasady/wymiana.js?v=26c188dd"></script>
+<script src="kod/zasady/kampanie.js?v=4200569b"></script>
+<script src="kod/zasady/rozgrywka.js?v=3dc0b8a0"></script>
 <script src="kod/grafika/paleta.js?v=46d0b6eb"></script>
 <script src="kod/grafika/kafle.js?v=888ff1fa"></script>
-<script src="kod/grafika/czcionka.js?v=6476759c"></script>
+<script src="kod/grafika/czcionka.js?v=f262504f"></script>
 <script src="kod/grafika/oryginal.js?v=ae97e9f2"></script>
 <script src="kod/grafika/rok1997.js?v=ed8a6878"></script>
 <script src="kod/grafika/litery97.js?v=db02bd9e"></script>
+<script src="kod/grafika/podglad.js?v=ec574da9"></script>
+<script src="kod/grafika/okladki.js?v=73090ee0"></script>
 <script src="kod/grafika/pisanki.js?v=551b9f60"></script>
 <script src="kod/dzwieki/synteza.js?v=d2ab1d94"></script>
 <script src="kod/dzwieki/mechanizmy.js?v=aa40fa0c"></script>
 <script src="kod/dzwieki/nagrania.js?v=4e2c6869"></script>
-<script src="kod/dzwieki/muzykaPoziomow.js?v=286c2433"></script>
-<script src="kod/silnik/pamiec.js?v=95d2e2ab"></script>
+<script src="kod/dzwieki/muzykaPoziomow.js?v=e3006881"></script>
+<script src="kod/dzwieki/muzykaJubileusz.js?v=b643aaa0"></script>
+<script src="kod/silnik/pamiec.js?v=ec0bd2f5"></script>
 <script src="kod/silnik/ekran.js?v=ca1f3f5d"></script>
+<script src="kod/silnik/udostepnianie.js?v=3e3fd2cd"></script>
 <script src="kod/silnik/animacja.js?v=bf2204f3"></script>
 <script src="kod/silnik/dzwiek.js?v=1eccf155"></script>
 <script src="kod/silnik/wygaszacz.js?v=9deda265"></script>
-<script src="kod/silnik/petla.js?v=1b441e0a"></script>
-<script src="kod/silnik/dotyk.js?v=a6d7320e"></script>
+<script src="kod/silnik/petla.js?v=fc7d11a4"></script>
+<script src="kod/silnik/dotyk.js?v=656d9ff0"></script>
 <script src="kod/silnik/impreza.js?v=2600e0dd"></script>
 <script src="kod/silnik/jajka.js?v=55cb716f"></script>
 <script src="kod/silnik/stanowisko.js?v=4c66d42e"></script>
@@ -195,19 +203,20 @@
 <script src="kod/sceny/intro.js?v=13623c4d"></script>
 <script src="kod/sceny/autor.js?v=018437d5"></script>
 <script src="kod/sceny/tytul.js?v=b8000b55"></script>
-<script src="kod/sceny/menu.js?v=80e298c6"></script>
-<script src="kod/sceny/rekordy.js?v=3b2cf684"></script>
-<script src="kod/sceny/plansza.js?v=db09b702"></script>
+<script src="kod/sceny/kampanie.js?v=0af16f8d"></script>
+<script src="kod/sceny/menu.js?v=e429b7de"></script>
+<script src="kod/sceny/rekordy.js?v=79118c72"></script>
+<script src="kod/sceny/plansza.js?v=2d6d9a0e"></script>
 <script src="kod/sceny/plansza97.js?v=df193468"></script>
 <script src="kod/sceny/intro97.js?v=da59fa38"></script>
-<script src="kod/sceny/menu97.js?v=e0cbd3a7"></script>
+<script src="kod/sceny/menu97.js?v=e731a01f"></script>
 <script src="kod/sceny/rekordy97.js?v=0b3db51f"></script>
 <script src="kod/sceny/rozruch97.js?v=d8a7c7a7"></script>
 <script src="kod/sceny/sekrety.js?v=5bf62be9"></script>
 <script src="kod/sceny/pomoc.js?v=2e08b2f3"></script>
-<script src="kod/sceny/kody.js?v=896ca3e7"></script>
+<script src="kod/sceny/kody.js?v=54112e52"></script>
 <script src="kod/sceny/warsztat.js?v=41e4361c"></script>
 <script src="narzedzia/odswiezanie.js?v=e4707caa"></script>
-<script src="kod/start.js?v=ba6da96d"></script>
+<script src="kod/start.js?v=c7c90c32"></script>
 </body>
 </html>
