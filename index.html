@@ -74,13 +74,19 @@
   .blat { z-index: -3; }
   /* Komputer: cale biurko pod sciana. */
   body.z-monitorem:not(.dotyk) { background: #120e26; }
-  body:not(.dotyk) :is(.desktop, .blat), body.dotyk :is(.biurko, .kubek) { display: none !important; }
+  body:not(.dotyk) :is(.desktop, .blat), body.dotyk :is(.biurko, .szklanka) { display: none !important; }
   body.bez-wiezy .wieza { display: none !important; }
   .wieza { left: calc(var(--piksel) * -138); top: calc(100% - var(--piksel) * 151); }
   /* Na telefonie wieza jest o jedna dziesiata mniejsza, zeby miedzy nia a monitorem zostala przerwa. */
   body.dotyk .wieza { width: calc(var(--piksel) * 102.6) !important; height: calc(var(--piksel) * 176.4) !important; left: calc(var(--piksel) * -118); top: auto; bottom: calc(var(--piksel) * -1 * min(43, var(--wolne, 0) + 3)); }
   @media (orientation: portrait) { body.dotyk :is(.wieza, .stopa) { display: none !important; } }
   @media (orientation: landscape) { body.dotyk :is(.desktop, .blat) { display: none !important; } }
+  /* Wylaczony monitor: obraz zapada sie do kreski i zostaje czern, a gra dziala dalej. */
+  @keyframes gasnij { 45% { transform: scaleY(0.012); filter: brightness(4); } 95% { transform: scale(0.01, 0.012); filter: brightness(4); } to { transform: none; filter: brightness(0); } }
+  @keyframes zapal { from { transform: scaleY(0.012); filter: brightness(4); } }
+  body.ciemny #ekran { animation: gasnij 0.35s linear forwards; }
+  body.ciemny .obudowa::before { background: #000; }
+  body.zapala-sie #ekran { animation: zapal 0.3s ease-out; }
   /* Przyciski leza na wierzchu i przepuszczaja to, co pod nimi. */
   #krzyzak, #przyciski { position: relative; z-index: 3; }
   body.z-monitorem #przyciski button { background: rgba(32, 38, 63, 0.6); }
@@ -123,12 +129,15 @@
 <script src="kod/silnik/ekran.js"></script>
 <script src="kod/silnik/animacja.js"></script>
 <script src="kod/silnik/dzwiek.js"></script>
+<script src="kod/silnik/wygaszacz.js"></script>
 <script src="kod/silnik/petla.js"></script>
 <script src="kod/silnik/dotyk.js"></script>
 <script src="kod/silnik/stanowisko.js"></script>
 <script src="kod/sceny/lista.js"></script>
 <script src="kod/sceny/film.js"></script>
 <script src="kod/sceny/ekranStartowy.js"></script>
+<script src="kod/sceny/wylaczony.js"></script>
+<script src="kod/sceny/bladKrytyczny.js"></script>
 <script src="kod/sceny/logo.js"></script>
 <script src="kod/sceny/intro.js"></script>
 <script src="kod/sceny/autor.js"></script>

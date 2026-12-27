@@ -11,6 +11,12 @@ Zbierz wszystkie śrubki, uważaj na bomby i zdąż do statku, zanim skończy si
 
 ![Poziom 3](zrzuty/poziom3.png)
 
+Tryb IMMERSIVE (klawisz I): gra na monitorze z epoki, z komputerem 486 na biurku. Warto w nim poklikać.
+
+*Immersive mode (press I): the game on a period monitor, with a 486 on the desk. Try clicking around.*
+
+![Tryb IMMERSIVE / Immersive mode](zrzuty/immersive.png)
+
 ## Sterowanie / Controls
 
 | Klawisz / Key | |
@@ -20,6 +26,8 @@ Zbierz wszystkie śrubki, uważaj na bomby i zdąż do statku, zanim skończy si
 | Esc lub P / Esc or P | pauza / pause |
 | M | muzyka / music |
 | F | pełny ekran / full screen |
+| C | linie starego monitora / CRT lines |
+| I | komputer retro wokół gry / immersive mode, a retro PC around the game |
 
 Na telefonie i tablecie: przesuń palcem po planszy (jedno pole) albo przytrzymaj (marsz). Na ekranie jest też krzyżak oraz przyciski bomby, pauzy i pełnego ekranu. Na iPhonie pełny ekran działa po dodaniu gry do ekranu początkowego (Udostępnij, potem Do ekranu początkowego).
 
