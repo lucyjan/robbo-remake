@@ -78,6 +78,10 @@
     const g = gra('r'); g.uplyw(30000); rowne(g.stan, 'smierc');
     const h = new Gra(poziom([pokoj('r')]), { zCzasem: false }); h.uplyw(1e7); rowne(h.stan, 'gra');
   });
+  test('Zegar może iść wolniej, a bomba wybucha zawsze po 2 sekundach', () => {
+    const g = new Gra(poziom([pokoj('r   ')], { bomby: 1 })); idz(g, 'p'); g.podlozBombe('prawo'); idz(g, 'l');
+    g.uplyw(1999, 1000); rowne([g.czas, Boolean(g.bomba)], [29000, true]); g.uplyw(1, 0); rowne(g.bomba, null, 'bomba');
+  });
   test('Premia za poziom i za czas', () => {
     const g = gra('rk'); g.uplyw(5000); idz(g, 'p'); while (g.naliczPremie()); rowne(g.punkty, 100 + 25 * 10);
   });
