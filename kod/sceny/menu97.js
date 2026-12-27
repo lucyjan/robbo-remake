@@ -87,11 +87,11 @@
   // --- Menu ---
   function graj(stan) {
     const { trudnosc, zCzasem } = ustawienia;
-    petla.natychmiast(() => Robbo.nowaPlansza(new Robbo.Rozgrywka({ plansze: Robbo.plansze, stan, trudnosc, zCzasem, oryginal: true, zapisz: (s) => pamiec.zapiszGre(s, ZAPIS) })));
+    petla.natychmiast(() => Robbo.nowaPlansza(new Robbo.Rozgrywka({ plansze: Robbo.PLANSZE, stan, trudnosc, zCzasem, oryginal: true, zapisz: (s) => pamiec.zapiszGre(s, ZAPIS) })));
   }
   function zapisanaGra() {
     const zapis = pamiec.gra(ZAPIS);
-    return zapis && Robbo.plansze.poziomy[zapis.nr] ? zapis : null;
+    return zapis && Robbo.PLANSZE.poziomy[zapis.nr] ? zapis : null;
   }
 
   class Menu97 extends Lista97 {

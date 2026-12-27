@@ -30,27 +30,20 @@
     }
   }
 
-  function zacznij(stan) {
-    const { trudnosc, zCzasem } = ustawienia;
-    petla.idz(() => Robbo.nowaPlansza(new Robbo.Rozgrywka({
-      plansze: Robbo.plansze, stan, trudnosc, zCzasem, zapisz: (s) => pamiec.zapiszGre(s),
-    })));
-  }
-
   class Menu extends ZLogo {
     constructor() {
       super();
-      const zapis = pamiec.gra();
+      // Dalej gra sie w te kampanie, w ktora grano ostatnio.
+      const kampania = Robbo.kampanie.zSzufladki(pamiec.ostatnia()) || Robbo.PLANSZE, zapis = Robbo.zapisanaGra(kampania);
       const pozycje = [
-        { nazwa: 'NEW GAME', wybierz: () => zacznij() },
+        { nazwa: 'NEW GAME', wybierz: () => petla.idz(() => new Robbo.WyborKampanii()) },
+        { nazwa: 'LEVEL EDITOR', wybierz: () => Robbo.doEdytora() },
         { nazwa: 'HIGH SCORES', wybierz: () => petla.idz(() => new Robbo.Rekordy()) },
         { nazwa: 'OPTIONS', wybierz: () => petla.idz(() => new Opcje()) },
         { nazwa: 'HELP', wybierz: () => petla.idz(() => new Robbo.Pomoc(() => petla.idz(() => new Menu()))) },
       ];
-      if (zapis && Robbo.plansze.poziomy[zapis.nr]) {
-        pozycje.unshift({ nazwa: `CONTINUE - LEVEL ${String(zapis.nr + 1).padStart(2, '0')}`, wybierz: () => zacznij(zapis) });
-      }
-      this.lista = new Lista(pozycje, { y: 118, odstep: 20 });
+      if (zapis) pozycje.unshift(Robbo.pozycjaDalej(kampania, zapis));
+      this.lista = new Lista(pozycje, { y: 116, odstep: zapis ? 17 : 19 });
     }
     klawisz(k) {
       if (k === 'cofnij') petla.idz(() => new Robbo.Tytul());

@@ -28,7 +28,7 @@
     }
 
     // Te dwie rzeczy podmienia wersja z 1997 roku (plansza97.js).
-    get utwor() { const m = Robbo.MUZYKA_POZIOMOW; return m[this.rozgrywka.nr % m.length]; }
+    get utwor() { return this.rozgrywka.poziom.muzyka || 'gra'; }
     graj(nazwa) { dzwiek.graj(nazwa); }
 
     start() {
@@ -39,7 +39,7 @@
     odNowa() {
       this.gra = this.rozgrywka.nowaGra();
       this.pola = this.gra.pola; // widoczne pomieszczenie
-      this.motyw = this.rozgrywka.nr % 4;
+      this.motyw = this.rozgrywka.poziom.motyw || 0;
       this.t = 0;
       this.ruch = null;          // zdarzenie 'idzie' albo 'teleport' w trakcie animacji
       this.krokMs = RUCH_MS;     // ile trwa biezacy krok
@@ -52,6 +52,7 @@
       this.nuda = 0;             // jak dlugo nikt nie rusza robota
       this.pauza = null;
       this.pomoc = null;         // strona HELP otwarta z pauzy
+      this.czasGry = 0;
       this.tempoBudowy = KAFEL_CO_MS;
       efekty.czysc();
       this.faza('zapowiedz');
@@ -87,6 +88,7 @@
     krok_gra(dt) {
       const { gra } = this;
       this.nuda += dt;
+      this.czasGry += dt;
       this.sprawdzSekrety(dt);
       Robbo.stanowisko.uplyw(dt);
       if (this.ruch?.trwa > RUCH_MS && this.ruch.typ === 'idzie' && klawiatura.czeka()) { // szybkie stukanie skraca rozped
@@ -194,18 +196,19 @@
       if (this.wychodzi) return;
       this.wychodzi = true;
       const { rozgrywka } = this;
+      if (rozgrywka.edytor) { rozgrywka.edytor({ przejdzona: rozgrywka.nr, sekundy: Math.round(this.czasGry / 1000) }); return; }
       if (rozgrywka.ukonczony(this.gra)) petla.idz(() => new this.constructor(rozgrywka));
       else this.wygrana();
     }
 
     wygrana() {
       const { rozgrywka } = this;
-      petla.idz(() => new Robbo.Zwyciestwo(rozgrywka.punkty, rozgrywka.wynik(rozgrywka.nr)));
+      petla.idz(() => new Robbo.Zwyciestwo(rozgrywka.punkty, rozgrywka.wynik(rozgrywka.numer - 1), rozgrywka.plansze));
     }
 
     doRekordow() {
       const { rozgrywka } = this;
-      petla.idz(() => new Robbo.Rekordy(rozgrywka.wynik(rozgrywka.nr + 1)));
+      petla.idz(() => new Robbo.Rekordy(rozgrywka.wynik(rozgrywka.numer), rozgrywka.plansze));
     }
 
     // --- Sterowanie ---
@@ -267,7 +270,8 @@
         });
       }
       pozycje.push({ nazwa: 'HELP', wybierz: () => { this.pomoc = new Robbo.Pomoc(() => { this.pomoc = null; }); } });
-      pozycje.push({ nazwa: 'MAIN MENU', wybierz: () => petla.idz(() => Robbo.menuGlowne()) });
+      const { edytor } = this.rozgrywka;
+      pozycje.push(edytor ? { nazwa: 'BACK TO EDITOR', wybierz: () => edytor({}) } : { nazwa: 'MAIN MENU', wybierz: () => petla.idz(() => Robbo.menuGlowne()) });
       this.pauza = new Lista(pozycje, { y: 96, odstep: 20 });
     }
 
@@ -345,8 +349,9 @@
     rysuj() {
       if (this.pomoc) { this.pomoc.rysuj(); return; }
       if (this.nazwaFazy === 'zapowiedz') {
-        ekran.tekstSrodek(`LEVEL ${dwie(this.rozgrywka.nr + 1)}`, 82, PALETA.c, 3);
+        ekran.tekstSrodek(`LEVEL ${dwie(this.rozgrywka.numer)}`, 82, PALETA.c, 3);
         if (this.wFazie > 350 && this.wFazie % 400 < 300) ekran.tekstSrodek('GET READY!', 120, PALETA.y, 2);
+        if (this.rozgrywka.poziom.nazwa) ekran.tekstSrodek(this.rozgrywka.poziom.nazwa, 58, PALETA.m);
         this.rysujHud();
         return;
       }
@@ -531,7 +536,7 @@
       const { gra, rozgrywka } = this, y = HUD_Y;
       ekran.prostokat(-8, y, ekran.W + 16, 40, '#10142a');
       ekran.prostokat(-8, y, ekran.W + 16, 1, PALETA.b);
-      ekran.tekst(`LEVEL ${dwie(rozgrywka.nr + 1)}`, 6, y + 8, PALETA.c);
+      ekran.tekst(`LEVEL ${dwie(rozgrywka.numer)}`, 6, y + 8, PALETA.c);
       ekran.tekst(String(rozgrywka.punkty + gra.punkty).padStart(6, '0'), 66, y + 8, this.punktyLecace.some((p) => p.cofanie) ? PALETA.r : PALETA.w);
       const licznik = (kafel, x, ile, kolor = PALETA.e) => {
         ekran.kafel(kafel, x, y + 3);
