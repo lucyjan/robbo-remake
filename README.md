@@ -41,6 +41,7 @@ Czysty HTML i JavaScript, bez bibliotek i bez budowania. Grafika, muzyka i dźwi
 - `dane/`: plansze
 - `kod/`: zasady, grafika, dźwięki, silnik i sceny
 - `fragmenty.html`: każdy ekran i poziom osobno
+- `telefon.html`: podgląd wersji na telefon na komputerze
 - `testy/`: testy zasad gry
 - `narzedzia/`, `serwer.ps1`: pomoce do pracy nad grą
 

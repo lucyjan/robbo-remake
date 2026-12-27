@@ -35,9 +35,16 @@
   #przyciski button { aspect-ratio: 1; padding: 0; border: 2px solid #8a8fa3; border-radius: 0; background: #20263f; }
   #przyciski button canvas { width: 70%; height: 70%; margin: 15%; }
   #przycisk-bomba { display: block; width: min(24vw, 24vh, 92px); }
-  #przycisk-pauza, #przycisk-ekran { position: fixed; top: calc(10px + env(safe-area-inset-top)); width: min(13vw, 13vh, 48px); min-width: 42px; }
-  #przycisk-pauza { right: calc(10px + env(safe-area-inset-right)); }
-  #przycisk-ekran { left: calc(10px + env(safe-area-inset-left)); }
+  /* Male przyciski w rogach. --k i --w: kolumna i wiersz od rogu. Po lewej dzojstik i pelny ekran, po prawej pauza i przelaczniki. */
+  #przyciski button:not(#przycisk-bomba) {
+    --odstep: 56px;
+    position: fixed; width: min(13vw, 13vh, 48px); min-width: 42px;
+    top: calc(10px + var(--w, 0) * var(--odstep) + env(safe-area-inset-top));
+  }
+  :is(#przycisk-ekran, #przycisk-biurko) { left: calc(10px + var(--k, 0) * var(--odstep) + env(safe-area-inset-left)); }
+  :is(#przycisk-pauza, #przycisk-muzyka, #przycisk-crt, #przycisk-immersive) { right: calc(10px + var(--k, 0) * var(--odstep) + env(safe-area-inset-right)); }
+  #przycisk-biurko:not([hidden]) ~ #przycisk-ekran { --k: 1; }
+  #przyciski button.wylaczony canvas { opacity: 0.3; }
   #przyciski button:active { background: #1f5fb8; }
   #przyciski button[hidden] { display: none; }
   #przycisk-pauza[data-stan="ukryty"] { visibility: hidden; }
@@ -48,14 +55,20 @@
     body.dotyk #pole { grid-area: 1 / 1 / 2 / 3; align-self: stretch; }
     body.dotyk #krzyzak { grid-area: 2 / 1; }
     body.dotyk #przyciski { grid-area: 2 / 2; }
+    /* Przelaczniki na srodku gornego brzegu, miedzy pelnym ekranem a pauza. */
+    :is(#przycisk-muzyka, #przycisk-crt, #przycisk-immersive) { right: auto; left: calc(50% + (var(--k) - 1) * var(--odstep) - min(13vw, 13vh, 48px) / 2); }
+    #przycisk-muzyka { --k: 0; } #przycisk-crt { --k: 1; } #przycisk-immersive { --k: 2; }
   }
   @media (orientation: landscape) {
     body.dotyk { grid-template: minmax(0, 1fr) / auto minmax(0, 1fr) auto; align-items: end; }
     body.dotyk #pole { grid-area: 1 / 2; align-self: stretch; }
     body.dotyk #krzyzak { grid-area: 1 / 1; width: min(24vw, 45vh, 190px); margin: 8px; }
     body.dotyk #przyciski { grid-area: 1 / 3; margin: 8px; }
-    /* Bez krzyzaka po lewej jest plansza, wiec pelny ekran przechodzi pod pauze. */
-    body:not(.z-krzyzakiem) #przycisk-ekran { left: auto; right: calc(10px + env(safe-area-inset-right)); top: calc(66px + env(safe-area-inset-top)); }
+    #przycisk-muzyka { --w: 1; } #przycisk-crt { --w: 2; } #przycisk-immersive { --w: 3; }
+    #przyciski button:not(#przycisk-bomba) { --odstep: clamp(43px, 13.6vh, 56px); } /* na niskim ekranie robia miejsce bombie */
+    /* Bez krzyzaka i bez biurka plansza dochodzi do lewego brzegu, wiec pelny ekran przechodzi na prawo, na koniec kolumny. */
+    body:not(.z-krzyzakiem):not(.z-monitorem) #przyciski button:not(#przycisk-bomba) { --odstep: clamp(43px, (100vh - min(24vh, 92px) - 90px) / 4, 56px); }
+    body:not(.z-krzyzakiem):not(.z-monitorem) #przycisk-ekran { --w: 4; left: auto; right: calc(10px + env(safe-area-inset-right)); }
   }
   /* Monitor i biurko (kod/silnik/stanowisko.js), wlaczane w opcjach. Leza pod gra. */
   #rama { z-index: 0; }
@@ -74,15 +87,27 @@
     background: linear-gradient(#a06a3c calc(var(--piksel) * 2), #5c3a20 0 calc(var(--piksel) * 16), #40260f 0 calc(var(--piksel) * 17), #5c3a20 0);
   }
   .blat { z-index: -3; }
-  /* Komputer: cale biurko pod sciana. */
-  body.z-monitorem:not(.dotyk) { background: #120e26; }
-  body:not(.dotyk) :is(.desktop, .blat), body.dotyk :is(.biurko, .szklanka) { display: none !important; }
-  body.bez-wiezy .wieza { display: none !important; }
+  /* Cale biurko pod sciana. Na telefonie i tablecie w pionie jest zamiast niego komputer pod monitorem, na blacie. */
+  body.z-monitorem { background: #120e26; }
   .wieza { left: calc(var(--piksel) * -138); top: calc(100% - var(--piksel) * 151); }
-  /* Na telefonie wieza jest o jedna dziesiata mniejsza, zeby miedzy nia a monitorem zostala przerwa. */
-  body.dotyk .wieza { width: calc(var(--piksel) * 102.6) !important; height: calc(var(--piksel) * 176.4) !important; left: calc(var(--piksel) * -118); top: auto; bottom: calc(var(--piksel) * -1 * min(43, var(--wolne, 0) + 3)); }
-  @media (orientation: portrait) { body.dotyk :is(.wieza, .stopa) { display: none !important; } }
-  @media (orientation: landscape) { body.dotyk :is(.desktop, .blat) { display: none !important; } }
+  body:not(.dotyk) :is(.desktop, .blat) { display: none !important; }
+  @media (orientation: portrait) {
+    body.dotyk { background: none; }
+    body.dotyk :is(.wieza, .stopa, .biurko, .szklanka) { display: none !important; }
+  }
+  @media (orientation: landscape) {
+    body.dotyk :is(.desktop, .blat) { display: none !important; }
+    /* Biurko zajmuje cala szerokosc, a krzyzak i przyciski leza na nim. */
+    body.dotyk.z-monitorem #pole { grid-area: 1 / 1 / 2 / 4; }
+    /* Wyspa iPhone'a odsuwa krzyzak od brzegu, wiec musi byc mniejszy, zeby nie wszedl na monitor. */
+    body.dotyk.z-monitorem #krzyzak { width: min(24vw - env(safe-area-inset-left), 45vh, 190px); }
+  }
+  /* Schowany interfejs: zostaje bomba i ledwie widoczny dzojstik w rogu, ktory go przywraca. */
+  body.na-biurku :is(#krzyzak, #przyciski button:not(#przycisk-bomba, #przycisk-biurko)) { visibility: hidden; }
+  body.na-biurku #przyciski #przycisk-biurko { border-color: transparent; background: none; opacity: 0.35; }
+  body.na-biurku #przyciski #przycisk-bomba { border-color: transparent; background: none; }
+  body.na-biurku #przycisk-bomba[data-stan="celuje"] canvas { filter: drop-shadow(0 0 5px #ffe14d) drop-shadow(0 0 5px #ffe14d); }
+
   /* Wylaczony monitor: obraz zapada sie do kreski i zostaje czern, a gra dziala dalej. */
   @keyframes gasnij { 45% { transform: scaleY(0.012); filter: brightness(4); } 95% { transform: scale(0.01, 0.012); filter: brightness(4); } to { transform: none; filter: brightness(0); } }
   @keyframes zapal { from { transform: scaleY(0.012); filter: brightness(4); } }
@@ -92,6 +117,13 @@
   /* Przyciski leza na wierzchu i przepuszczaja to, co pod nimi. */
   #krzyzak, #przyciski { position: relative; z-index: 3; }
   body.z-monitorem #przyciski button { background: rgba(32, 38, 63, 0.6); }
+
+  /* Rada, zeby grac w poziomie, w pionie nad gra. */
+  #rada { display: none; position: fixed; left: 0; right: 0; top: calc(66px + env(safe-area-inset-top)); justify-content: center; pointer-events: none; }
+  #rada canvas { width: auto; height: min(4.6vw, 26px); }
+  @media (orientation: portrait) { body.dotyk #rada { display: flex; } }
+  /* Tablet 3:4 i skladany telefon: gra zajelaby cala wysokosc, wiec zostawia miejsce na przyciski i rade. */
+  @media (orientation: portrait) and (min-aspect-ratio: 7/10) { body.dotyk #pole { margin-top: 96px; } }
 
   /* Niewidoczne pole, ktore otwiera klawiature telefonu. 16px, bo przy mniejszym iPhone przybliza strone. */
   #pisak { position: fixed; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; font-size: 16px; }
@@ -110,10 +142,15 @@
 <div id="pole"><div id="rama"><canvas id="ekran"></canvas><canvas id="ekran97" width="640" height="480" hidden></canvas></div></div>
 <canvas id="krzyzak" class="sterowanie" width="60" height="60"></canvas>
 <div id="przyciski" class="sterowanie">
+  <button id="przycisk-biurko" aria-label="Schowaj sterowanie" hidden></button>
   <button id="przycisk-ekran" aria-label="Pełny ekran"></button>
   <button id="przycisk-pauza" aria-label="Pauza"></button>
+  <button id="przycisk-muzyka" aria-label="Muzyka"></button>
+  <button id="przycisk-crt" aria-label="Linie starego monitora"></button>
+  <button id="przycisk-immersive" aria-label="Biurko z komputerem"></button>
   <button id="przycisk-bomba" aria-label="Bomba"></button>
 </div>
+<div id="rada" role="img" aria-label="Najlepiej grać w poziomie, prawdopodobnie"></div>
 <input id="pisak" type="text" maxlength="18" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" tabindex="-1" aria-label="Imię do rekordów">
 <p id="blad" hidden></p>
 

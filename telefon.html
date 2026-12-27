@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robbo na telefonie: podgląd na komputerze</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a2e3c; color: #e8ebf5; font: 15px/1.4 "Segoe UI", sans-serif; }
+  body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  header, footer { padding: 10px 14px; }
+  header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  footer { color: #b4b9cc; }
+  button, select { padding: 7px 11px; border: 1px solid #5c80e0; border-radius: 4px; background: #20263f; color: inherit; font: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { background: #ffe14d; border-color: #ffe14d; color: #14161f; }
+  #stol { display: grid; place-items: center; min-height: 0; }
+  iframe { border: 0; outline: 12px solid #0b0d14; border-radius: 2px; background: #000; }
+</style>
+</head>
+<body>
+<header id="gora"><select id="ekran" aria-label="Od czego zacząć"></select></header>
+<div id="stol"><iframe id="telefon" allow="fullscreen" title="Gra na telefonie"></iframe></div>
+<footer>Mysz działa jak palec: kliknięcie to stuknięcie, przeciągnięcie to przesunięcie. Tajna plansza: w pauzie przytrzymaj myszą OK i naciśnij strzałkę ← albo → na klawiaturze.</footer>
+<script>
+  // Podglad ukladu dotykowego na komputerze. Gra w ramce dostaje parametr ?telefon, w ktorym mysz zastepuje palec (dotyk.js).
+  const URZADZENIA = [['Galaxy S25 poziomo', 780, 360], ['S25 Ultra poziomo', 891, 412], ['iPhone 17 poziomo', 874, 402], ['Tablet poziomo', 1180, 820], ['Galaxy S25 pionowo', 360, 780], ['S25 Ultra pionowo', 412, 891], ['iPhone 17 pionowo', 402, 874], ['Tablet pionowo', 820, 1180]];
+  const POCZATKI = { 'Poziom 3': 'poziom=3', 'Od początku': '', Menu: 'scena=menu', 'Pomoc': 'scena=pomoc', 'Poziom 1 w wersji z 1997': 'poziom=1&rok=1997' };
+  const ramka = document.getElementById('telefon'), stol = document.getElementById('stol'), ekran = document.getElementById('ekran');
+  let [, w, h] = URZADZENIA[0];
+
+  function dopasuj() { // wieksze od okna zmniejsza, zeby bylo widac calosc
+    const skala = Math.min(1, (stol.clientWidth - 40) / w, (stol.clientHeight - 40) / h);
+    Object.assign(ramka.style, { width: w + 'px', height: h + 'px', transform: `scale(${skala})`, margin: `${(h * skala - h) / 2}px ${(w * skala - w) / 2}px` });
+  }
+  const uruchom = () => { ramka.src = `index.html?telefon&${POCZATKI[ekran.value]}`; };
+
+  for (const nazwa of Object.keys(POCZATKI)) ekran.add(new Option(nazwa));
+  ekran.onchange = uruchom;
+  for (const [nazwa, szer, wys] of URZADZENIA) {
+    const b = document.createElement('button');
+    b.textContent = `${nazwa} ${szer}×${wys}`;
+    b.setAttribute('aria-pressed', szer === w);
+    b.onclick = () => { // zmiana rozmiaru dziala jak obrocenie telefonu, gra trwa dalej
+      [w, h] = [szer, wys];
+      for (const inny of document.querySelectorAll('button')) inny.setAttribute('aria-pressed', inny === b);
+      dopasuj();
+      ramka.focus();
+    };
+    document.getElementById('gora').append(b);
+  }
+  addEventListener('resize', dopasuj);
+  ramka.onload = () => ramka.focus();
+  dopasuj();
+  uruchom();
+</script>
+</body>
+</html>
