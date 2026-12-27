@@ -147,13 +147,14 @@
       return [{ typ: 'bomba', x, y }];
     }
 
-    uplyw(ms) {
+    // msZegara: ile ubywa z czasu poziomu, gdy zegar idzie inaczej niz reszta gry.
+    uplyw(ms, msZegara = ms) {
       if (this.stan !== 'gra') return [];
       const zdarzenia = [];
       if (this.bomba && (this.bomba.ms -= ms) <= 0) zdarzenia.push(...this.wybuch());
       if (this.czas !== null) {
         const przed = Math.ceil(this.czas / 1000);
-        this.czas = Math.max(0, this.czas - ms);
+        this.czas = Math.max(0, this.czas - msZegara);
         const po = Math.ceil(this.czas / 1000);
         if (po < przed && po <= 10 && po > 0) zdarzenia.push({ typ: 'malo-czasu', sekundy: po });
         if (this.czas === 0 && this.stan === 'gra') zdarzenia.push(this.smierc());
