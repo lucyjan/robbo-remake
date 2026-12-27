@@ -2,10 +2,12 @@
 (function () {
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
-  const { ekran, napis, dzwiek, petla, pamiec, ustawienia, Gwiazdy, Lista, BARWY, podtytul, PALETA } = Robbo;
+  const { ekran, napis, dzwiek, petla, klawiatura, pamiec, ustawienia, Gwiazdy, Lista, BARWY, podtytul, PALETA } = Robbo;
 
   const TRUDNOSCI = { latwy: 'EASY', sredni: 'MEDIUM', trudny: 'HARD' };
 
+  // Przewijana zacheta do trybu z biurkiem, na dole menu. y: gora paska.
+  const PASEK_Y = 219, PRZERWA = 64, NA_SEKUNDE = 36;
   class ZLogo {
     constructor() {
       this.t = 0;
@@ -49,8 +51,34 @@
       if (k === 'cofnij') petla.idz(() => new Robbo.Tytul());
       else this.lista.klawisz(k);
     }
-  }
 
+    // Dopoki gracz nie widzial biurka z komputerem, zamiast stopki przewija sie zacheta, jak dawny <marquee>. Potem znika na zawsze.
+    get bezStopki() { return !ustawienia.znaBiurko; }
+    klikalne(x, y) { return !ustawienia.znaBiurko && y >= PASEK_Y - 4; }
+    klik(e) { const { x, y } = ekran.punkt(e.clientX, e.clientY); if (this.klikalne(x, y)) this.naBiurko(); }
+    dotknij(x, y) { return this.klikalne(x, y) ? this.naBiurko() : super.dotknij(x, y); }
+    naBiurko() {
+      dzwiek.graj('zatwierdz');
+      klawiatura.wcisnij('biurko');
+      klawiatura.pusc('biurko');
+    }
+    rysuj() {
+      super.rysuj();
+      if (!ustawienia.znaBiurko) this.rysujZachete();
+    }
+    rysujZachete() {
+      const { ctx } = ekran, a = 'TRY IMMERSIVE VIEW!', b = Robbo.dotyk.jest ? 'TAP HERE' : 'PRESS I', { ikonaBiurka } = Robbo.dotyk;
+      const doIkony = ekran.szerokosc(a) + 8, doB = doIkony + ikonaBiurka.width + 8, okres = doB + ekran.szerokosc(b) + PRZERWA;
+      ctx.save();
+      ctx.globalAlpha = 0.78 + 0.22 * Math.sin(this.t / 280); // delikatne migotanie
+      for (let x = -Math.floor(((this.t / 1000) * NA_SEKUNDE) % okres); x < ekran.W; x += okres) {
+        ekran.tekst(a, x, PASEK_Y + 5, PALETA.y);
+        ekran.obraz(ikonaBiurka, x + doIkony + 8, PASEK_Y + 8);
+        ekran.tekst(b, x + doB, PASEK_Y + 5, PALETA.c);
+      }
+      ctx.restore();
+    }
+  }
   class Opcje extends ZLogo {
     constructor() {
       super();

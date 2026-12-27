@@ -104,8 +104,8 @@
 
   // [obrazek, nazwa, dwa wiersze opisu]
   const RESZTA = [
-    [(t, y, klawisz) => (Robbo.dotyk.jest ? klawisz('prawo', klawisz('lewo', klawisz('OK', 14, y + 6), y + 6), y + 6) : klawisz('1-8', klawisz('ALT', 14, y + 6), y + 6)), 'SECRET CODES',
-      () => (Robbo.dotyk.jest ? 'PAUSE, HOLD OK, PRESS LEFT OR RIGHT.' : 'ALT AND A NUMBER STARTS THAT LEVEL.'), 'CHEATERS DO NOT GET HIGH SCORES.'],
+    [(t, y, klawisz) => klawisz('prawo', klawisz('lewo', klawisz(Robbo.dotyk.jest ? 'OK' : 'ALT', 14, y + 6), y + 6), y + 6), 'SECRET CODES',
+      () => (Robbo.dotyk.jest ? 'PAUSE, HOLD OK, PRESS LEFT OR RIGHT.' : 'ALT AND AN ARROW CHANGES THE LEVEL.'), 'CHEATERS DO NOT GET HIGH SCORES.'],
     [(t, y) => znudzony(t, 38, y + 8), 'BORED ROBOT', 'DO NOT TOUCH ANYTHING FOR A WHILE.', 'HE HAS FEELINGS TOO.'],
     [(t, y) => {
       ekran.prostokat(14, y - 2, 66, 36, PALETA.G); ekran.prostokat(15, y - 1, 64, 34, '#000000');

@@ -130,11 +130,11 @@
   // Ukosnik: jeden klawisz albo drugi. Bez niego naciska sie je po kolei.
   const STEROWANIE = [
     [['lewo', 'gora', 'dol', 'prawo'], 'MOVE (OR W A S D)'],
-    [['ENTER', 'prawo'], 'PLACE A BOMB ON THAT SIDE'],
+    [['ENTER', '/', 'SPACE', 'prawo'], 'PLACE A BOMB ON THAT SIDE'],
     [['BACKSPACE', '/', 'Z'], COFANIE],
     [['ESC', '/', 'P'], 'PAUSE'],
     [['M'], 'MUSIC ON / OFF'],
-    [['F'], 'FULL SCREEN'],
+    [['F'], 'FULL SCREEN ON / OFF'],
     [['C'], 'CRT SCREEN ON / OFF'],
     [['I'], 'IMMERSIVE MODE ON / OFF'],
   ];
@@ -242,7 +242,7 @@
           ekran.tekst(k, x, y + 3, PALETA.g);
           return x + 8;
         }, 32);
-        ekran.tekst(opis, 132, y + 3, PALETA.g);
+        ekran.tekst(opis, Robbo.dotyk.jest ? 132 : 146, y + 3, PALETA.g);
       });
     }
 
