@@ -67,8 +67,10 @@
   // Pisanki czekaja w kolejce (znalezione, ale jeszcze nie wlozone), az ktos patrzy na biurko i skonczy sie zart.
   function pilnuj() {
     if (wierciSie() && !skacze && !spokojnie) { skacze = true; requestAnimationFrame(skacz); }
-    const nazwa = stan.znalezione.find((n) => !stan.wlozone.includes(n));
-    if (trwa || otwarta || !widacBiurko() || wygaszacz.aktywny || impreza.trwa) { ostatnieMs = performance.now(); return; }
+    // W trakcie wygaszacza i imprezy przychodzi tylko pisanka za nie. Reszta czeka, az sie skoncza.
+    const tylko = wygaszacz.aktywny ? 'wygaszacz' : impreza.trwa ? 'cd' : null;
+    const nazwa = stan.znalezione.find((n) => !stan.wlozone.includes(n) && (!tylko || n === tylko));
+    if (trwa || otwarta || !widacBiurko() || (tylko && !nazwa)) { ostatnieMs = performance.now(); return; }
     if (!nazwa || performance.now() - ostatnieMs < KURA_PO_MS) return;
     if (spokojnie) { wloz(nazwa); return; }
     trwa = { nazwa, od: performance.now(), pierwsza: !stan.wlozone.length, odglosy: new Set() };

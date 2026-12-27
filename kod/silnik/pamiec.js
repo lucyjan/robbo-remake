@@ -31,9 +31,10 @@
   Robbo.pamiec = {
     zapiszUstawienia() { zapisz('ustawienia-2', Robbo.ustawienia); },
     // Logo z listy na te czolowke. To samo pokazuje sie, az ktos obejrzy je kilka razy, a potem nastepne. Pierwsze jest losowe.
-    nastepneLogo(lista) {
+    // naprzemian: za kazdym razem inne (kto juz widzial oba).
+    nastepneLogo(lista, naprzemian = false) {
       const { logo, ile = 0 } = czytaj('logo-2', {}), i = lista.indexOf(logo);
-      if (i >= 0 && ile < LOGO_RAZY) return logo;
+      if (i >= 0 && !naprzemian && ile < LOGO_RAZY) return logo;
       const nowe = i < 0 ? lista[Math.floor(Math.random() * lista.length)] : lista[(i + 1) % lista.length];
       zapisz('logo-2', { logo: nowe, ile: 0 });
       return nowe;

@@ -39,6 +39,7 @@
         x = Math.random() * (ekran.W - W);
         y = Math.random() * (ekran.H - H);
         wygaszacz.aktywny = true;
+        scena.wTle?.(); // gra w toku dostaje pauze
         Robbo.jajka.znajdz('wygaszacz');
       }
       x += (vx * PREDKOSC * dt) / 1000;
