@@ -15,16 +15,19 @@
   const KLUCZ_DO_DRZWI = { 2: '6', 3: '7', 4: '8', 5: '9' };
   const PUNKTY = { t: 150, o: 65, p: 1000, q: 500, l: 0, 6: 75, 7: 75, 8: 75, 9: 75, drzwi: 50, zniszczone: 25 };
 
+  // Limit czasu poziomu w sekundach albo null, gdy plansza go nie ma.
+  const czasPoziomu = ({ czas }, trudnosc) => (czas && typeof czas === 'object' ? czas[trudnosc] : czas ?? null);
+
   // A-B, C-D... : znak z pary do podanego.
   const para = (zbior, znak) => zbior[zbior.indexOf(znak) ^ 1];
 
   class Gra {
     // czas: limit w sekundach, zwykle prosto z planszy.
-    constructor(poziom, { trudnosc = 'sredni', zCzasem = true, czas = poziom.czas?.[trudnosc] } = {}) {
+    constructor(poziom, { trudnosc = 'sredni', zCzasem = true, czas = czasPoziomu(poziom, trudnosc) } = {}) {
       this.pokoje = poziom.pomieszczenia.map((wiersze) => wiersze.map((w) => [...w]));
       this.bomby = poziom.bomby;
       this.premia = poziom.premia;
-      this.czas = zCzasem ? czas * 1000 : null; // null: gra bez limitu
+      this.czas = zCzasem && czas ? czas * 1000 : null; // null: gra bez limitu
       this.czasMax = this.czas;
       this.punkty = 0;
       this.zycia = 0;       // zebrane w tym poziomie
@@ -258,5 +261,5 @@
     return kolejnosc;
   }
 
-  Object.assign(Robbo, { Gra, KIERUNKI, KOLUMNY, WIERSZE, TELEPORTY, PRZEJSCIA, para, spirala });
+  Object.assign(Robbo, { Gra, KIERUNKI, KOLUMNY, WIERSZE, TELEPORTY, PRZEJSCIA, para, spirala, czasPoziomu });
 })();

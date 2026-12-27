@@ -16,18 +16,21 @@
     // proba: tryb pracy nad gra, bez utraty zyc, bez zapisu i z powtarzaniem jednego poziomu.
     // zKodu: poziom wybrany tajnym kodem, wiec wynik nie liczy sie do rekordow.
     // oryginal: wersja z 1997 roku, bez zadnych ulatwien.
-    constructor({ plansze, stan, trudnosc, zCzasem, zapisz = () => {}, proba = false, zKodu = false, oryginal = false }) {
+    // edytor: funkcja, ktora wraca do edytora, gdy plansza jest probowana prosto z niego.
+    constructor({ plansze, stan, trudnosc, zCzasem, zapisz = () => {}, proba = false, zKodu = false, oryginal = false, edytor = null }) {
       this.plansze = plansze;
       this.zapisz = zapisz;
       this.proba = proba;
       this.zKodu = zKodu;
       this.oryginal = oryginal;
+      this.edytor = edytor;
       Object.assign(this, { nr: 0, punkty: 0, trudnosc, zCzasem }, stan);
       this.zycia = stan?.zycia ?? this.zyciaNaStart;
       this.zapamietaj();
     }
 
     get poziom() { return this.plansze.poziomy[this.nr]; }
+    get numer() { return (this.plansze.pierwszy || 1) + this.nr; } // ten, ktory widzi gracz
 
     get ulatwienia() { return this.oryginal ? {} : TRUDNOSCI[this.trudnosc]; }
     get zyciaNaStart() { return this.plansze.zycia + (this.ulatwienia.zycia || 0); }
@@ -48,7 +51,7 @@
 
     nowaGra() {
       const { poziom, trudnosc, zCzasem, ulatwienia } = this;
-      const czas = ulatwienia.czas ? Math.floor(poziom.czas.sredni * ulatwienia.czas) : poziom.czas[trudnosc];
+      const czas = ulatwienia.czas ? Math.floor(Robbo.czasPoziomu(poziom, 'sredni') * ulatwienia.czas) : Robbo.czasPoziomu(poziom, trudnosc);
       return new Robbo.Gra(poziom, { zCzasem, czas });
     }
 
