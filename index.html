@@ -122,8 +122,6 @@
   #rada { display: none; position: fixed; left: 0; right: 0; top: calc(66px + env(safe-area-inset-top)); justify-content: center; pointer-events: none; }
   #rada canvas { width: auto; height: min(4.6vw, 26px); }
   @media (orientation: portrait) { body.dotyk #rada { display: flex; } }
-  /* Tablet 3:4 i skladany telefon: gra zajelaby cala wysokosc, wiec zostawia miejsce na przyciski i rade. */
-  @media (orientation: portrait) and (min-aspect-ratio: 7/10) { body.dotyk #pole { margin-top: 96px; } }
 
   /* Niewidoczne pole, ktore otwiera klawiature telefonu. 16px, bo przy mniejszym iPhone przybliza strone. */
   #pisak { position: fixed; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; font-size: 16px; }
