@@ -10,6 +10,7 @@
 
   let scena = null;
   let zmiana = null; // {nowa, ms, podmieniona}
+  let spi = false;   // na wierzchu jest inna strona (zob. pelnyEkran.js)
 
   // --- Klawiatura ---
   const KLAWISZE = {
@@ -22,6 +23,7 @@
   let kolejka = []; // szybkie nacisniecia czekaja na koniec biezacego ruchu
 
   addEventListener('keydown', (e) => {
+    if (spi) return;
     dzwiek.odblokuj();
     if (e.ctrlKey || e.metaKey || e.altKey || !scena) return;
     if (scena.znak && !zmiana) { // scena czyta tekst, np. imie do rekordow
@@ -71,7 +73,7 @@
 
   // Gdy karta jest w tle (np. dzwoni telefon), gra czeka.
   document.addEventListener('visibilitychange', () => {
-    dzwiek.wstrzymaj(document.hidden);
+    dzwiek.wstrzymaj(document.hidden || spi);
     if (document.hidden) { wcisniete.clear(); scena?.wTle?.(); }
   });
 
@@ -86,24 +88,25 @@
     else akcja();
   }
   const przelaczPelnyEkran = () => zaZgoda(zmienPelnyEkran);
+  const { pelnyEkran } = Robbo, klawisze = pelnyEkran.okno.navigator.keyboard;
   async function zmienPelnyEkran() {
     try {
-      if (document.fullscreenElement) {
+      if (pelnyEkran.jest) {
         wyjscieKlawiszemF = true;
-        await document.exitFullscreen();
+        await pelnyEkran.wylacz();
         return;
       }
-      await document.documentElement.requestFullscreen();
+      await pelnyEkran.wlacz();
     } catch { return; } // przegladarka odmowila, gramy dalej w oknie
     try {
-      await navigator.keyboard.lock(['Escape']);
+      await klawisze.lock(['Escape']);
       escJestNasz = true;
     } catch { escJestNasz = false; }
   }
-  document.addEventListener('fullscreenchange', () => {
-    if (document.fullscreenElement) return;
-    if (!escJestNasz && !wyjscieKlawiszemF && !zmiana && !scena.znak) scena.klawisz?.('cofnij');
-    if (escJestNasz) navigator.keyboard.unlock();
+  pelnyEkran.naZmiane(() => {
+    if (pelnyEkran.jest || !scena) return;
+    if (!spi && !escJestNasz && !wyjscieKlawiszemF && !zmiana && !scena.znak) scena.klawisz?.('cofnij');
+    if (escJestNasz) klawisze.unlock();
     escJestNasz = wyjscieKlawiszemF = false;
   });
 
@@ -160,6 +163,7 @@
 
   let poprzednio = 0;
   function klatka(teraz) {
+    if (spi) return;
     const dt = Math.min(50, teraz - poprzednio);
     poprzednio = teraz;
     if (zmiana) {
@@ -197,6 +201,7 @@
     },
     get scena() { return scena; },
     get zmieniaScene() { return Boolean(zmiana); },
+    uspij() { spi = true; wcisniete.clear(); },
     przelaczPelnyEkran, zaZgoda,
   };
   Robbo.klawiatura = klawiatura;
