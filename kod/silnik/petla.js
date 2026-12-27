@@ -38,7 +38,9 @@
   addEventListener('blur', () => wcisniete.clear());
   addEventListener('pointerdown', (e) => {
     dzwiek.odblokuj();
-    if (e.pointerType !== 'touch' && !zmiana) scena?.klik?.();
+    if (Robbo.dotyk.toPalec(e) || zmiana || !scena?.klik) return;
+    wygaszacz.aktywnosc();
+    scena.klik();
   });
   addEventListener('pointerup', () => dzwiek.odblokuj()); // na telefonach dzwiek wolno wlaczyc dopiero tu
 
@@ -52,12 +54,13 @@
   // zapas: o ile ms pozniej niz zwykle przytrzymanie zamienia sie w marsz.
   function wcisnij(k, zapas = 0) {
     if (!scena) return;
+    wygaszacz.aktywnosc();
     if (k !== 'biurko' && k !== 'pelny-ekran' && zamknieta()) return;
-    if (scena.znak && !zmiana) { if (k === 'akcja') scena.znak('Enter'); return; }
     wcisniete.set(k, performance.now() + zapas);
     if (k === 'muzyka') return przelaczMuzyke();
     if (k === 'pelny-ekran') return void przelaczPelnyEkran();
     if (k === 'crt' || k === 'biurko') return przelaczWyglad(k);
+    if (scena.znak && !zmiana) { if (k === 'akcja') scena.znak('Enter'); return; }
     if (zmiana) return;
     if ((KIERUNKI[k] || k === 'akcja') && kolejka.length < 4) kolejka.push(k);
     scena.klawisz?.(k);
@@ -109,6 +112,7 @@
     const { ustawienia } = Robbo;
     if (ustawienia.muzyka) { poprzedniaGlosnosc = ustawienia.muzyka; ustawienia.muzyka = 0; } else ustawienia.muzyka = poprzedniaGlosnosc;
     dzwiek.ustawGlosnosc();
+    Robbo.pamiec.zapiszUstawienia();
   }
 
   const klawiatura = {

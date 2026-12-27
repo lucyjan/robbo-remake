@@ -3,15 +3,31 @@
 (function () {
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
-  const { ekran, dzwiek, petla, klawiatura, ustawienia, plotno, KIERUNKI, PALETA } = Robbo;
+  const { ekran, dzwiek, petla, klawiatura, wygaszacz, ustawienia, plotno, KIERUNKI, PALETA } = Robbo;
   const PRZESUNIECIE = 20;      // px: o tyle trzeba przesunac palec, zeby to byl ruch
   const ZAPAS_PRZESUNIECIA = 120; // ms: palec odrywa sie wolniej niz klawisz, wiec marsz zaczyna sie pozniej
   const pole = document.getElementById('pole');
   const krzyzak = document.getElementById('krzyzak');
   const pisak = document.getElementById('pisak');
 
+  // ?telefon: podglad telefonu na komputerze (telefon.html), w ktorym mysz dziala jak palec.
+  const udawany = new URLSearchParams(location.search).has('telefon');
+  const pionowo = matchMedia('(orientation: portrait)');
+
   const dotyk = {
-    jest: matchMedia('(pointer: coarse)').matches,
+    udawany,
+    jest: udawany || matchMedia('(pointer: coarse)').matches,
+    toPalec: (e) => e.pointerType === 'touch' || udawany,
+    // Przycisk z dzojstikiem chowa interfejs: zostaje on i bomba. Gra sie przesuwaniem palca, a stukac mozna w komputer i kawe.
+    naBiurku: false,
+    // W poziomie krzyzak lezy na biurku, wiec w trakcie gry stukniecia w biurko nic nie robia.
+    get biurkoDziala() { return pionowo.matches || dotyk.naBiurku || !(petla.scena instanceof Robbo.Plansza); },
+    get moznaNaBiurko() { return dotyk.jest && ustawienia.monitor && !pionowo.matches; },
+    biurko(tak) {
+      dotyk.naBiurku = tak;
+      document.body.classList.toggle('na-biurku', tak);
+      wygaszacz.aktywnosc();
+    },
     // Uklad strony: przyciski sa zawsze na ekranach dotykowych, krzyzak mozna wylaczyc w opcjach.
     odswiez() {
       document.body.classList.toggle('dotyk', dotyk.jest);
@@ -25,11 +41,14 @@
       pisak.focus();
     },
   };
+  // W pionie na wolnym miejscu nad gra jest rada, zeby obrocic telefon.
+  document.getElementById('rada').append(Robbo.napis('BEST EXPERIENCE IN LANDSCAPE.', 1, [PALETA.c]), Robbo.napis('PROBABLY.', 1, [PALETA.m]));
+
   // Podpis zachecajacy do przejscia dalej.
   Robbo.zacheta = () => (dotyk.jest ? 'TAP THE SCREEN' : 'PRESS ENTER');
 
   addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'touch' || dotyk.jest) return;
+    if (!dotyk.toPalec(e) || dotyk.jest) return;
     dotyk.jest = true; // np. laptop z ekranem dotykowym
     dotyk.odswiez();
   }, true);
@@ -42,8 +61,15 @@
       if (k === this.k) return;
       if (this.k) klawiatura.pusc(this.k);
       this.k = k;
-      if (k) klawiatura.wcisnij(k, this.zapas);
+      if (!k || tajnyKod(k)) return;
+      klawiatura.wcisnij(k, this.zapas);
     }
+  }
+  // W pauzie przytrzymane OK (bomba) i strzalka w bok to sasiednia plansza.
+  function tajnyKod(k) {
+    if (!glowny.czeka || !petla.scena?.pauza || !Robbo.kody.sasiedni(k)) return false;
+    glowny.czeka = false; // puszczenie OK juz nic nie wybierze
+    return true;
   }
   const zPrzesuniecia = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'prawo' : 'lewo') : dy > 0 ? 'dol' : 'gora');
   const nacisnij = (k) => { klawiatura.wcisnij(k); klawiatura.pusc(k); };
@@ -51,7 +77,7 @@
   // --- Przesuwanie i stukanie po planszy ---
   const palec = { id: null, x: 0, y: 0, ruszyl: false, stuknal: false, kierunek: new Kierunek(ZAPAS_PRZESUNIECIA) };
   pole.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'touch' || palec.id !== null) return;
+    if (!dotyk.toPalec(e) || palec.id !== null) return;
     Object.assign(palec, { id: e.pointerId, x: e.clientX, y: e.clientY, ruszyl: false, stuknal: false });
     pole.setPointerCapture(e.pointerId);
   });
@@ -83,9 +109,10 @@
     dzwiek.odblokuj();
     const { scena } = petla;
     if (!scena || petla.zmieniaScene) return;
+    if (dotyk.biurkoDziala && Robbo.stanowisko.stuknij(cx, cy)) return;
     const { x, y } = ekran.punkt(cx, cy);
-    if (scena.dotknij) scena.dotknij(x, y);
-    else nacisnij('akcja');
+    if (!scena.dotknij) nacisnij('akcja');
+    else if (scena.dotknij(x, y) !== false) wygaszacz.aktywnosc();
   }
 
   // --- Krzyzak: palec moze sie po nim slizgac bez odrywania ---
@@ -144,10 +171,17 @@
     for (const p of prostokaty) ctx.fillRect(...p);
   };
 
-  const glowny = przycisk('przycisk-bomba', 'pointerdown', () => {
+  const glowny = przycisk('przycisk-bomba', 'pointerdown', (e) => {
     if (petla.scena?.znak) pisak.blur();
-    nacisnij('akcja');
+    glowny.element.setPointerCapture(e.pointerId);
+    glowny.czeka = Boolean(petla.scena?.pauza); // w pauzie dziala dopiero po puszczeniu (zob. tajnyKod)
+    if (!glowny.czeka) nacisnij('akcja');
   });
+  glowny.element.addEventListener('pointerup', () => {
+    if (glowny.czeka && petla.scena?.pauza) nacisnij('akcja'); // pauza mogla sie tymczasem skonczyc
+    glowny.czeka = false;
+  });
+  glowny.element.addEventListener('pointercancel', () => { glowny.czeka = false; });
   // Ten sam przycisk podklada bombe w grze, a wszedzie indziej zatwierdza jak Enter, wiec pokazuje, co teraz zrobi.
   // Scena moze podac przyciskAkcji: 'bomba', 'brak' (nie ma bomb) albo 'celuje'. Bez tego jest OK.
   const napisOk = Robbo.napis('OK', 1, [PALETA.w, PALETA.y, PALETA.Y]);
@@ -162,7 +196,11 @@
 
   // Drugi przycisk dziala jak Esc: w grze to pauza, a w menu i oknach X, czyli powrot.
   // Scena moze podac przyciskCofania: 'pauza', 'wroc' (domyslnie) albo 'ukryty', gdy nie ma do czego wracac.
-  const drugi = przycisk('przycisk-pauza', 'pointerdown', () => nacisnij('cofnij'));
+  // Dziala tez przy klawiaturze zamknietej na kluczyk, bo inaczej nie byloby jak do niego wrocic.
+  const drugi = przycisk('przycisk-pauza', 'pointerdown', () => {
+    if (Robbo.stanowisko.zablokowana()) petla.scena?.klawisz?.('cofnij');
+    else nacisnij('cofnij');
+  });
   const PAUZA = [[4, 3, 3, 10], [9, 3, 3, 10]];
   const IKS = Array.from({ length: 9 }, (_, i) => [[3 + i, 3 + i, 2, 2], [11 - i, 3 + i, 2, 2]]).flat();
   function pokazDrugi(stan) {
@@ -173,11 +211,56 @@
     drugi.element.setAttribute('aria-label', stan === 'pauza' ? 'Pauza' : 'Wróć');
   }
 
+  // Obrazek z warstw prostokatow: pierwsza zolta, druga wycieta z niej, trzecia znowu zolta.
+  function ikona(ctx, warstwy) {
+    warstwy.forEach((prostokaty, i) => { if (i % 2) for (const p of prostokaty) ctx.clearRect(...p); else paski(ctx, prostokaty); });
+  }
+
+  // Dzojstik chowa i pokazuje interfejs. Jest tylko tam, gdzie krzyzak zaslania komputer.
+  const dzojstik = przycisk('przycisk-biurko', 'pointerdown', () => dotyk.biurko(!dotyk.naBiurku));
+  ikona(dzojstik.ctx, [
+    [[6, 0, 4, 1], [5, 1, 6, 4], [6, 5, 4, 1], [7, 6, 2, 5], [3, 10, 10, 1], [2, 11, 12, 1], [1, 12, 14, 3]],
+    [[6, 1, 2, 1], [6, 2, 1, 1], [3, 13, 2, 1], [11, 13, 2, 1]],
+  ]);
+  // Przelaczniki zamiast klawiszy M, C i I. Wylaczony jest przygaszony.
+  const PRZELACZNIKI = [ // [przycisk, ustawienie, klawisz, obrazek]
+    ['przycisk-muzyka', 'muzyka', 'muzyka', [[[6, 2, 8, 2], [6, 2, 2, 10], [12, 2, 2, 8], [3, 10, 5, 4], [9, 8, 5, 4]]]], // nuta
+    ['przycisk-crt', 'crt', 'crt', [ // stary telewizor z antenami
+      [[3, 0, 2, 1], [5, 1, 1, 1], [6, 2, 1, 1], [11, 0, 2, 1], [10, 1, 1, 1], [9, 2, 1, 1], [1, 3, 14, 1], [0, 4, 16, 9], [1, 13, 14, 1], [2, 14, 2, 1], [12, 14, 2, 1]],
+      [[1, 4, 14, 9]],
+      [[2, 5, 9, 1], [2, 7, 9, 1], [2, 9, 9, 1], [2, 11, 9, 1], [12, 5, 2, 2], [12, 8, 2, 2]],
+    ]],
+    ['przycisk-immersive', 'monitor', 'biurko', [[[1, 3, 4, 10], [6, 3, 9, 1], [6, 10, 9, 1], [6, 3, 1, 8], [14, 3, 1, 8], [9, 11, 3, 1], [8, 12, 5, 1], [0, 14, 16, 1]]]], // komputer na biurku
+  ].map(([id, ustawienie, k, obrazek]) => {
+    const { element, ctx } = przycisk(id, 'pointerdown', () => nacisnij(k));
+    ikona(ctx, obrazek);
+    return () => element.classList.toggle('wylaczony', !ustawienia[ustawienie]);
+  });
+
+  // Bomba (OK) ma stale miejsce i rozmiar, a schowanie interfejsu zabiera jej tylko ramke. Gdzie zaslanialaby szklanke, stoi nad nia.
+  let ukladBomby = '';
+  function ustawBombe() {
+    const uklad = [innerWidth, innerHeight, dotyk.moznaNaBiurko, ekran.szerokoscNaStronie()].join();
+    if (uklad === ukladBomby) return;
+    ukladBomby = uklad;
+    const b = glowny.element;
+    b.style.cssText = '';
+    if (!dotyk.moznaNaBiurko) return;
+    const s = document.querySelector('.szklanka').getBoundingClientRect(), r = b.getBoundingClientRect();
+    if (r.left >= s.left + s.width * 0.9) return; // stoi obok (dalej na prawo jest juz tylko cien szklanki)
+    const bok = Math.floor(Math.min(r.width, innerWidth - document.querySelector('.obudowa').getBoundingClientRect().right - 8)); // na prawo od monitora
+    const gora = Math.floor(s.top - bok - 2), kolumna = document.getElementById('przycisk-immersive').getBoundingClientRect();
+    const prawo = gora < kolumna.bottom ? kolumna.left : innerWidth; // nie wchodzi na przyciski w rogu
+    b.style.cssText = `position: fixed; width: ${bok}px; left: ${Math.floor(Math.min((s.left + s.right - bok) / 2, prawo - bok - 4))}px; top: ${gora}px`;
+  }
   dotyk.pokazPrzyciski = (scena) => {
+    dzojstik.element.hidden = !dotyk.moznaNaBiurko;
+    for (const odswiez of PRZELACZNIKI) odswiez();
+    if (dotyk.naBiurku && !dotyk.moznaNaBiurko) dotyk.biurko(false); // np. telefon sie obrocil
     pokazGlowny(scena.przyciskAkcji || 'ok');
     pokazDrugi(scena.przyciskCofania || 'wroc');
+    ustawBombe();
   };
-
   // Pelny ekran wolno wlaczyc dopiero przy 'click'. iPhone nie pozwala na to stronom, wiec tam przycisku nie ma.
   const pelny = przycisk('przycisk-ekran', 'click', () => petla.przelaczPelnyEkran());
   function rysujPelny() {
@@ -191,6 +274,7 @@
   rysujPelny();
   const jakAplikacja = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
   pelny.element.hidden = !document.fullscreenEnabled || Boolean(jakAplikacja);
+
   // --- Pisanie z klawiatury telefonu (imie do rekordow) ---
   pisak.addEventListener('input', () => petla.scena?.tekst?.(pisak.value));
   pisak.addEventListener('keydown', (e) => {
@@ -199,6 +283,9 @@
     pisak.blur();
     petla.scena?.znak?.('Enter');
   });
+
+  // W podgladzie na komputerze mysz to jeden palec, wiec tajny kod konczy strzalka z klawiatury.
+  if (udawany) addEventListener('keydown', (e) => { if (tajnyKod({ ArrowLeft: 'lewo', ArrowRight: 'prawo' }[e.key])) e.stopImmediatePropagation(); }, true);
 
   Robbo.dotyk = dotyk;
   dotyk.odswiez();

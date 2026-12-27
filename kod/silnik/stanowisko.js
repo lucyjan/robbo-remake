@@ -1,14 +1,14 @@
 // Ozdoba wlaczana w opcjach: bezowy monitor wokol gry, a dookola komputer, biurko i szklanka kawy.
-// Na komputerze zawsze widac cale biurko, wiec gra dopasowuje do niego swoj rozmiar.
-// Na telefonie gra ma pelny rozmiar, a ozdoby zajmuja tylko puste miejsce i moga wychodzic poza ekran.
+// Zawsze widac cale biurko, wiec gra dopasowuje do niego swoj rozmiar. Wyjatek: telefon i tablet w pionie,
+// gdzie zamiast wiezy i szklanki jest komputer pod monitorem.
 // Wymiary sa w pikselach gry (zmienna CSS --piksel), a o tym, co gdzie widac, decyduje CSS w index.html.
 (function () {
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
-  const { ekran, dzwiek, impreza, petla, klawiatura, plotno, napis, ustawienia, PALETA } = Robbo;
+  const { ekran, dzwiek, impreza, petla, wygaszacz, klawiatura, plotno, napis, ustawienia, PALETA } = Robbo;
   const [JASNY, BEZ, CIEMNY, CIEN] = ['#e8dcc0', '#c4b592', '#8a7c5c', '#544a34'];
   const ZIELONY = PALETA.e, ZOLTY = PALETA.y;
-  const rama = document.getElementById('rama'), pole = document.getElementById('pole');
+  const rama = document.getElementById('rama');
   const u = (n) => `calc(var(--piksel) * ${n})`;
 
   // --- Stan biurka. Dzialaja: wylacznik, TURBO, RESET, zamek na kluczyk, tacka CD, stacja dyskietek, wylacznik monitora i szklanka z kawa ---
@@ -165,6 +165,7 @@
     p(x + 18, y + 8, 22, 6, CIEMNY); p(x + 19, y + 9, 20, 5, JASNY); // wglebienie na palec
     dioda(p, x + 7, y + 10, 5, 2, ZIELONY, () => pc.czyta && performance.now() % 320 < 200); p(x + 45, y + 10, 8, 4, CIEMNY); p(x + 45, y + 10, 8, 1, JASNY);
   }
+
   // --- Panel z przyciskami, w bezowym wglebieniu: MHz, Turbo, Reset, zamek i wlacznik. Rozmiar 96x38 ---
   function guzikOkragly(p, sx, sy, nazwa) {
     ruchomy(() => {
@@ -215,28 +216,57 @@
   const polaPanelu = (x, y) => [['turbo', 29, 50], ['reset', 50, 69], ['zamek', 69, 80], ['zasilanie', 80, 97]].map(([nazwa, a, b]) => [nazwa, x + a, y, x + b, y + 38]);
   const poleStacji = (x, y) => ['stacja', x, y, x + STACJA_W, y + 16];
   const poleCd = (x, y) => ['cd', x, y, x + CD_W, y + 18];
+  // Mysz klika od razu, a stukniecia palcem przekazuje dotyk.js (stuknij).
+  const klikalne = new Map(); // canvas -> pola
+  function poleW(canvas, cx, cy) {
+    const r = canvas.getBoundingClientRect(), x = ((cx - r.left) / r.width) * canvas.width, y = ((cy - r.top) / r.height) * canvas.height;
+    return klikalne.get(canvas)?.find(([, lewo, gora, prawo, dol]) => x >= lewo && x < prawo && y >= gora && y < dol)?.[0];
+  }
+  function wcisnij(nazwa) {
+    pc.wcisniety = nazwa;
+    odrysuj();
+    setTimeout(() => { pc.wcisniety = null; odrysuj(); }, 160);
+  }
+  function zadzialaj(nazwa) {
+    dzwiek.odblokuj();
+    wygaszacz.aktywnosc();
+    AKCJE[nazwa]();
+  }
+  // Element pod palcem, a gdy stukniecie minelo go o wlos i nie trafilo w obraz gry, to najblizszy. Zwraca, czy cos zadzialalo.
+  const ZAPAS_PALCA = 14; // px ekranu
+  function stuknij(cx, cy) {
+    if (!ustawienia.monitor) return false;
+    let nazwa = null, najblizej = document.elementFromPoint(cx, cy)?.closest('#ekran, #ekran97') ? 0 : ZAPAS_PALCA;
+    for (const [canvas, pola] of klikalne) {
+      if (!canvas.offsetParent) continue; // niewidoczny w tym ukladzie
+      const r = canvas.getBoundingClientRect(), skala = r.width / canvas.width;
+      for (const [kto, lewo, gora, prawo, dol] of pola) {
+        const dx = Math.max(r.left + lewo * skala - cx, cx - r.left - prawo * skala, 0), dy = Math.max(r.top + gora * skala - cy, cy - r.top - dol * skala, 0);
+        const daleko = Math.hypot(dx, dy);
+        if (daleko < najblizej) [nazwa, najblizej] = [kto, daleko];
+      }
+    }
+    if (!nazwa) return false;
+    wcisnij(nazwa);
+    zadzialaj(nazwa);
+    return true;
+  }
   function klikalny(canvas, pola) {
-    const pod = (e) => {
-      const r = canvas.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * canvas.width, y = ((e.clientY - r.top) / r.height) * canvas.height;
-      return pola.find(([, lewo, gora, prawo, dol]) => x >= lewo && x < prawo && y >= gora && y < dol)?.[0];
-    };
+    klikalne.set(canvas, pola);
     let nacisniety;
-    canvas.addEventListener('pointermove', (e) => { canvas.style.cursor = pod(e) ? 'pointer' : ''; });
+    canvas.addEventListener('pointermove', (e) => { canvas.style.cursor = poleW(canvas, e.clientX, e.clientY) ? 'pointer' : ''; });
     canvas.addEventListener('pointerdown', (e) => {
-      nacisniety = pod(e);
+      nacisniety = Robbo.dotyk.toPalec(e) ? null : poleW(canvas, e.clientX, e.clientY);
       if (!nacisniety) return;
       e.stopPropagation(); // to klikniecie nie jest dla gry
-      pc.wcisniety = nacisniety;
-      odrysuj();
-      setTimeout(() => { pc.wcisniety = null; odrysuj(); }, 160);
+      wcisnij(nacisniety);
     });
     canvas.addEventListener('click', (e) => {
       const nazwa = nacisniety;
       nacisniety = null;
-      if (!nazwa || pod(e) !== nazwa) return;
+      if (!nazwa || poleW(canvas, e.clientX, e.clientY) !== nazwa) return;
       e.stopPropagation();
-      dzwiek.odblokuj();
-      AKCJE[nazwa]();
+      zadzialaj(nazwa);
     });
   }
   // Komputer startuje z dyskietki (gra z 1997 roku), a gdy jej nie ma, z dysku twardego.
@@ -267,7 +297,8 @@
     const [x, y] = naWiezy === '.wieza' ? [8, 9] : [114, 13];
     const tacka = [(r.left + (x + CD_W / 2) * skala) / piksel, (r.top + (y + 8) * skala) / piksel];
     const gora = rama.getBoundingClientRect(), nad = naWiezy === '.wieza' ? r.top / piksel : gora.top / piksel - 14;
-    return { tacka, kula: [naWiezy === '.wieza' ? tacka[0] : (gora.left + gora.width / 2) / piksel, Math.max(26, nad - 34)] };
+    // Na telefonie kula wisi ponizej przyciskow w rogach.
+    return { tacka, kula: [naWiezy === '.wieza' ? Math.max(28, tacka[0]) : (gora.left + gora.width / 2) / piksel, Math.max(naTelefonie() ? 64 / piksel + 22 : 26, nad - 34)] };
   }
   function przerwijImpreze() {
     if (!pc.cd) return;
@@ -413,6 +444,7 @@
     };
     para(0);
   }
+
   function komputerPodMonitorem() { // na telefonie w pionie
     const miejsce = { left: u(2), top: `calc(100% + ${u(28)})` };
     const [ctx, p] = rysunek('desktop', 332, 62, miejsce);
@@ -429,10 +461,9 @@
   }
 
   // --- Wlaczanie i dopasowanie do okna ---
-  // Wylaczony monitor jest czarny. Gdy wylacznik nie miesci sie na ekranie (telefon w poziomie), obraz wraca, zeby nikt nie utknal.
+  // Wylaczony monitor jest czarny.
   function pokazEkran() {
-    const pasek = rama.querySelector('.pasek')?.getBoundingClientRect();
-    const ciemny = ustawienia.monitor && !pc.ekran && Boolean(pasek) && pasek.bottom <= innerHeight + 2;
+    const ciemny = ustawienia.monitor && !pc.ekran;
     const bylCiemny = document.body.classList.contains('ciemny');
     document.body.classList.toggle('ciemny', ciemny);
     if (!bylCiemny || ciemny) return;
@@ -441,19 +472,12 @@
   }
 
   const naTelefonie = () => document.body.classList.contains('dotyk');
-  // Komputer: wieza po lewej, szklanka po prawej, obudowa u gory, a na dole podstawka i kawalek biurka.
+  // Wieza po lewej, szklanka po prawej, obudowa u gory, a na dole podstawka i kawalek biurka.
   const BIURKO = { lewo: 142, prawo: 82, gora: 16, dol: 46 };
-  ekran.ustawOtoczenie(() => (ustawienia.monitor && !naTelefonie() ? BIURKO : null));
-
-  // Telefon: ile jest wolnego miejsca nad i pod gra (korzysta z tego CSS) i czy wieza zmiesci sie z boku.
-  function zmierz() {
-    const r = rama.getBoundingClientRect(), p = pole.getBoundingClientRect(), piksel = r.width / ekran.W;
-    if (!piksel) return;
-    rama.style.setProperty('--wolne', Math.max(0, (p.height - r.height) / 2 / piksel).toFixed(2));
-    document.body.classList.toggle('bez-wiezy', naTelefonie() && r.left / piksel < 112);
-    pokazEkran();
-  }
-
+  // Telefon i tablet w pionie: komputer lezy pod monitorem, nad krzyzakiem.
+  const POD_MONITOREM = { lewo: 0, prawo: 0, gora: 14, dol: 92 };
+  const pionowo = matchMedia('(orientation: portrait)');
+  ekran.ustawOtoczenie(() => (!ustawienia.monitor ? null : naTelefonie() && pionowo.matches ? POD_MONITOREM : BIURKO));
   function animuj() {
     if (document.hidden || !ustawienia.monitor) return;
     const t = performance.now();
@@ -468,8 +492,8 @@
     wlacz, wersja1997,
     wlozDyskietke() { stanStacji('pelna'); }, // od razu, bez animacji
     tempoZegara: tempo,
-    // Klawiatura zamknieta na kluczyk. Na telefonie w poziomie zamek jest zasloniety, wiec tam nie dziala.
-    zablokowana: () => ustawienia.monitor && pc.zablokowany && !(naTelefonie() && matchMedia('(orientation: landscape)').matches),
+    stuknij,
+    zablokowana: () => ustawienia.monitor && pc.zablokowany, // klawiatura zamknieta na kluczyk
     urodziny: () => ustawienia.monitor && pc.cd,
     poKawie: () => ustawienia.monitor && pc.kofeina > 0,
     uplyw(dt) { pc.kofeina = Math.max(0, pc.kofeina - dt); }, // kofeina dziala tylko w czasie gry
@@ -483,17 +507,13 @@
       }
       if (ustawienia.monitor && !gotowe) {
         monitor(); wieza(); szklanka(); komputerPodMonitorem();
-        const obserwator = new ResizeObserver(zmierz);
-        obserwator.observe(rama);
-        obserwator.observe(pole);
         setInterval(animuj, 160);
         gotowe = true;
       }
       document.body.classList.toggle('z-monitorem', ustawienia.monitor);
       Robbo.dotyk.odswiez();
       dzwiek.szybkoscMuzyki(tempo());
-      if (gotowe) zmierz();
-      else pokazEkran();
+      pokazEkran();
     },
   };
 })();

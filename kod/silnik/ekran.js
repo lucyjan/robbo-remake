@@ -115,7 +115,7 @@
   const warstwa97 = { ctx: canvas97.getContext('2d'), pokaz(tak) { if (canvas97.hidden === tak) canvas97.hidden = !tak; } };
 
   Robbo.ekran = {
-    W, H, ctx, warstwa97, dopasuj, punkt, kafel, kafelNa, tekst, tekstSrodek, szerokosc, obraz, prostokat, okno,
+    W, H, ctx, warstwa97, dopasuj, punkt, szerokoscNaStronie: () => rama.offsetWidth, kafel, kafelNa, tekst, tekstSrodek, szerokosc, obraz, prostokat, okno,
     ustawOtoczenie(funkcja) { otoczenie = () => funkcja() || BEZ_OTOCZENIA; },
     crt(wlacz) { rama.classList.toggle('crt', wlacz); },
     klatki: Object.keys(arkusz.klatki),

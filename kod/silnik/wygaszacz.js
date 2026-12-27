@@ -28,6 +28,7 @@
   const wygaszacz = {
     poMs: 60000,
     aktywny: false,
+    aktywnosc() { bezczynnosc = 0; },
 
     krok(dt, scena) {
       if (!scena || !(scena.spoczynek ?? true)) { bezczynnosc = 0; return; }
@@ -60,18 +61,27 @@
     },
   };
 
-  // Pierwszy klawisz albo dotkniecie tylko budzi ekran i nie trafia do gry.
-  // Sam ruch myszy nic nie znaczy, bo latwo ja potracic i wygaszacz prawie nigdy by sie nie wlaczyl.
-  function obudz(e) {
-    bezczynnosc = 0;
-    if (!wygaszacz.aktywny) return;
-    wygaszacz.aktywny = false;
-    efekty.czysc();
+  // Odliczanie zeruje klawisz albo dzialanie, ktore cos zmienilo (aktywnosc). Puste stukniecie i ruch myszy nic nie znacza.
+  // Spiacy ekran budzi klawisz, przycisk albo dotkniecie obrazu gry. To pierwsze nacisniecie nie trafia do gry.
+  function polknij(e) {
     e.stopImmediatePropagation();
     e.preventDefault();
   }
-  addEventListener('keydown', obudz, true);
-  addEventListener('pointerdown', obudz, true);
-
+  function obudz() {
+    wygaszacz.aktywny = false;
+    wygaszacz.aktywnosc();
+    efekty.czysc();
+  }
+  addEventListener('keydown', (e) => {
+    if (wygaszacz.aktywny) { obudz(); polknij(e); } else wygaszacz.aktywnosc();
+  }, true);
+  let bezKlikniecia = 0; // po takim nacisnieciu przychodzi jeszcze 'click', ktory tez trzeba pominac
+  addEventListener('pointerdown', (e) => {
+    if (!wygaszacz.aktywny) return;
+    if (e.target.closest?.('button, #krzyzak, #ekran, #ekran97')) obudz();
+    bezKlikniecia = performance.now() + 600;
+    polknij(e);
+  }, true);
+  addEventListener('click', (e) => { if (performance.now() < bezKlikniecia) polknij(e); }, true);
   Robbo.wygaszacz = wygaszacz;
 })();
