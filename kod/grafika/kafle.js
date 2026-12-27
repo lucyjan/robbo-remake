@@ -19,6 +19,11 @@
     '...kMMMMMMMMk...', '....kkkkkkkk....', '....kmkkkkmMk...', '....kkmmwMkMk...',
     '....kkmMMMkMk...', '....kMkkkkMMk...', '...kkGdGdGdkk...', '...kkkkkkkkkk...'];
 
+  // Czapka urodzinowa. Rysuje sie 13 pikseli nad robotem, wiec jej dol zachodzi na glowe.
+  const CZAPKA = [...Array(8).fill('................'),
+    '......kyyk......', '......kyyk......', '......krrk......', '.....kwwrrk.....',
+    '.....krrwwk.....', '....kwwrrwwk....', '....krrwwrrk....', '...kkkkkkkkkk...'];
+
   const SRUBA = [
     '................', '...kkkkkkkkkk...', '..kwwwggggGGdk..', '..kggggkkGGGdk..',
     '..kgGGGkkGGddk..', '...kkkkkkkkkk...', '.....kwgGdk.....', '.....kkgGkk.....',
@@ -201,6 +206,8 @@
       lista[`robot-${kier}0`] = zTekstu(wzor);
       lista[`robot-${kier}1`] = zTekstu(krok(wzor));
     }
+    lista['robot-spi'] = zTekstu(zamien(ROBOT_DOL, { 5: '..kmkkkkkkkkMk..', 6: '..kmkCCkkCCkMk..' }));
+    lista.czapka = zTekstu(CZAPKA);
     lista.sruba0 = zTekstu(SRUBA);
     lista.sruba1 = zTekstu(zamien(SRUBA, { 2: '..kggwwwggGGdk..' }));
     lista.sruba2 = zTekstu(zamien(SRUBA, { 2: '..kggggwwwGGdk..' }));
