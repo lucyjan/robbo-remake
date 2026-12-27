@@ -477,7 +477,15 @@
   // Telefon i tablet w pionie: komputer lezy pod monitorem, nad krzyzakiem.
   const POD_MONITOREM = { lewo: 0, prawo: 0, gora: 14, dol: 92 };
   const pionowo = matchMedia('(orientation: portrait)');
-  ekran.ustawOtoczenie(() => (!ustawienia.monitor ? null : naTelefonie() && pionowo.matches ? POD_MONITOREM : BIURKO));
+  // W pionie u gory sa przyciski i rada, a gra zaczyna sie dopiero pod nimi, takze w niskim oknie z paskiem adresu.
+  function podRada() {
+    const r = document.getElementById('rada').getBoundingClientRect();
+    return r.height ? Math.ceil(r.bottom - rama.parentElement.getBoundingClientRect().top) + 4 : 0;
+  }
+  ekran.ustawOtoczenie(() => {
+    if (!naTelefonie() || !pionowo.matches) return ustawienia.monitor ? BIURKO : null;
+    return { ...(ustawienia.monitor && POD_MONITOREM), przyciski: podRada() };
+  });
   function animuj() {
     if (document.hidden || !ustawienia.monitor) return;
     const t = performance.now();
