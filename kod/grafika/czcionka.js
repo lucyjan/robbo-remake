@@ -76,5 +76,8 @@
     if (b === '1') p(x + n * 4 + (i % 3), y + Math.floor(i / 3), 1, 1, kolor);
   }));
 
-  Object.assign(Robbo, { czcionka, napis, napis3x5, bitZnaku: bit });
+  // Zostawia tylko znaki, ktore sa w czcionce. Polskie litery zamienia na zwykle.
+  const doCzcionki = (t) => [...t.replace(/Ł/g, 'L').replace(/ł/g, 'l').normalize('NFD')].filter((z) => z in ZNAKI).join('');
+
+  Object.assign(Robbo, { czcionka, napis, napis3x5, doCzcionki, bitZnaku: bit });
 })();
