@@ -22,6 +22,8 @@
     ['A.N.Z.', 5000], ['P.C.K.', 4000], ['SEBAK', 3000], ['G.I.L. STUDIO 1997', 2000], ['ROBBO', 1000],
   ].map(([imie, punkty]) => ({ imie, punkty, poziom: 0 }));
 
+  const REKORDY_97 = REKORDY.map((r) => ({ ...r, imie: r.imie.replace(/[A-Z]{4,}/g, (s) => s[0] + s.slice(1).toLowerCase()) }));
+
   // Numer w nazwie rosnie, gdy zmienia sie znaczenie ustawien (2: nowa skala glosnosci muzyki).
   Robbo.ustawienia = { ...DOMYSLNE, ...czytaj('ustawienia-2', {}) };
 
@@ -34,18 +36,19 @@
       zapisz('logo', logo);
       return logo;
     },
-    gra: () => czytaj('gra', null),
-    zapiszGre(stan) { zapisz('gra', stan); },
-    rekordy: () => czytaj('rekordy', [...REKORDY]),
+    // wersja: '97' to osobny zapis i osobne rekordy gry z dyskietki
+    gra: (wersja = '') => czytaj('gra' + wersja, null),
+    zapiszGre(stan, wersja = '') { zapisz('gra' + wersja, stan); },
+    rekordy: (wersja = '') => czytaj('rekordy' + wersja, [...(wersja ? REKORDY_97 : REKORDY)]),
     // Miejsce na liscie (od 0) albo -1, gdy wynik sie nie miesci.
-    miejsce(punkty) {
-      const i = this.rekordy().findIndex((r) => punkty > r.punkty);
+    miejsce(punkty, wersja) {
+      const i = this.rekordy(wersja).findIndex((r) => punkty > r.punkty);
       return punkty > 0 ? i : -1;
     },
-    dodajRekord(miejsce, rekord) {
-      const lista = this.rekordy();
+    dodajRekord(miejsce, rekord, wersja = '') {
+      const lista = this.rekordy(wersja);
       lista.splice(miejsce, 0, rekord);
-      zapisz('rekordy', lista.slice(0, 10));
+      zapisz('rekordy' + wersja, lista.slice(0, 10));
     },
   };
 })();
