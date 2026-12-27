@@ -81,7 +81,7 @@ Czysty HTML i JavaScript, bez bibliotek i bez budowania. Grafika, muzyka i dźwi
 - `edytor.html`: edytor plansz, też działa po dwukliku
 - `dane/`: plansze
 - `kod/`: zasady, grafika, dźwięki, silnik i sceny
-- `index.html?debug=view` i `edytor.html?debug=view`: podgląd na dowolnym ekranie, od telefonu po szeroki monitor
+- [`index.html?debug=view`](https://lucyjan.github.io/robbo-remake/index.html?debug=view) i [`edytor.html?debug=view`](https://lucyjan.github.io/robbo-remake/edytor.html?debug=view): podgląd gry i edytora na dowolnym ekranie, od telefonu po szeroki monitor
 - `testy/`: testy zasad gry
 - `narzedzia/`, `serwer.ps1`: pomoce do pracy nad grą
 
