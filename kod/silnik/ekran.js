@@ -86,8 +86,8 @@
     });
   }
 
-  function tekst(napis, x, y, kolor = PALETA.w, skala = 1) {
-    litery(napis, x + skala, y + skala, PALETA.k, skala);
+  function tekst(napis, x, y, kolor = PALETA.w, skala = 1, cien = true) {
+    if (cien) litery(napis, x + skala, y + skala, PALETA.k, skala);
     litery(napis, x, y, kolor, skala);
   }
 

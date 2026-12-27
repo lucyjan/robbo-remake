@@ -1,10 +1,10 @@
 // Klawiatura, petla gry i przelaczanie scen.
 // Scena to obiekt z metodami: krok(dt), rysuj() oraz opcjonalnie start(), klawisz(k), klik() (mysz),
-// dotknij(x, y) (palec), znak(e) i tekst(t) (pisanie).
+// dotknij(x, y) (palec), znak(e) i tekst(t) (pisanie). spoczynek: czy moze wlaczyc sie wygaszacz (domyslnie tak).
 (function () {
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
-  const { ekran, efekty, dzwiek, KIERUNKI, zakres } = Robbo;
+  const { ekran, efekty, dzwiek, wygaszacz, KIERUNKI, zakres } = Robbo;
   const PRZEJSCIE_MS = 260;
 
   let scena = null;
@@ -15,6 +15,7 @@
     ArrowLeft: 'lewo', ArrowRight: 'prawo', ArrowUp: 'gora', ArrowDown: 'dol',
     KeyA: 'lewo', KeyD: 'prawo', KeyW: 'gora', KeyS: 'dol',
     Enter: 'akcja', NumpadEnter: 'akcja', Space: 'akcja', Escape: 'cofnij', KeyP: 'cofnij', KeyM: 'muzyka', KeyF: 'pelny-ekran',
+    KeyC: 'crt', KeyI: 'biurko',
   };
   const wcisniete = new Map(); // klawisz -> kiedy zostal wcisniety
   let kolejka = []; // szybkie nacisniecia czekaja na koniec biezacego ruchu
@@ -23,6 +24,7 @@
     dzwiek.odblokuj();
     if (e.ctrlKey || e.metaKey || e.altKey || !scena) return;
     if (scena.znak && !zmiana) { // scena czyta tekst, np. imie do rekordow
+      if (zamknieta(e.repeat)) return;
       if (e.key.length === 1 || ['Enter', 'Backspace'].includes(e.key)) { e.preventDefault(); scena.znak(e.key); }
       return;
     }
@@ -39,13 +41,22 @@
   });
   addEventListener('pointerup', () => dzwiek.odblokuj()); // na telefonach dzwiek wolno wlaczyc dopiero tu
 
+  // Klawiatura zamknieta na kluczyk w komputerze na biurku tylko popiskuje.
+  function zamknieta(cicho = false) {
+    const tak = Robbo.stanowisko.zablokowana();
+    if (tak && !cicho) dzwiek.graj('blokada');
+    return tak;
+  }
+
   // zapas: o ile ms pozniej niz zwykle przytrzymanie zamienia sie w marsz.
   function wcisnij(k, zapas = 0) {
     if (!scena) return;
+    if (k !== 'biurko' && k !== 'pelny-ekran' && zamknieta()) return;
     if (scena.znak && !zmiana) { if (k === 'akcja') scena.znak('Enter'); return; }
     wcisniete.set(k, performance.now() + zapas);
     if (k === 'muzyka') return przelaczMuzyke();
     if (k === 'pelny-ekran') return void przelaczPelnyEkran();
+    if (k === 'crt' || k === 'biurko') return przelaczWyglad(k);
     if (zmiana) return;
     if ((KIERUNKI[k] || k === 'akcja') && kolejka.length < 4) kolejka.push(k);
     scena.klawisz?.(k);
@@ -84,6 +95,14 @@
     escJestNasz = wyjscieKlawiszemF = false;
   });
 
+  // Linie starego monitora (C) i komputer na biurku wokol gry (I).
+  function przelaczWyglad(k) {
+    const { ustawienia, stanowisko, pamiec } = Robbo;
+    if (k === 'crt') { ustawienia.crt = !ustawienia.crt; ekran.crt(ustawienia.crt); }
+    else { ustawienia.monitor = !ustawienia.monitor; stanowisko.odswiez(); }
+    pamiec.zapiszUstawienia();
+  }
+
   let poprzedniaGlosnosc = 7;
   function przelaczMuzyke() {
     const { ustawienia } = Robbo;
@@ -104,6 +123,7 @@
     },
     czeka: () => kolejka.length > 0,
     czysc() { kolejka = []; },
+    zwolnij() { wcisniete.clear(); kolejka = []; },
   };
 
   // --- Sceny ---
@@ -134,14 +154,15 @@
         else { podmien(zmiana.nowa()); zmiana.podmieniona = true; zmiana.ms = 0; }
       }
     }
-    if (!zmiana) scena.krok(dt);
+    wygaszacz.krok(dt, zmiana ? null : scena);
+    if (!zmiana && !wygaszacz.aktywny) scena.krok(dt);
     efekty.krok(dt);
 
     ekran.ctx.setTransform(1, 0, 0, 1, 0, 0);
     ekran.prostokat(0, 0, ekran.W, ekran.H, '#06070f');
     ekran.ctx.save();
     efekty.przesun();
-    scena.rysuj();
+    (wygaszacz.aktywny ? wygaszacz : scena).rysuj();
     efekty.rysuj();
     ekran.ctx.restore();
     if (zmiana) rysujZaslone();
@@ -152,6 +173,8 @@
   Robbo.petla = {
     // nowa: funkcja tworzaca scene, wolana dopiero pod zaslona.
     idz(nowa) { if (!zmiana) zmiana = { nowa, ms: 0, podmieniona: false }; },
+    // Zmiana sceny bez zaslony, od razu.
+    natychmiast(nowa) { zmiana = null; podmien(nowa()); },
     ruszaj(pierwsza) {
       podmien(pierwsza());
       requestAnimationFrame((t) => { poprzednio = t; klatka(t); });
