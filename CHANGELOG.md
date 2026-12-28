@@ -37,6 +37,6 @@ Pierwsza liczba to wydanie gry (1: oryginał z 1997 roku, 2: remake), druga: now
 
 ## 1.0 (1997)
 
-- The New World of Robbo, napisane w Turbo Pascalu na DOS.
+- The New World of Robbo, napisane w Turbo Pascalu na DOS. Kod źródłowy: [oryginal-1997](oryginal-1997/).
 
-*The New World of Robbo, written in Turbo Pascal for DOS.*
+*The New World of Robbo, written in Turbo Pascal for DOS. Source code: [oryginal-1997](oryginal-1997/).*

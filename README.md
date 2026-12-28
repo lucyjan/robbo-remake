@@ -86,6 +86,7 @@ Czysty HTML i JavaScript, bez bibliotek i bez budowania. Grafika, muzyka i dźwi
 - `kod/`: zasady, grafika, dźwięki, silnik i sceny
 - [`index.html?debug=view`](https://lucyjan.github.io/robbo-remake/index.html?debug=view) i [`edytor.html?debug=view`](https://lucyjan.github.io/robbo-remake/edytor.html?debug=view): podgląd gry i edytora na dowolnym ekranie, od telefonu po szeroki monitor
 - `testy/`: testy zasad gry
+- [`oryginal-1997/`](oryginal-1997/): kod źródłowy oryginału w Turbo Pascalu / *the original Turbo Pascal source code*
 - `narzedzia/`, `serwer.ps1`: pomoce do pracy nad grą
 
 ## O nazwie
