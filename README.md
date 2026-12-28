@@ -4,6 +4,8 @@
 
 [![Ekran tytułowy](zrzuty/tytul.png)](https://lucyjan.github.io/robbo-remake/)
 
+Wersja / Version **2.2.0** · [Historia zmian / Changelog](CHANGELOG.md)
+
 Remake gry logicznej z 1997 roku, napisanej pierwotnie w Turbo Pascalu. Działa w przeglądarce, bez instalowania.
 Zbierz wszystkie śrubki, uważaj na bomby i zdąż do statku, zanim skończy się czas.
 
@@ -28,6 +30,7 @@ Tryb IMMERSIVE (klawisz I): gra na monitorze z epoki, z komputerem 486 na biurku
 | M | muzyka / music |
 | F | pełny ekran / full screen |
 | C | linie starego monitora / CRT lines |
+| G | karta graficzna: VGA, EGA, CGA, Hercules / graphics card |
 | I | komputer retro wokół gry / immersive mode, a retro PC around the game |
 
 Na telefonie i tablecie: przesuń palcem po planszy (jedno pole) albo przytrzymaj (marsz). Na ekranie jest też krzyżak oraz przyciski bomby, cofania ruchu (<<), pauzy, pełnego ekranu, muzyki, linii CRT i trybu IMMERSIVE. Na iPhonie pełny ekran działa po dodaniu gry do ekranu początkowego (Udostępnij, potem Do ekranu początkowego).

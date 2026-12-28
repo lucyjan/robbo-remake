@@ -21,7 +21,11 @@
   #rama { position: relative; }
   canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
   #ekran97 { position: absolute; inset: 0; object-fit: contain; image-rendering: auto; background: #000; }
-  #ekran97[hidden] { display: none; }
+  #ekran97[hidden], #pekniecie[hidden], #widownia[hidden] { display: none; }
+  #widownia { position: absolute; z-index: 1; image-rendering: pixelated; background: none; pointer-events: none; }
+  #karta[hidden] { display: none; }
+  #karta { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+  #pekniecie { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; background: none; pointer-events: none; }
 
   /* Sterowanie na ekranach dotykowych: w pionie pod plansza, w poziomie po bokach. */
   .sterowanie { display: none; }
@@ -120,9 +124,9 @@
   /* Wylaczony monitor: obraz zapada sie do kreski i zostaje czern, a gra dziala dalej. */
   @keyframes gasnij { 45% { transform: scaleY(0.012); filter: brightness(4); } 95% { transform: scale(0.01, 0.012); filter: brightness(4); } to { transform: none; filter: brightness(0); } }
   @keyframes zapal { from { transform: scaleY(0.012); filter: brightness(4); } }
-  body.ciemny :is(#ekran, #ekran97) { animation: gasnij 0.35s linear forwards; }
+  body.ciemny :is(#ekran, #ekran97, #karta) { animation: gasnij 0.35s linear forwards; }
   body.ciemny .obudowa::before { background: #000; }
-  body.zapala-sie :is(#ekran, #ekran97) { animation: zapal 0.3s ease-out; }
+  body.zapala-sie :is(#ekran, #ekran97, #karta) { animation: zapal 0.3s ease-out; }
   /* Przyciski leza na wierzchu i przepuszczaja to, co pod nimi. */
   #krzyzak, #przyciski { position: relative; z-index: 3; }
   body.z-monitorem #przyciski button { background: rgba(32, 38, 63, 0.6); }
@@ -164,38 +168,39 @@
 
 <script src="dane/plansze.js?v=de0b6c0b"></script>
 <script src="kod/zasady/gra.js?v=132b434c"></script>
-<script src="dane/plansze30.js?v=0befc224"></script>
+<script src="dane/plansze30.js?v=d7cc0489"></script>
 <script src="kod/zasady/plansze.js?v=f060b814"></script>
 <script src="kod/zasady/wymiana.js?v=26c188dd"></script>
 <script src="kod/zasady/kampanie.js?v=4200569b"></script>
 <script src="kod/zasady/rozgrywka.js?v=3dc0b8a0"></script>
 <script src="kod/grafika/paleta.js?v=46d0b6eb"></script>
 <script src="kod/grafika/kafle.js?v=888ff1fa"></script>
-<script src="kod/grafika/czcionka.js?v=f262504f"></script>
+<script src="kod/grafika/czcionka.js?v=96fc6d66"></script>
 <script src="kod/grafika/oryginal.js?v=ae97e9f2"></script>
 <script src="kod/grafika/rok1997.js?v=ed8a6878"></script>
 <script src="kod/grafika/litery97.js?v=db02bd9e"></script>
 <script src="kod/grafika/podglad.js?v=ec574da9"></script>
 <script src="kod/grafika/okladki.js?v=73090ee0"></script>
-<script src="kod/grafika/pisanki.js?v=551b9f60"></script>
+<script src="kod/grafika/pisanki.js?v=dd2b84dc"></script>
 <script src="kod/dzwieki/synteza.js?v=d2ab1d94"></script>
 <script src="kod/dzwieki/mechanizmy.js?v=aa40fa0c"></script>
-<script src="kod/dzwieki/nagrania.js?v=4e2c6869"></script>
+<script src="kod/dzwieki/nagrania.js?v=75d28920"></script>
 <script src="kod/dzwieki/muzykaPoziomow.js?v=e3006881"></script>
 <script src="kod/dzwieki/muzykaJubileusz.js?v=b643aaa0"></script>
-<script src="kod/silnik/pamiec.js?v=42ee470a"></script>
+<script src="kod/silnik/pamiec.js?v=f3b364a0"></script>
 <script src="kod/silnik/ekran.js?v=ca1f3f5d"></script>
+<script src="kod/silnik/karty.js?v=8b18fb59"></script>
 <script src="kod/silnik/udostepnianie.js?v=3e3fd2cd"></script>
-<script src="kod/silnik/pelnyEkran.js?v=c85e8af4"></script>
+<script src="kod/silnik/pelnyEkran.js?v=e0d0625c"></script>
 <script src="kod/silnik/animacja.js?v=bf2204f3"></script>
 <script src="kod/silnik/dzwiek.js?v=1eccf155"></script>
-<script src="kod/silnik/wygaszacz.js?v=9deda265"></script>
-<script src="kod/silnik/petla.js?v=5b48cf33"></script>
-<script src="kod/silnik/dotyk.js?v=bd2b9311"></script>
+<script src="kod/silnik/wygaszacz.js?v=bcfe90c6"></script>
+<script src="kod/silnik/petla.js?v=3102f516"></script>
+<script src="kod/silnik/dotyk.js?v=95e8b13e"></script>
 <script src="kod/silnik/impreza.js?v=2600e0dd"></script>
-<script src="kod/silnik/jajka.js?v=55cb716f"></script>
-<script src="kod/silnik/stanowisko.js?v=9849829b"></script>
-<script src="kod/sceny/lista.js?v=f9359440"></script>
+<script src="kod/silnik/jajka.js?v=0afe2a2f"></script>
+<script src="kod/silnik/stanowisko.js?v=d50adcca"></script>
+<script src="kod/sceny/lista.js?v=fc476e10"></script>
 <script src="kod/sceny/film.js?v=04c7aeb7"></script>
 <script src="kod/sceny/ekranStartowy.js?v=7a03b225"></script>
 <script src="kod/sceny/wylaczony.js?v=300df507"></script>
@@ -205,16 +210,17 @@
 <script src="kod/sceny/autor.js?v=018437d5"></script>
 <script src="kod/sceny/tytul.js?v=b8000b55"></script>
 <script src="kod/sceny/kampanie.js?v=9d800411"></script>
-<script src="kod/sceny/menu.js?v=9fc5e2b6"></script>
+<script src="kod/sceny/porwanie.js?v=86be2143"></script>
+<script src="kod/sceny/menu.js?v=064a146e"></script>
 <script src="kod/sceny/rekordy.js?v=79118c72"></script>
-<script src="kod/sceny/plansza.js?v=2d6d9a0e"></script>
+<script src="kod/sceny/plansza.js?v=aa874641"></script>
 <script src="kod/sceny/plansza97.js?v=df193468"></script>
 <script src="kod/sceny/intro97.js?v=da59fa38"></script>
 <script src="kod/sceny/menu97.js?v=e731a01f"></script>
 <script src="kod/sceny/rekordy97.js?v=0b3db51f"></script>
-<script src="kod/sceny/rozruch97.js?v=d8a7c7a7"></script>
-<script src="kod/sceny/sekrety.js?v=d430d98e"></script>
-<script src="kod/sceny/pomoc.js?v=5e08fe97"></script>
+<script src="kod/sceny/rozruch97.js?v=0cd009e7"></script>
+<script src="kod/sceny/sekrety.js?v=0d4fe3b9"></script>
+<script src="kod/sceny/pomoc.js?v=f9636640"></script>
 <script src="kod/sceny/kody.js?v=54112e52"></script>
 <script src="kod/sceny/warsztat.js?v=41e4361c"></script>
 <script src="narzedzia/odswiezanie.js?v=e4707caa"></script>
