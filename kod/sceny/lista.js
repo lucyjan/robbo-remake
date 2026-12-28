@@ -34,19 +34,28 @@
       this.klawisz(this.pozycje[i].zmien && x < ekran.W / 2 ? 'lewo' : 'akcja');
     }
 
+    // Miejsce robota przy wybranej pozycji. strona: -1 lewy, 1 prawy
+    robot(strona) {
+      const pol = ekran.szerokosc(this.napis(this.pozycje[this.wybrana])) / 2 + 14 + Math.round(Math.sin(this.t / 130) * 2);
+      return { x: ekran.W / 2 + strona * pol - 8, y: this.y + this.wybrana * this.odstep - 5 };
+    }
+    napis(p) { return p.wartosc ? `${p.nazwa}: ${p.wartosc()}` : p.nazwa; }
+
     rysuj() {
       this.pozycje.forEach((p, i) => {
         const pojaw = krzywe.wyhamuj(zakres((this.t - i * 90) / 300));
         if (pojaw <= 0) return;
-        const napis = p.wartosc ? `${p.nazwa}: ${p.wartosc()}` : p.nazwa;
+        const napis = this.napis(p);
         const y = this.y + i * this.odstep, tu = i === this.wybrana;
         const x = miedzy(ekran.W + 80, ekran.W / 2, pojaw);
         ekran.tekstSrodek(napis, y, tu ? PALETA.c : PALETA.G, 1, x);
         if (tu && pojaw === 1) {
-          const pol = ekran.szerokosc(napis) / 2 + 14 + Math.round(Math.sin(this.t / 130) * 2);
           const kl = Math.floor(this.t / 120) % 2;
-          ekran.kafel('robot-prawo' + kl, x - pol - 8, y - 5);
-          ekran.kafel('robot-lewo' + kl, x + pol - 8, y - 5);
+          for (const [strona, kafel] of [[-1, 'robot-prawo'], [1, 'robot-lewo']]) {
+            if (strona === this.nieobecny) continue; // porwany albo zajety mysleniem (zob. porwanie.js)
+            const r = this.robot(strona);
+            ekran.kafel(kafel + kl, r.x, r.y);
+          }
         }
       });
     }

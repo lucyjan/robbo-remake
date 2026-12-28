@@ -7,7 +7,7 @@
   const Robbo = (window.Robbo = window.Robbo || {});
   const { ekran, efekty, dzwiek, petla, klawiatura, Lista, PALETA, KIERUNKI, TELEPORTY, PRZEJSCIA, zakres, krzywe, miedzy } = Robbo;
   const K = 16, HUD_Y = 208;
-  const RUCH_MS = 110, TELEPORT_MS = 320, RUCH_PO_KAWIE_MS = 70;
+  const RUCH_MS = 110, TELEPORT_MS = 320, RUCH_PO_KAWIE_MS = 70, CHWIEJNY_CO = 5; // po za duzej kawie mniej wiecej co piaty ruch jest o krok za dlugi
   const TANIEC_PO_MS = 400; // na imprezie robot tanczy, gdy tylko stanie
   const NUDA_MS = 7000, ROZGLADA_SIE_MS = 12000, ZASYPIA_MS = 17000; // bez ruchu: tupie, rozglada sie, spi
   const KAFEL_ROSNIE_MS = 160, KAFEL_CO_MS = 4, KAFEL_CO_MS_POKOJ = 1.5;
@@ -50,6 +50,7 @@
       this.przewija = 0;         // ile jeszcze trwaja zaklocenia po cofnieciu ruchu
       this.cofnieto = 0;         // kiedy ostatnio cofnieto ruch
       this.nuda = 0;             // jak dlugo nikt nie rusza robota
+      this.chwiejny = null;      // kierunek kroku, ktorego nikt nie chcial (za duzo kawy)
       this.pauza = null;
       this.pomoc = null;         // strona HELP otwarta z pauzy
       this.czasGry = 0;
@@ -83,7 +84,6 @@
 
     // W grze wygaszacz tez sie wlacza, ale razem z pauza (wTle), zeby nie uciekal czas. Na imprezie patrzy sie na taniec.
     get spoczynek() { return Boolean(this.pauza) || (this.nazwaFazy === 'gra' && !Robbo.impreza.trwa); }
-    get robotWGrze() { return this.nazwaFazy === 'gra' && !this.pauza && this.gra.stan === 'gra'; }
 
     krok_gra(dt) {
       const { gra } = this;
@@ -114,6 +114,7 @@
       if (gra.stan !== 'gra' || this.ruch) return;
 
       if (this.przyciskWstecz && klawiatura.trzymany('wstecz') > COFA_PO_MS && this.t - this.cofnieto >= COFA_CO_MS) { this.wstecz(); return; }
+      if (this.chwiejnyKrok()) return;
       const nastepny = klawiatura.nastepny();
       if (!nastepny) return;
       const { k, nowy } = nastepny;
@@ -126,16 +127,30 @@
       } else {
         // Rozped: pierwszy krok jest wolniejszy, wiec stukniecie w klawisz to dokladnie jedno pole.
         this.krokMs = nowy && !klawiatura.czeka() ? Math.max(RUCH_MS, klawiatura.rozpedMs) : Robbo.stanowisko.poKawie() ? RUCH_PO_KAWIE_MS : RUCH_MS;
-        this.odtworz(gra.ruch(k));
+        const zdarzenia = gra.ruch(k);
+        this.odtworz(zdarzenia);
+        const zwykly = zdarzenia[0]?.typ === 'idzie' && !zdarzenia.some((z) => ['przejscie', 'koniec'].includes(z.typ));
+        if (zwykly && !this.rozgrywka.oryginal && Robbo.stanowisko.przesada() && Math.random() < 1 / CHWIEJNY_CO) this.chwiejny = k;
       }
+    }
+
+    // Krok za duzo ma smieszyc, a nie psuc gry: tylko na puste pole i nigdy przy tykajacej bombie. Cofa sie go jak kazdy inny.
+    chwiejnyKrok() {
+      const { gra, chwiejny: k } = this;
+      this.chwiejny = null;
+      if (!k || this.celuje || gra.bomba) return false;
+      const [dx, dy] = KIERUNKI[k];
+      if (gra.pole(gra.robot.x + dx, gra.robot.y + dy) !== ' ') return false;
+      this.krokMs = RUCH_PO_KAWIE_MS;
+      this.odtworz(gra.ruch(k));
+      return true;
     }
 
     // Zarty, ktore trzeba zobaczyc albo uslyszec w grze (zob. jajka.js). Wersja z 1997 roku ich nie pokazuje.
     sprawdzSekrety(dt) {
       if (this.rozgrywka.oryginal) return;
       const { stanowisko, jajka } = Robbo, poza = this.znudzony();
-      if (stanowisko.poKawie()) jajka.znajdz('kawa'); // robot sie trzesie
-      if (poza?.spi) jajka.znajdz('nuda');
+      if (stanowisko.przesada()) jajka.znajdz('kawa'); // robot sie trzesie
       this.tanczy = poza?.taniec ? (this.tanczy || 0) + dt : 0; // w czapeczce
       if (this.tanczy > ZOBACZ_MS) jajka.znajdz('cd');
       this.zwolniona = stanowisko.tempoZegara() < 1 && dzwiek.slychacMuzyke() ? (this.zwolniona || 0) + dt : 0;
@@ -149,7 +164,7 @@
       const zdarzenia = gra.cofnij(rozgrywka.kosztCofania, -rozgrywka.punkty);
       if (!zdarzenia.length) return;
       klawiatura.czysc();
-      Object.assign(this, { ruch: null, pola: gra.pola, wybuchy: [], nuda: 0, przewija: PRZEWIJANIE_MS, cofnieto: this.t });
+      Object.assign(this, { ruch: null, chwiejny: null, pola: gra.pola, wybuchy: [], nuda: 0, przewija: PRZEWIJANIE_MS, cofnieto: this.t });
       this.odtworz(zdarzenia);
     }
 
@@ -504,7 +519,7 @@
     rysujRobota() {
       const { robot, stan } = this.gra, { ruch } = this, { stanowisko } = Robbo;
       if (stan === 'smierc' || (stan === 'koniec' && !ruch)) return;
-      const drzy = this.rozgrywka && stanowisko.poKawie() ? Math.floor(this.t / 45) % 2 : 0; // robot z pokazu w pomocy nie pil kawy
+      const drzy = this.rozgrywka && stanowisko.przesada() ? Math.floor(this.t / 45) % 2 : 0; // robot z pokazu w pomocy nie pil kawy
       const rysuj = (kafel, x, y, skala = 1) => {
         ekran.kafel(kafel, x + drzy, y, skala);
         if (skala === 1 && stanowisko.urodziny()) ekran.kafel('czapka', x + drzy, y - 13);

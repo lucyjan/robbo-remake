@@ -1,8 +1,9 @@
-// Rozruch gry z dyskietki: DOS i wpisana nazwa programu. Tu tez wraca sie po wyjsciu z gry (Quit).
+// Rozruch gry z dyskietki: DOS i wpisana nazwa programu. Po wyjsciu z gry (Quit) komputer sam oddaje dyskietke,
+// monitor mruga jak przy zmianie trybu i od razu jest menu nowej wersji.
 (function () {
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
-  const { ekran, petla, rok1997 } = Robbo;
+  const { ekran, dzwiek, petla, rok1997 } = Robbo;
   const { ctx } = ekran.warstwa97;
   const SZARY = 7;
   // [kiedy pojawia sie wiersz, zacheta, co ktos wpisuje]
@@ -28,7 +29,9 @@
   }
 
   class Wyjscie97 extends Robbo.Ekran97 {
-    dalej() { if (this.t > 400) petla.natychmiast(() => new Rozruch97()); }
+    get spoczynek() { return false; }
+    start() { super.start(); Robbo.stanowisko.wysunDyskietke(); }
+    dalej() {} // dalej idzie sie razem z dyskietka (zmienTryb)
     obraz() {
       rok1997.tekst(ctx, 'Thanks for playing The New World of Robbo.', 10, 30, SZARY, 2);
       rok1997.tekst(ctx, 'A:\\>', 10, 66, SZARY, 2);
@@ -36,5 +39,22 @@
     }
   }
 
-  Object.assign(Robbo, { Rozruch97, Wyjscie97 });
+  // Czarny ekran, zanim monitor zlapie nowy tryb.
+  const CIEMNO_MS = 420, ZAPALA_MS = 350;
+  class ZmianaTrybu {
+    constructor() { this.t = 0; }
+    get spoczynek() { return false; }
+    get przyciskCofania() { return 'ukryty'; }
+    start() { dzwiek.muzyka(null); dzwiek.graj('pstryk'); }
+    krok(dt) {
+      this.t += dt;
+      if (this.t < CIEMNO_MS) return;
+      petla.natychmiast(() => Robbo.menuGlowne());
+      document.body.classList.add('zapala-sie');
+      setTimeout(() => document.body.classList.remove('zapala-sie'), ZAPALA_MS);
+    }
+    rysuj() { ekran.prostokat(0, 0, ekran.W, ekran.H, '#000000'); }
+  }
+
+  Object.assign(Robbo, { Rozruch97, Wyjscie97, ZmianaTrybu });
 })();

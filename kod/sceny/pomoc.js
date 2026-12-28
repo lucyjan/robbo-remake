@@ -6,6 +6,7 @@
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
   const { ekran, dzwiek, Gwiazdy, PALETA, zakres, miedzy } = Robbo;
+  const WERSJA = '2.2.0'; // ta sama co w README.md i CHANGELOG.md, pilnuje tego narzedzia/wersje.ps1
   const K = 16, RUCHY = { l: 'lewo', p: 'prawo', g: 'gora', d: 'dol' };
   const KROK_MS = 190, TELEPORT_MS = 420, POCZATEK_MS = 700, KONIEC_MS = 1300, CHWILA_MS = 550, ODMOWA_MS = 450;
 
@@ -126,7 +127,7 @@
     return x + w + 3;
   }
 
-  const COFANIE = 'UNDO A MOVE (HOLD: MORE)';
+  const COFANIE = 'UNDO A MOVE (HOLD: MORE)', KARTA = 'CHANGE GRAPHICS CARD', NIE_W_1997 = [COFANIE, KARTA];
   // Ukosnik: jeden klawisz albo drugi. Bez niego naciska sie je po kolei.
   const STEROWANIE = [
     [['lewo', 'gora', 'dol', 'prawo'], 'MOVE (OR W A S D)'],
@@ -136,6 +137,7 @@
     [['M'], 'MUSIC ON / OFF'],
     [['F'], 'FULL SCREEN ON / OFF'],
     [['C'], 'CRT SCREEN ON / OFF'],
+    [['G'], KARTA],
     [['I'], 'IMMERSIVE MODE ON / OFF'],
   ];
 
@@ -227,16 +229,17 @@
       if (this.strona > 0) klawisz('lewo', 8, 222);
       if (!this.udajeOstatnia) klawisz('prawo', 313, 222);
       ekran.tekstSrodek(`PAGE ${this.strona + 1}/${OFICJALNE}   ${Robbo.dotyk.jest ? 'X' : 'ESC'}: BACK`, 226, PALETA.G);
+      Robbo.napis3x5(ekran.prostokat, `V${WERSJA}`, 280, 228, PALETA.d);
     }
 
     rysujCel() {
       ekran.tekstSrodek('COLLECT ALL THE SCREWS, THEN BOARD THE SHIP', 36, PALETA.w);
       ekran.tekstSrodek('BEFORE YOU RUN OUT OF TIME.', 48, PALETA.w);
       this.cel.rysujW(80, 68);
-      const lista = (Robbo.dotyk.jest ? STEROWANIE_DOTYKIEM : STEROWANIE).filter(([, opis]) => opis !== COFANIE || !Robbo.stanowisko.wersja1997());
-      const [gora, odstep] = lista.length > 7 ? [93, 16] : lista.length > 5 ? [95, 18] : [104, 21];
+      const lista = (Robbo.dotyk.jest ? STEROWANIE_DOTYKIEM : STEROWANIE).filter(([, opis]) => !NIE_W_1997.includes(opis) || !Robbo.stanowisko.wersja1997());
+      const [gora, odstep] = lista.length > 8 ? [91, 14.6] : lista.length > 7 ? [93, 16] : lista.length > 5 ? [95, 18] : [104, 21];
       lista.forEach(([klawisze, opis], i) => {
-        const y = gora + i * odstep;
+        const y = Math.round(gora + i * odstep);
         klawisze.reduce((x, k) => {
           if (k !== '/') return klawisz(k, x, y);
           ekran.tekst(k, x, y + 3, PALETA.g);

@@ -75,7 +75,7 @@
     ['dyskietka', 'FLOPPY DRIVE', "INSERT ROBBO '97 AND", 'GO BACK IN TIME.'], ['turbo', 'TURBO', '33 MHZ SLOWS DOWN', 'THE CLOCK AND MUSIC.'],
     ['plyta', 'CD TRAY', 'OPEN IT. SOMEBODY', 'HAS A BIRTHDAY.'], ['guzik', 'RESET', 'ONCE IS FINE. DO NOT', 'PRESS IT 3 TIMES.'],
     ['zamek', 'KEY LOCK', 'LOCKS THE KEYBOARD.', 'CAT PROTECTION.'], ['wlacznik', 'POWER', 'YES, IT WORKS.', 'THIS IS A REAL PC.'],
-    ['monitor', 'MONITOR BUTTON', 'SCREEN OFF, GAME ON.', 'FOR TRUE MASTERS.'], ['kawa', 'COFFEE', '4 SIPS: ROBOT RUNS.', 'EMPTY? ASK FOR MORE.'],
+    ['monitor', 'MONITOR BUTTON', 'SCREEN OFF, GAME ON.', 'FOR TRUE MASTERS.'], ['kawa', 'COFFEE', 'NO COFFEE: ZZZ.', 'TOO MUCH: BZZZ!'],
   ];
   function rysujBiurko(t) {
     const naDotyk = innerWidth > innerHeight ? 'IMMERSIVE MODE: PRESS THE JOYSTICK AND TAP:' : 'IMMERSIVE MODE: TAP THE COMPUTER:'; // dzojstik jest tylko w poziomie
@@ -88,16 +88,6 @@
     });
   }
 
-  // Robot, ktorego nikt nie rusza: tupie, rozglada sie i zasypia.
-  function znudzony(t, x, y) {
-    const faza = Math.floor(t / 1800) % 3, tup = Math.floor(t / 160) % 2;
-    if (faza === 0) ekran.kafel('robot-dol' + tup, x, y - tup);
-    else if (faza === 1) ekran.kafel(`robot-${t % 1200 < 600 ? 'lewo' : 'prawo'}0`, x, y);
-    else {
-      ekran.kafel('robot-spi', x, y);
-      ekran.tekst('Z', x + 14 + (t % 900) / 150, y - (t % 900) / 90, PALETA.c);
-    }
-  }
   const odbij = (v, max) => max - Math.abs((v % (2 * max)) - max);
   const KOLORY = [PALETA.c, PALETA.m, PALETA.y, PALETA.e, PALETA.r];
   const LOGA = [[PALETA.m, PALETA.M, PALETA.y], [PALETA.w, PALETA.c, PALETA.C]].map((kolory) => napis('G.I.L.', 2, kolory));
@@ -106,12 +96,12 @@
   const RESZTA = [
     [(t, y, klawisz) => klawisz('prawo', klawisz('lewo', klawisz(Robbo.dotyk.jest ? 'OK' : 'ALT', 14, y + 6), y + 6), y + 6), 'SECRET CODES',
       () => (Robbo.dotyk.jest ? 'PAUSE, HOLD OK, PRESS LEFT OR RIGHT.' : 'ALT AND AN ARROW CHANGES THE LEVEL.'), 'CHEATERS DO NOT GET HIGH SCORES.'],
-    [(t, y) => znudzony(t, 38, y + 8), 'BORED ROBOT', 'DO NOT TOUCH ANYTHING FOR A WHILE.', 'HE HAS FEELINGS TOO.'],
+    [(t, y) => ekran.kafel('statek' + (Math.floor(t / 150) % 3), 39 + Math.sin(t / 700) * 14, y + 1 + Math.sin(t / 400) * 3), 'UFO', 'WE ARE NOT ALONE.'],
     [(t, y) => {
       ekran.prostokat(14, y - 2, 66, 36, PALETA.G); ekran.prostokat(15, y - 1, 64, 34, '#000000');
       const x = t / 45, d = t / 60; // logo jedzie w obu kierunkach z rozna predkoscia
       ekran.tekst('ROBBO', 16 + odbij(x, 33), y + odbij(d, 25), KOLORY[(Math.floor(x / 33) + Math.floor(d / 25)) % KOLORY.length], 1, false);
-    }, 'SCREENSAVER', 'WAIT ONE MINUTE IN THE MENU.', 'WILL IT EVER HIT THE CORNER?'],
+    }, 'SCREENSAVER', 'TOUCH NOTHING FOR A MINUTE.', 'IT NEVER HITS THE CORNER. PROBABLY.'],
     [(t, y) => ekran.obraz(LOGA[Math.floor(t / 1500) % 2], 48, y + 14), 'TWO LOGOS', 'THE STUDIO LOGO HAS TWO VERSIONS.', 'THEY TAKE TURNS. SEE BOTH?'],
   ];
   function rysujReszte(t, klawisz) {
