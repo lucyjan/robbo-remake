@@ -12,7 +12,7 @@
   const u = (n) => `calc(var(--piksel) * ${n})`;
 
   // --- Stan biurka. Dzialaja: wylacznik, TURBO, RESET, zamek na kluczyk, tacka CD, stacja dyskietek, wylacznik monitora i szklanka z kawa ---
-  const PELNA_SZKLANKA = 4, KOFEINA_MS = 10000, NALEWANIE_MS = 170, RESETY_MS = 5000;
+  const PELNA_SZKLANKA = 4, LYK_MS = 4000, PRZESADA_MS = 3 * LYK_MS, NALEWANIE_MS = 170, RESETY_MS = 5000;
   const pc = { wlaczony: true, ekran: true, turbo: true, zablokowany: false, cd: false, kawa: PELNA_SZKLANKA, nalewa: false, kofeina: 0, stacja: 'pusta', ruch: false, czyta: false, resety: [], wcisniety: null };
   const ruchome = []; // funkcje rysujace to, co zalezy od stanu
   function ruchomy(rysuj) { ruchome.push(rysuj); rysuj(); }
@@ -136,7 +136,7 @@
         pc.ruch = false;
         pc.czyta = wklada && pc.wlaczony;
         stanStacji(wklada ? 'pelna' : 'pusta');
-        if (!wklada && pc.wlaczony) odPoczatku();
+        if (!wklada && pc.wlaczony) petla.natychmiast(() => new Robbo.ZmianaTrybu()); // od razu do menu, bez C:\>
         if (!pc.czyta) return;
         dzwiek.graj('czytajDysk');
         czytanie = setTimeout(() => {
@@ -332,6 +332,7 @@
     },
     ekran() { // gasnie tylko obraz, a gra toczy sie dalej
       pc.ekran = !pc.ekran;
+      if (!pc.ekran) wygaszacz.naprawSzybe(); // pekniecie znika razem z obrazem
       odrysuj();
       pokazEkran();
       dzwiek.graj(pc.ekran ? 'pstryk' : 'gasnie');
@@ -353,14 +354,14 @@
       odrysuj();
       impreza.start(miejscaPlyty);
     },
-    szklanka() {
+    szklanka() { // pic mozna zawsze i do dna, a kofeina czeka, az robot stanie na planszy (uplyw)
       if (pc.nalewa) return;
       if (!pc.kawa) { nalej(); return; }
-      if (pc.kawa === 1 && !petla.scena?.robotWGrze) { dzwiek.graj('stuk'); return; } // ostatni lyk czeka na robota
       pc.kawa--;
       odrysuj();
       dzwiek.graj('lyk');
-      if (!pc.kawa) pc.kofeina = KOFEINA_MS;
+      const cala = PELNA_SZKLANKA * LYK_MS;
+      pc.kofeina = pc.kawa ? Math.min(cala, pc.kofeina + LYK_MS) : cala; // szklanka wypita do dna to juz przesada
     },
     wytlaczanka() { jajka.otworz(); },
     zasilanie() {
@@ -508,12 +509,14 @@
   Robbo.stanowisko = {
     wlacz: wlaczPonownie, wersja1997,
     wlozDyskietke() { stanStacji('pelna'); }, // od razu, bez animacji
+    wysunDyskietke() { if (pc.stacja === 'pelna' && !pc.ruch) przesunDyskietke(); },
     tempoZegara: tempo,
     stuknij,
     zablokowana: () => ustawienia.monitor && pc.zablokowany, // klawiatura zamknieta na kluczyk
     urodziny: () => ustawienia.monitor && pc.cd,
     ciemno: () => ustawienia.monitor && !pc.ekran, // wylaczony monitor
-    poKawie: () => ustawienia.monitor && pc.kofeina > 0,
+    poKawie: () => ustawienia.monitor && pc.kofeina > 0, // robot biega szybciej
+    przesada: () => ustawienia.monitor && pc.kofeina > PRZESADA_MS, // trzesie sie i czasem robi o krok za duzo
     uplyw(dt) { pc.kofeina = Math.max(0, pc.kofeina - dt); }, // kofeina dziala tylko w czasie gry
     odswiez() {
       if (!ustawienia.monitor) { // bez biurka nie byloby jak otworzyc zamka ani wlaczyc komputera

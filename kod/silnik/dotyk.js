@@ -276,14 +276,14 @@
   const pelny = przycisk('przycisk-ekran', 'click', () => petla.przelaczPelnyEkran());
   function rysujPelny() {
     const w = Robbo.pelnyEkran.jest; // rogi na zewnatrz: wlacz, do srodka: wylacz
+    pelny.element.hidden = !Robbo.pelnyEkran.mozna;
     pelny.ctx.clearRect(0, 0, 16, 16);
     paski(pelny.ctx, w
       ? [[1, 5, 6, 2], [5, 1, 2, 6], [9, 5, 6, 2], [9, 1, 2, 6], [1, 9, 6, 2], [5, 9, 2, 6], [9, 9, 6, 2], [9, 9, 2, 6]]
       : [[1, 1, 6, 2], [1, 1, 2, 6], [9, 1, 6, 2], [13, 1, 2, 6], [1, 13, 6, 2], [1, 9, 2, 6], [9, 13, 6, 2], [13, 9, 2, 6]]);
   }
-  Robbo.pelnyEkran.naZmiane(rysujPelny);
+  Robbo.pelnyEkran.odswiezaj(rysujPelny);
   rysujPelny();
-  pelny.element.hidden = !Robbo.pelnyEkran.mozna;
 
   // --- Pisanie z klawiatury telefonu (imie do rekordow) ---
   pisak.addEventListener('input', () => petla.scena?.tekst?.(pisak.value));

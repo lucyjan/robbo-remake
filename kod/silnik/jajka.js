@@ -8,6 +8,14 @@
   const spokojnie = matchMedia('(prefers-reduced-motion: reduce)').matches, pionowo = matchMedia('(orientation: portrait)');
 
   const stan = { znalezione: [], wlozone: [], loga: [], data: null, ...pamiec.jajka() };
+  // Pisanki za zarty, ktore od tamtej pory sie zmienily, znikaja raz z wytlaczanki i trzeba je znalezc od nowa (razem z dyplomem).
+  const WERSJA = 2, ZMIENIONE = ['nuda', 'ufo', 'kawa', 'wygaszacz'];
+  if (stan.wersja !== WERSJA) {
+    const zostaja = (lista) => lista.filter((n) => !ZMIENIONE.includes(n)), mial = stan.znalezione.length;
+    Object.assign(stan, { wersja: WERSJA, znalezione: zostaja(stan.znalezione), wlozone: zostaja(stan.wlozone) });
+    if (stan.wlozone.length < SEKRETY.length) Object.assign(stan, { data: null, otwarta: false });
+    if (mial) pamiec.zapiszJajka(stan);
+  }
   let probne = false; // proba z adresu (start.js) nie rusza zapisanego stanu
   const zapisz = () => { if (!probne) pamiec.zapiszJajka(stan); };
   const pelna = () => stan.wlozone.length === SEKRETY.length;

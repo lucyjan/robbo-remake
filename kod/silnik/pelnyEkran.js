@@ -12,7 +12,15 @@
     return w;
   }
   const okno = najwyzsza(), strona = okno.document;
-  const jakAplikacja = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone; // dodana do ekranu poczatkowego
+  // Gra dodana do ekranu poczatkowego zawsze zajmuje caly ekran. Zwykly pelny ekran tez wlacza display-mode: fullscreen,
+  // wiec trzeba je odroznic, i to za kazdym razem, bo strona moze wczytac sie juz na pelnym ekranie.
+  const osobna = okno.matchMedia('(display-mode: standalone)'), caly = okno.matchMedia('(display-mode: fullscreen)');
+  const jakAplikacja = () => Boolean(okno.navigator.standalone) || osobna.matches || (caly.matches && !strona.fullscreenElement);
+  // Sluchacze cudzej (najwyzszej) strony musza zniknac razem z ta, bo tamta zostaje.
+  function sluchaj(cel, zdarzenie, funkcja) {
+    addEventListener('pageshow', () => cel.addEventListener(zdarzenie, funkcja));
+    addEventListener('pagehide', () => cel.removeEventListener(zdarzenie, funkcja));
+  }
 
   function otworzNaWierzchu(adres) {
     Robbo.petla?.uspij();
@@ -34,14 +42,13 @@
 
   Robbo.pelnyEkran = {
     okno,
-    get mozna() { return Boolean(strona.fullscreenEnabled) && !jakAplikacja; },
+    get mozna() { return Boolean(strona.fullscreenEnabled) && !jakAplikacja(); },
     get jest() { return Boolean(strona.fullscreenElement); },
     wlacz: () => strona.documentElement.requestFullscreen(),
     wylacz: () => strona.exitFullscreen(),
-    naZmiane(funkcja) {
-      addEventListener('pageshow', () => strona.addEventListener('fullscreenchange', funkcja));
-      addEventListener('pagehide', () => strona.removeEventListener('fullscreenchange', funkcja)); // ta strona znika, a najwyzsza zostaje
-    },
+    naZmiane(funkcja) { sluchaj(strona, 'fullscreenchange', funkcja); },
+    // Dla przyciskow: takze gdy zmienia sie samo display-mode, bo przegladarka robi to chwile pozniej.
+    odswiezaj(funkcja) { sluchaj(strona, 'fullscreenchange', funkcja); sluchaj(caly, 'change', funkcja); },
     idzDo(adres) {
       if (okno === window && strona.fullscreenElement) otworzNaWierzchu(adres);
       else location.href = adres;

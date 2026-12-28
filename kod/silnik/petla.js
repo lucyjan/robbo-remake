@@ -17,7 +17,7 @@
     ArrowLeft: 'lewo', ArrowRight: 'prawo', ArrowUp: 'gora', ArrowDown: 'dol',
     KeyA: 'lewo', KeyD: 'prawo', KeyW: 'gora', KeyS: 'dol',
     Enter: 'akcja', NumpadEnter: 'akcja', Space: 'akcja', Escape: 'cofnij', KeyP: 'cofnij', KeyM: 'muzyka', KeyF: 'pelny-ekran',
-    KeyC: 'crt', KeyI: 'biurko', Backspace: 'wstecz', KeyZ: 'wstecz',
+    KeyC: 'crt', KeyG: 'grafika', KeyI: 'biurko', Backspace: 'wstecz', KeyZ: 'wstecz',
   };
   const wcisniete = new Map(); // klawisz -> kiedy zostal wcisniety
   let kolejka = []; // szybkie nacisniecia czekaja na koniec biezacego ruchu
@@ -63,7 +63,7 @@
     wcisniete.set(k, performance.now() + zapas);
     if (k === 'muzyka') return przelaczMuzyke();
     if (k === 'pelny-ekran') return void przelaczPelnyEkran();
-    if (k === 'crt' || k === 'biurko') return przelaczWyglad(k);
+    if (k === 'crt' || k === 'biurko' || k === 'grafika') return przelaczWyglad(k);
     if (scena.znak && !zmiana) { if (k === 'akcja') scena.znak('Enter'); return; }
     if (zmiana) return;
     if ((KIERUNKI[k] || k === 'akcja') && kolejka.length < 4) kolejka.push(k);
@@ -110,10 +110,11 @@
     escJestNasz = wyjscieKlawiszemF = false;
   });
 
-  // Linie starego monitora (C) i komputer na biurku wokol gry (I).
+  // Linie starego monitora (C), karta graficzna (G) i komputer na biurku wokol gry (I). Wersja z 1997 roku ma wlasna grafike.
   function przelaczWyglad(k) {
     const { ustawienia, stanowisko, pamiec } = Robbo;
-    if (k === 'crt') { ustawienia.crt = !ustawienia.crt; ekran.crt(ustawienia.crt); }
+    if (k === 'grafika') { if (scena.naWarstwie97) return; Robbo.karty.zmien(1); }
+    else if (k === 'crt') { ustawienia.crt = !ustawienia.crt; ekran.crt(ustawienia.crt); }
     else { ustawienia.monitor = !ustawienia.monitor; stanowisko.odswiez(); }
     pamiec.zapiszUstawienia();
   }
@@ -185,7 +186,9 @@
     efekty.rysuj();
     ekran.ctx.restore();
     if (zmiana) rysujZaslone();
-    ekran.warstwa97.pokaz(!zmiana && !wygaszacz.aktywny && Boolean(scena.naWarstwie97));
+    const rok1997 = !zmiana && !wygaszacz.aktywny && Boolean(scena.naWarstwie97);
+    ekran.warstwa97.pokaz(rok1997);
+    Robbo.karty.rysuj(!rok1997);
     Robbo.dotyk.pokazPrzyciski(scena);
     requestAnimationFrame(klatka);
   }
