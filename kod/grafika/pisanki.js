@@ -13,7 +13,6 @@
   function jajko(p, x, y, w, h, kolor) {
     for (let j = 0; j < h; j++) { const s = szerokosc(w, h, j); p(x + Math.round((w - s) / 2), y + j, s, 1, kolor); }
   }
-  const zet = (p, x, y, s, kolor) => { p(x, y, s, 1, kolor); p(x, y + s - 1, s, 1, kolor); for (let i = 1; i < s - 1; i++) p(x + s - 1 - i, y + i, 1, 1, kolor); };
 
   // Plyta CD: okragla, z teczowymi odblaskami rozchodzacymi sie od srodka.
   function plyta(p) {
@@ -74,7 +73,14 @@
       p(6, 18, 10, 5, '#180a04'); p(8, 17, 1, 1, '#180a04'); p(11, 16, 1, 1, '#180a04'); p(14, 17, 1, 1, '#180a04');
       p(4, 14, 14, 1, '#f4f6fc'); p(4, 23, 14, 2, '#aab0c4'); for (const x of [4, 8, 13, 17]) p(x, 15, 1, 8, '#dfe3ee'); p(18, 15, 2, 1, '#dfe3ee'); p(19, 16, 1, 5, '#dfe3ee'); p(18, 21, 2, 1, '#dfe3ee');
     }],
-    nuda: ['#28306a', '#7ff4ff', (p) => { zet(p, 5, 15, 7, '#7ff4ff'); zet(p, 11, 9, 5, '#bff9ff'); zet(p, 9, 4, 3, '#ffffff'); for (const [x, y] of [[4, 11], [17, 14], [15, 20], [6, 24], [16, 6]]) p(x, y, 1, 1, '#ffe14d'); }],
+    ufo: ['#0d1f1a', '#8cf26a', (p) => { // wielkie X w swiecacym kregu, a nad nim statek
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const dx = Math.abs(x - 10.5), dy = Math.abs(y - 16.5), d = Math.hypot(dx, dy);
+        if (d < 9 && d > 7.4) p(x, y, 1, 1, '#8cf26a');
+        else if (d <= 7.4) p(x, y, 1, 1, Math.abs(dx - dy) < 1.6 ? '#e8ffe0' : Math.abs(dx - dy) < 2.6 ? '#3f8f4a' : '#143226');
+      }
+      p(9, 2, 4, 1, '#7ff4ff'); p(7, 3, 8, 1, '#ffb13d'); p(9, 4, 4, 1, '#c97a1c');
+    }],
     wygaszacz: ['#0c1024', '#ff9cf4', (p) => { // logo jak z odtwarzacza DVD, ktore odbija sie od brzegow
       dvd(p, 3, 7, '#ff9cf4');
       for (const [x, y, k] of [[5, 3, '#7ff4ff'], [8, 4, '#7ff4ff'], [11, 5, '#7ff4ff'], [14, 4, '#7ff4ff'], [17, 3, '#7ff4ff'], [5, 22, '#ffe14d'], [8, 23, '#ffe14d'], [11, 24, '#ffe14d'], [14, 23, '#ffe14d'], [17, 22, '#ffe14d']]) p(x, y, 1, 1, k);
@@ -101,8 +107,8 @@
     zasilanie: ['POWER EGG', 'HAVE YOU TRIED TURNING IT OFF?'],
     ekran: ['BLIND EGG', 'BEST PLAYED WITH EYES CLOSED.'],
     kawa: ['COFFEE EGG', 'BLOOD PRESSURE: 486 / 97.'],
-    nuda: ['LAZY EGG', 'YOU DID NOTHING.', 'WELL DONE!'],
-    wygaszacz: ['BOUNCING EGG', 'IT NEVER HITS THE CORNER.'],
+    ufo: ['THE X-EGG', 'THE TRUTH IS OUT THERE.'],
+    wygaszacz: ['BOUNCING EGG', 'IT HIT THE CORNER.', 'NOBODY WILL BELIEVE YOU.'],
     pomoc: ['EGG 6/4', 'THIS EGG DOES NOT EXIST.'],
     loga: ['TWO-FACED EGG', 'YOU WATCHED THE INTRO.', 'FOUR TIMES.'],
   };
@@ -337,5 +343,5 @@
     sr('VOID IF YOU ALREADY HOLD THE CERTIFICATE', 188, '#b0404c'); sr('OF THE OFFICIAL SPOILER OF FUN.', 198, '#b0404c');
   }
 
-  Robbo.pisanki = { SEKRETY, pisankaNaBiurku, wytlaczankaNaBiurku, wytlaczankaOtwarta, gniazdo, dyplom, drukSrodek, TRZASK };
+  Robbo.pisanki = { SEKRETY, pisankaNaBiurku, wytlaczankaNaBiurku, wytlaczankaOtwarta, gniazdo, dyplom, druk, drukSrodek, TRZASK };
 })();
