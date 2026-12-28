@@ -123,6 +123,20 @@
       return b;
     },
     gasnie: () => efekt([...PSTRYK, [0.02, 0.38, { fala: 'trojkat', f0: 1500, f1: 60, glos: 0.3 }]]),
+    // Porwanie w menu: gwizd z echem, pomruk promienia, ucieczka w blysku i wesola plansza
+    ufoGwizd: () => efekt([[0.1, 0.55, 1175], [0.7, 0.55, 1109], [1.3, 0.55, 831], [1.9, 1.1, 880]].flatMap(([od, ile, f0]) => [0, 0.22, 0.44].map((echo, i) => [od + echo, ile, { fala: 'trojkat', f0, f1: f0 * 0.985, glos: 0.2 / (1 + 1.6 * i), miekko: true }]))),
+    ufoPromien: () => efekt([
+      [0, 3.7, { fala: 'trojkat', f0: 58, f1: 66, glos: 0.4, miekko: true }], [0, 3.7, { fala: 'puls', f0: 87, f1: 99, glos: 0.05, miekko: true }],
+      [0.5, 3, { fala: 'trojkat', f0: 220, f1: 660, glos: 0.12, miekko: true }], [0, 3.7, { fala: 'wiatr', f0: 700, f1: 1800, glos: 0.05, miekko: true }],
+    ]),
+    ufoUcieka: () => efekt([[0, 0.5, { fala: 'trojkat', f0: 300, f1: 2600, glos: 0.3, wygas: 0.8 }], [0, 0.8, { fala: 'szum', f0: 9000, f1: 600, glos: 0.3, wygas: 1.6 }]]),
+    poChwili: () => efekt([[0, 0.3, 392], [0.16, 0.3, 494], [0.32, 0.3, 587], [0.56, 0.25, 494], [0.76, 0.25, 659], [1, 0.9, 587]].flatMap(([od, ile, f0]) => [[od, ile, { fala: 'trojkat', f0, glos: 0.3, wygas: 2 }], [od + 0.02, ile, { fala: 'trojkat', f0: f0 * 1.5, glos: 0.1, wygas: 2.4 }]])),
+    // Wygaszacz: westchnienie po pudle i pekajaca szyba
+    westchnienie: () => efekt([[0, 0.9, { fala: 'wiatr', f0: 1300, f1: 380, glos: 0.2, wygas: 0.8 }], [0.05, 0.75, { fala: 'trojkat', f0: 330, f1: 196, glos: 0.16, wygas: 0.7 }], [0.1, 0.75, { fala: 'trojkat', f0: 262, f1: 147, glos: 0.12, wygas: 0.7 }]]),
+    szyba: () => efekt([
+      [0, 0.05, { fala: 'szum', f0: 10000, glos: 0.6, wygas: 1.5 }], [0.03, 0.45, { fala: 'szum', f0: 9000, f1: 3000, glos: 0.3, wygas: 2.2 }], [0, 0.12, { fala: 'trojkat', f0: 210, f1: 80, glos: 0.4 }],
+      ...[2637, 3520, 2960, 4186, 3322, 2489, 3951].map((f0, i) => [0.05 + i * 0.055 + (i % 2) * 0.02, 0.22, { fala: 'trojkat', f0, glos: 0.13, wygas: 2.5 }]),
+    ]),
     // Kura i wytlaczanka
     kura: () => efekt([[0, 0.07, { fala: 'puls', f0: 520, f1: 430, glos: 0.2 }], [0.12, 0.07, { fala: 'puls', f0: 540, f1: 440, glos: 0.2 }], [0.26, 0.07, { fala: 'puls', f0: 530, f1: 440, glos: 0.2 }], [0.36, 0.24, { fala: 'puls', f0: 600, f1: 980, glos: 0.24, wygas: 0.6 }]]),
     znosi: () => efekt([[0, 0.1, { fala: 'trojkat', f0: 280, f1: 950, glos: 0.6 }]]),
