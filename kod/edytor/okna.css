@@ -61,8 +61,11 @@ input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; b
 .uwagaZnak::before { content: "! "; color: #c00000; font-weight: 700; }
 .gra { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; } .gra iframe { flex: 1; border: 0; background: #000; }
 
-/* Asystent: na komputerze stoi obok klockow (#robot), a w malym oknie robot jest tylko przy dymku */
-#robot { display: none; } .pc #robot { display: block; align-self: end; margin: 0 64px 2px auto; padding: 0; } #robot:hover { transform: translateY(-2px); } .pc #asystent canvas { display: none; }
+/* Asystent: na komputerze stoi obok klockow (#robot), a w malym oknie w prawym dolnym rogu: za ostatnim klockiem albo pod narzedziami. Znak zapytania odroznia go tam od klocka. */
+.pc #robot { align-self: end; margin: 0 64px 2px auto; } #robot:hover { transform: translateY(-2px); }
+.maly #klocki { position: relative; } .maly #robot { position: absolute; right: 0; display: grid; place-items: center; } .maly #robot canvas { width: 36px; height: 36px; }
+.maly #robot::after { content: "?"; position: absolute; top: 0; right: 0; width: 15px; height: 15px; border: 1px solid #000; border-radius: 4px; background: #ffffe1; font: 700 11px/13px Tahoma, sans-serif; text-align: center; }
+.pionowo #robot { bottom: 0; width: 12.5%; height: 44px; } .pionowo.szeroko #robot { width: calc(100% / 12); } .poziomo #robot { position: fixed; right: max(6px, env(safe-area-inset-right)); bottom: max(4px, env(safe-area-inset-bottom)); width: 52px; height: 42px; }
 #asystent { position: fixed; z-index: 20; right: 14px; bottom: 30px; width: 270px; pointer-events: none; } #asystent canvas { margin: 8px 0 0 150px; }
 .dymek { position: relative; pointer-events: auto; background: #ffffe1; border: 1px solid #000; border-radius: 8px; padding: 10px 12px; } .dymek p { margin: 6px 0 10px; } .dymek .rzad { justify-content: flex-start; }
 .dymek::after { content: ""; position: absolute; left: 172px; bottom: -8px; width: 14px; height: 14px; background: #ffffe1; border: solid #000; border-width: 0 1px 1px 0; transform: rotate(45deg); }
@@ -117,6 +120,7 @@ fieldset p, .uwaga { position: relative; margin: 0 0 4px; padding: 2px 4px 2px 1
 .maly .z-kursorem .pad { display: grid; grid-template: repeat(3, 42px) / repeat(3, 42px) 1fr; position: absolute; left: 6px; right: 6px; bottom: 6px; opacity: 0.82; pointer-events: none; } .maly .pad .g95 { pointer-events: auto; padding: 0; }
 .maly .pad .gora { grid-area: 1 / 2; } .maly .pad .lewo { grid-area: 2 / 1; } .maly .pad .prawo { grid-area: 2 / 3; } .maly .pad .dol { grid-area: 3 / 2; } .maly .pad .stawiaj { grid-area: 2 / 4 / 4 / 5; justify-self: end; width: 92px; font-weight: 700; }
 .maly #asystent { left: 8px; right: 8px; bottom: 8px; width: auto; display: flex; align-items: flex-end; gap: 14px; } .maly #asystent canvas { order: -1; margin: 0; } .maly #asystent .dymek { flex: 1; max-width: 420px; } .maly .dymek::after { left: -8px; bottom: 22px; transform: rotate(135deg); }
+#asystent.od-robota { display: block; } #asystent.od-robota canvas { display: none; } #asystent.od-robota .dymek { max-width: none; } #asystent.od-robota .dymek::after { left: var(--ogon); bottom: -8px; transform: rotate(45deg); }
 .poziomo #okno { --pole: min(42px, calc((100dvh - 12px) / 8)); grid-template: "klocki plansza pasek" auto "klocki plansza przyb" minmax(0, 1fr) / calc(3 * var(--pole) + 4px) minmax(0, 1fr) 100px; gap: 3px; }
 .poziomo #menu, .poziomo #stan { display: none; } .poziomo #plansza .tyt { height: 18px; font-size: 12px; } .poziomo #plansza { padding: 2px; }
 .poziomo .paleta { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: var(--pole); height: 100%; overflow-y: auto; }

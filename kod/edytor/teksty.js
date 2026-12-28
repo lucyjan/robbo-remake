@@ -63,7 +63,6 @@
 
     'as-pokaz': ['Show me', 'Pokaż'], 'as-dam-rade': ['I can manage', 'Dam radę'], 'as-wstep-labirynt': ['It looks like you are building a maze.', 'Wygląda na to, że budujesz labirynt.'], 'as-wstep-magazyn': ['It looks like you are building a warehouse.', 'Wygląda na to, że budujesz magazyn.'], 'as-wstep': ['It looks like you are building a level.', 'Wygląda na to, że budujesz planszę.'],
     'as-czesc': ['Hi! I am the robot assistant.', 'Cześć! Tu robot asystent.'], 'as-kliknij': ['I will speak up when something is wrong with your level. Click me whenever you want some advice.', 'Odezwę się, gdy na planszy coś będzie nie tak. Kliknij mnie, gdy przyda się rada.'],
-    'as-w-menu': ['I will speak up when something is wrong with your level. For some advice choose Help, Ask the robot.', 'Odezwę się, gdy na planszy coś będzie nie tak. Po radę zajrzyj do menu Pomoc, Zapytaj robota.'],
     'as-zapytaj': ['Ask the robot', 'Zapytaj robota'], 'as-dobrze': ['Everything looks good. Here is a tip:', 'Wszystko wygląda dobrze. Mam radę:'], 'as-inna': ['Another tip', 'Inna rada'], 'as-dzieki': ['Thanks', 'Dzięki'],
     'as-r1': ['Start easy. In the first minute the player should learn something, not lose a life.', 'Zacznij łatwo. W pierwszej minucie gracz ma się czegoś nauczyć, a nie stracić życie.'],
     'as-r2': ['Put the ship where it can be seen, but not reached yet. It works every time.', 'Postaw statek tam, gdzie go widać, ale jeszcze nie da się dojść. To zawsze działa.'],
@@ -75,7 +74,7 @@
     'pomoc-1': ['Pick a tile and draw on the board. The right mouse button erases.', 'Wybierz klocek i rysuj po planszy. Prawy przycisk myszy gumuje.'],
     'pomoc-1d': ['Pick a tile and draw with one finger. Hold still for a moment to aim, then lift. Two fingers zoom and move the board.', 'Wybierz klocek i rysuj jednym palcem. Przytrzymaj chwilę w miejscu, żeby wycelować, i puść. Dwa palce przybliżają i przesuwają planszę.'],
     'pomoc-2': ['A level needs one robot, one ship and some screws. The ship opens when all the screws are collected.', 'Plansza potrzebuje jednego robota, jednego statku i śrubek. Statek otwiera się po zebraniu wszystkich.'],
-    'pomoc-3': ['Teleports work in pairs inside a room, passages lead to another room. After the first one, place the second.', 'Teleporty działają w parach w jednym pokoju, a przejścia prowadzą do innego. Po pierwszym postaw drugi.'],
+    'pomoc-3': ['Teleports work in pairs inside a room, passages lead to another room. After the first one, place the second. Both ends of a passage show the same number.', 'Teleporty działają w parach w jednym pokoju, a przejścia prowadzą do innego. Po pierwszym postaw drugi. Oba końce przejścia mają ten sam numer.'],
     'pomoc-4': ['Press Play often. Everything is saved by itself on this device.', 'Często naciskaj Graj. Wszystko zapisuje się samo na tym urządzeniu.'],
     'pomoc-5': ['Keyboard: arrows move the robot cursor, Space places a tile, Delete erases, Ctrl+Z undoes, Ctrl+Enter plays.', 'Klawiatura: strzałki przesuwają robota, spacja stawia klocek, Delete gumuje, Ctrl+Z cofa, Ctrl+Enter uruchamia grę.'],
 

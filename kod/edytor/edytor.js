@@ -316,7 +316,7 @@
       projekt.poziom.czas !== null && projekt.poziom.czas !== czas ? guzik(`${T('zaproponuj')}: ${czas} ${T('sekundy')}`, () => stan.projekt.zmien(() => { stan.projekt.poziom.czas = czas; })) : '');
   }
 
-  // --- Asystent. Na komputerze stoi pod lista plansz i mozna go kliknac, w malym oknie jest w menu Pomoc.
+  // --- Asystent. Na komputerze stoi pod lista plansz, a w malym oknie w prawym dolnym rogu.
   // Sam odzywa sie dopiero, gdy ktos przestal rysowac, a cos jest naprawde nie tak ---
   const RADZI = ['statek-odciety', 'sruby-odciete', 'teleport-bez-pary', 'przejscie-bez-pary', 'brak-klucza', 'brak-bomb', 'rzeczy-odciete'];
   const RADY = ['as-r1', 'as-r2', 'as-r3', 'as-r4', 'as-r5', 'as-r6'], POWITANIE_MS = 1500;
@@ -328,9 +328,19 @@
   function pokazDymek(tytul, tekst, guziki) {
     e.dymek.replaceChildren(el('div.dymek', { role: 'status' }, el('b', {}, tytul), el('p', {}, tekst), el('div.rzad', {}, ...guziki.map(([napis, akcja]) => guzik(napis, () => { schowajDymek(); akcja?.(); })))), obrazekRobota());
     e.dymek.hidden = false;
-    const r = e.robot.getBoundingClientRect(); // dymek wychodzi od robota, a gdzie go nie ma, ma wlasnego (okna.css)
-    Object.assign(e.dymek.style, r.width ? { right: `${innerWidth - (r.left + r.right) / 2 - 91}px`, bottom: `${innerHeight - r.top + 6}px` } : { right: '', bottom: '' });
+    ustawDymek();
   }
+  // Dymek wychodzi od robota, a gdy robot jest wylaczony, ma wlasnego (okna.css).
+  function ustawDymek() {
+    if (e.dymek.hidden) return;
+    const r = e.robot.getBoundingClientRect(), { style, classList } = e.dymek;
+    classList.toggle('od-robota', r.width > 0);
+    if (!r.width) { e.dymek.removeAttribute('style'); return; }
+    const w = Math.min(naDotyk() ? 340 : 270, innerWidth - 16), srodek = (r.left + r.right) / 2, lewo = Math.max(8, Math.min(innerWidth - w - 8, srodek - w * 0.66));
+    Object.assign(style, { left: `${lewo}px`, right: 'auto', width: `${w}px`, bottom: `${innerHeight - r.top + 8}px` });
+    style.setProperty('--ogon', `${srodek - lewo - 8}px`);
+  }
+  addEventListener('resize', ustawDymek); // po wybierzUklad()
   function omowProblem(p) {
     const calosc = stan.projekt.wiersze.join(''), ile = (z) => calosc.split(z).length - 1;
     const wstep = ile('b') > 24 ? 'as-wstep-magazyn' : ile('1') > 125 ? 'as-wstep-labirynt' : 'as-wstep', uspokoj = () => uspokojone.add(kluczRady(p));
@@ -351,7 +361,7 @@
   function przywitaj() {
     ustawienia.asystentZnany = true;
     pamiec.zapiszUstawienia();
-    pokazDymek(T('as-czesc'), T(e.robot.offsetWidth ? 'as-kliknij' : 'as-w-menu'), [[T('jak-budowac'), pomoc], [T('ok')]]);
+    pokazDymek(T('as-czesc'), T('as-kliknij'), [[T('jak-budowac'), pomoc], [T('ok')]]);
   }
   function przelaczAsystenta() {
     ustawienia.asystent = ustawienia.asystent === false;

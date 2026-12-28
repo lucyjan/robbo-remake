@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   const Robbo = (window.Robbo = window.Robbo || {});
-  const { KOLUMNY, WIERSZE, polePlanszy, kafelNa, plotno } = Robbo;
+  const { KOLUMNY, WIERSZE, PRZEJSCIA, para, polePlanszy, kafelNa, plotno } = Robbo;
+  const KOLORY_PAR = ['#ffe14d', '#7ff4ff', '#ff9ad5', '#ffffff'], BEZ_PARY = '#d82020';
   const { el, klocekZnaku, KLOCKI } = Robbo.edytor;
   const PUSTE = KLOCKI.find((k) => k.id === 'puste');
   const CELUJE_PO_MS = 220; // tyle palec musi postac w miejscu, zeby zamiast rysowac celowac
@@ -81,9 +82,22 @@
       requestAnimationFrame(() => { trzebaRysowac = false; rysuj(); });
     }
     const obrys = (x, y, w, h, kolor, grubosc = Math.max(2, bok / 12)) => { ctx.strokeStyle = kolor; ctx.lineWidth = grubosc; ctx.strokeRect(x * bok + grubosc / 2, y * bok + grubosc / 2, w * bok - grubosc, h * bok - grubosc); };
+    // Oba konce przejscia maja ten sam numer i kolor, a przejscie bez drugiego konca znak zapytania. W grze tego nie widac.
+    function oznaczPrzejscie(c, znak, px, py, b) {
+      const nr = PRZEJSCIA.indexOf(znak);
+      if (nr < 0) return;
+      const jest = stan.projekt.gdzie(para(PRZEJSCIA, znak)).length > 0, d = Math.round(b * 0.58), g = Math.max(1, Math.round(b / 16));
+      c.fillStyle = c.strokeStyle = jest ? KOLORY_PAR[nr >> 1] : BEZ_PARY;
+      c.lineWidth = g;
+      c.strokeRect(px + g / 2, py + g / 2, b - g, b - g);
+      c.fillRect(px + b - d, py + b - d, d, d);
+      c.fillStyle = jest ? '#000000' : '#ffffff';
+      Object.assign(c, { font: `700 ${d}px Tahoma, sans-serif`, textAlign: 'center', textBaseline: 'middle' });
+      c.fillText(jest ? (nr >> 1) + 1 : '?', px + b - d / 2, py + b - d * 0.45);
+    }
     function rysuj() {
       const { projekt } = stan, { poziom, wiersze } = projekt, motyw = poziom.motyw || 0;
-      wiersze.forEach((w, y) => [...w].forEach((z, x) => polePlanszy(ctx, z, x, y, motyw, x * bok, y * bok, bok)));
+      wiersze.forEach((w, y) => [...w].forEach((z, x) => { polePlanszy(ctx, z, x, y, motyw, x * bok, y * bok, bok); oznaczPrzejscie(ctx, z, x * bok, y * bok, bok); }));
       ctx.fillStyle = 'rgba(200, 215, 240, 0.13)';
       for (let x = 1; x < KOLUMNY; x++) ctx.fillRect(x * bok, 0, 1, WIERSZE * bok);
       for (let y = 1; y < WIERSZE; y++) ctx.fillRect(0, y * bok, KOLUMNY * bok, 1);
@@ -117,7 +131,10 @@
       l.fillStyle = '#808080'; l.fillRect(0, 0, LUPA, LUPA);
       for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) {
         const z = projekt.pole(x + a, y + b);
-        if (z !== undefined) polePlanszy(l, a || b || !['pedzel', 'gumka', 'wypelnij'].includes(stan.narzedzie) ? z : znakKlocka(aktywny()), x + a, y + b, motyw, (a + 1) * LUPA_POLE, (b + 1) * LUPA_POLE, LUPA_POLE);
+        if (z === undefined) continue;
+        const stawiane = !a && !b && ['pedzel', 'gumka', 'wypelnij'].includes(stan.narzedzie), px = (a + 1) * LUPA_POLE, py = (b + 1) * LUPA_POLE;
+        polePlanszy(l, stawiane ? znakKlocka(aktywny()) : z, x + a, y + b, motyw, px, py, LUPA_POLE);
+        if (!stawiane) oznaczPrzejscie(l, z, px, py, LUPA_POLE);
       }
       l.strokeStyle = '#ffe14d'; l.lineWidth = 3; l.strokeRect(LUPA_POLE + 1.5, LUPA_POLE + 1.5, LUPA_POLE - 3, LUPA_POLE - 3);
       okienko.hidden = false;

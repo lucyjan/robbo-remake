@@ -53,9 +53,9 @@
   // Maksymalizacja to pelny ekran. Na iPhonie strony go nie maja, wiec przycisku nie ma.
   const { pelnyEkran } = Robbo;
   const przelaczPelny = () => (pelnyEkran.jest ? pelnyEkran.wylacz() : pelnyEkran.wlacz()).catch(() => {}); // przegladarka moze odmowic
-  function opiszMaks(b) { const opis = T(pelnyEkran.jest ? 'przywroc' : 'maksymalizuj'); b.classList.toggle('przywroc', pelnyEkran.jest); b.title = opis; b.setAttribute('aria-label', opis); return b; }
-  const maks = () => (pelnyEkran.mozna ? opiszMaks(el('button.maks', { type: 'button', onclick: przelaczPelny })) : null);
-  pelnyEkran.naZmiane(() => document.querySelectorAll('.maks').forEach(opiszMaks));
+  function opiszMaks(b) { const opis = T(pelnyEkran.jest ? 'przywroc' : 'maksymalizuj'); b.classList.toggle('przywroc', pelnyEkran.jest); b.title = opis; b.setAttribute('aria-label', opis); b.hidden = !pelnyEkran.mozna; return b; }
+  const maks = () => opiszMaks(el('button.maks', { type: 'button', onclick: przelaczPelny }));
+  pelnyEkran.odswiezaj(() => document.querySelectorAll('.maks').forEach(opiszMaks));
 
   // --- Okno na wierzchu. przyciski: [[napis, wartosc]], a pierwszy jest domyslny. Obietnica oddaje wartosc nacisnietego albo null ---
   // tresc: elementy albo funkcja, ktora je tworzy i dostaje zamknij(wartosc).
